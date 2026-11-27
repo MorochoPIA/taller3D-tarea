@@ -159,6 +159,14 @@ romper los IDs ya asignados.
 - Tres contradicciones: estados de orden (SRS vs ER), estados de máquina (SRS vs ER) y
   modelo de usuario (Supabase Auth/invitados vs cédula+clave local).
 
-### KW-041 — Ubicar el "cartel" mencionado por el dueño
+### KW-041 — Cartel infográfico integrado al contexto
 - Prioridad: **P2**
-- No está en los 3 PDFs entregados. Preguntar o pedir el archivo.
+- Estado: hecho en `ver-2`. Era un HTML con Tailwind (2 láminas Bond), no un PDF;
+  por eso no aparecía en la primera búsqueda. Texto limpio en `cartel_infografico.txt`.
+
+### KW-042 — Decidir el alcance real de RF1 (visor 3D vs imágenes de referencia)
+- Prioridad: **P0**
+- El cartel dice "la IA solo muestra imágenes del modelo en un visor WebGL/Three.js";
+  el SRS pide un modelo 3D manipulable; el código genera `.glb` con Hunyuan3D y usa
+  `@gradio/client`.
+- Depende de ADR-005. Si manda el cartel, la tubería Hunyuan3D se puede recortar.

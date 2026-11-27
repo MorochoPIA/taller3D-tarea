@@ -67,7 +67,7 @@ Formato:
   - El ER de los PDFs es una **propuesta**, no un esquema desplegado confirmado (KW-039).
   - Todo RF/RNF sin implementar queda como incidencia numerada.
 
-## ADR-005 — Pendiente: unificar estados y modelo de autenticación
+## ADR-005 — Pendiente: unificar estados, autenticación y alcance del visor 3D
 - Fecha: 2026-11-27
 - Estado: **propuesta — bloqueante**
 - Contexto: hay tres contradicciones entre documentos y código:
@@ -80,6 +80,9 @@ Formato:
      `Falla Tecnológica`. Diagrama ER: `Libre`, `Ocupada`, `En Falla`.
   3. **Autenticación.** Los PDFs describen cliente registrado/invitado y Supabase Auth;
      el código usa cédula + clave propia guardada en `localStorage`.
+  4. **RF1 / visor 3D.** El cartel dice "la IA solo muestra imágenes del modelo en un
+     visor WebGL/Three.js"; el SRS pide un modelo tridimensional manipulable; el código
+     genera un `.glb` real con Hunyuan3D vía Gradio.
 
 - Decisión: (por definir con el dueño; no se toca la BD hasta cerrarla)
 - Opciones:
@@ -88,4 +91,5 @@ Formato:
   2. Manda el diagrama ER por ser el modelo de datos ya dibujado, y adaptar el SRS.
   3. Hacer un conjunto nuevo que conserve `Borrador` para cotizaciones y use los
      estados del SRS para producción.
-- Consecuencias: afecta directamente KW-002, KW-012, KW-032, KW-033 y KW-040.
+- Consecuencias: afecta directamente KW-002, KW-012, KW-032, KW-033, KW-040 y KW-042.
+  El punto 4 define si se conserva o se recorta la integración con Hunyuan3D.

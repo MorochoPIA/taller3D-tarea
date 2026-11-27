@@ -1,0 +1,84 @@
+KawaProyects3D - Infografía SRS (2 Láminas Bond) 
+KP3D KawaProyects3D 
+“Tú lo imaginas, nosotros lo creamos” 
+Especificación de Requisitos de Software (SRS) | Arquitectura de Software - Módulo III 
+UNELLEZ Barinas Ing. Informática • VII Semestre 
+Autores: José Basto, Luigi Arismendi, Carlos Andrade 
+Docente: Ailicec Bolívar 
+Sistema de Manufactura Aditiva e Impresión 3D 
+¿Qué es y para qué sirve? Es un estudio boutique tecnológico que convierte tus ideas, bocetos o repuestos rotos en objetos 3D reales mediante impresión 3D de alta precisión, con apoyo de IA para mostrarte imágenes de referencia del modelo, sin que necesites saber diseño CAD . 
+Método Tradicional 
+• Atención lenta por WhatsApp y Excel manual. 
+• Cotizaciones empíricas y espera incierta. 
+• Sin vista previa ni seguimiento del estado. 
+KawaProyects3D 
+• Previsualización Web 360° interactiva. 
+• Cotización instantánea y trazabilidad en vivo. 
+• Pago fraccionado flexible 50% / 50% . 
+Materiales Sostenibles & Aplicaciones Reales 
+a) Repuestos Descontinuados 
+Engranajes, perillas y piezas a medida. 
+b) Regalos y Piezas Únicas 
+Figuras, trofeos y soportes personalizados. 
+c) Prototipado Rápido 
+Validación física para emprendedores. 
+Flujo de Experiencia del Cliente en 6 Pasos 
+01. EXPLORACIÓN IA Texto o Boceto 2D La IA genera el modelo 3D en pantalla. 
+02. PERSONALIZACIÓN Material y Color Elige acabados y resistencia en 360°. 
+03. PRESUPUESTO Cotización al Instante Desglose de gramos y tiempo de máquina. 
+04. PAGO FLEXIBLE 50% de Anticipo Abono en Bs. o USD para iniciar orden. 
+05. IMPRESIÓN Monitoreo en Vivo Sigue cada etapa desde tu panel web. 
+06. CALIDAD & ENTREGA Liquida 50% y Recibe Inspección aprobada y despacho seguro. 
+Requisitos Funcionales (RF1 - RF8) 8 Módulos 
+RF1 
+Galería & Visor de Referencia 3D 
+La IA solo muestra imágenes del modelo en un visor WebGL/Three.js. 
+RF2 
+Cotización Dinámica 
+Cálculo automático de volumen, gramos, energía y margen. 
+RF3 
+Multimoneda & Pagos 50/50 
+Pago en Bs. y USD: 50% anticipo / 50% entrega. 
+RF4 
+Trazabilidad en Tiempo Real 
+Timeline en vivo: pago, cola, impresión, calidad, listo y enviado. 
+RF5 
+Control de Maquinaria 3D 
+Estados de impresora: disponible, producción, mantenimiento o falla. 
+RF6 
+Inventarios Automatizados 
+Descuento automático de filamento por gramo o metro consumido. 
+RF7 
+Alertas de Stock Mínimo 
+Alertas visuales por stock mínimo según material y color. 
+RF8 
+Logística y Despacho 
+Pick-up, delivery urbano y envíos nacionales con tracking. 
+Requisitos No Funcionales (RNF1 - RNF6) 6 Pilares 
+RNF1 
+Arquitectura Frontend Liviana 
+HTML5, CSS3 y JS Vanilla ES6+, sin frameworks pesados. 
+RNF2 
+Infraestructura Backend BaaS 
+Supabase + PostgreSQL, Auth, Storage 3D y Edge Functions. 
+RNF3 
+Rendimiento < 500ms 
+Tiempo real con WebSockets de Supabase Realtime. 
+RNF4 
+Portabilidad Mobile-First 
+Adaptable a móvil, tablet y PC con pinch-to-zoom en el visor. 
+RNF5 
+Seguridad y Políticas RLS 
+Row Level Security por usuario para proteger órdenes y diseños. 
+RNF6 
+Modularidad y Mantenibilidad 
+Módulos ES6 desacoplados (UI, API y estado) para escalar sin refactor. 
+Perfiles de Usuario y Conocimientos Requeridos 
+1. Cliente (Registrado / Invitado) Nivel Bajo / Usuario Estándar 
+Navega la web, describe su idea y paga en línea. La plataforma hace el resto. 
+2. Operador de Taller Nivel Medio / Técnico 
+Controla el panel del taller, el gramaje del filamento, el posprocesado y el estado de las impresoras. 
+3. Administrador General Nivel Medio-Alto / Gestión y Analítica 
+Gestiona métricas en Bs./USD, alertas de stock, logística y roles del sistema. 
+KawaProyects3D — UNELLEZ Barinas | Arquitectura de Software Módulo III 
+Stack: HTML5 • CSS3 • Vanilla JS ES6+ • Three.js • Supabase PostgreSQL 

@@ -23,6 +23,7 @@ Si algo aquí contradice al código, gana este documento y el código se corrige
 | `04-referencias/` | Material crudo: capturas, PDFs, mensajes, versiones anteriores |
 | `04-referencias/RESUMEN-PDFS.md` | **Leer esto primero**: síntesis de los 3 PDFs del proyecto y choques con el código |
 | `04-referencias/OCR-diagramas-MODULO-II.md` | OCR de los 12 diagramas, para no reabrir el PDF |
+| `04-referencias/cartel_infografico.txt` | Texto limpio del cartel SRS (era HTML, no PDF) |
 | `BACKLOG.md` | Tareas e incidencias numeradas (futuras issues) |
 | `DECISIONES.md` | Registro de decisiones de arquitectura (ADR ligero) |
 
@@ -40,12 +41,11 @@ no basta.
 
 ## Contenido pendiente de llenar por el dueño
 
-- [x] `04-referencias/`: 3 PDFs recibidos, con resumen y OCR generados
-- [x] Integrantes: Luigi Arismendi, Carlos Andrade y José Basto (según los PDFs)
+- [x] `04-referencias/`: 3 PDFs + cartel infográfico HTML, con resumen, OCR y texto limpio
+- [x] Integrantes: Luigi Arismendi, Carlos Andrade y José Basto (según los PDFs y el cartel)
 - [ ] `01-producto/`: tarifas definitivas y condiciones de pago y entrega
 - [ ] `02-tecnico/`: esquema **real** de Supabase y políticas RLS actuales (el ER de los
       PDFs es una propuesta, no necesariamente lo que está desplegado)
 - [ ] `03-calidad/`: criterios de aceptación por módulo
 - [ ] Fecha de entrega del proyecto
-- [ ] El "cartel" que mencionó el dueño: no está en ninguno de los 3 PDFs
-- [ ] Resolver los 3 conflictos de especificación (ver ADR-005)
+- [ ] Resolver los 4 conflictos de especificación (ver ADR-005)

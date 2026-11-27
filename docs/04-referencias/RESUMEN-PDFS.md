@@ -1,9 +1,10 @@
-# Resumen de los 3 PDFs entregados
+# Resumen de los 3 PDFs y el cartel entregados
 
 Este archivo existe para **no volver a leer los PDFs**. Si necesitas el detalle, aquí está
 la ruta exacta al archivo y al número de página. Los `.txt` al lado son el texto
 extraído con `pdftotext -layout`; el OCR de los diagramas está en
-`OCR-diagramas-MODULO-II.md`.
+`OCR-diagramas-MODULO-II.md`. El cartel (HTML) tiene su texto limpio en
+`cartel_infografico.txt`.
 
 ## Ficha general
 
@@ -157,13 +158,37 @@ Operador de Taller (nivel medio), Administrador General (nivel medio-alto, anal�
 
 ---
 
-## Sobre el "cartel"
+## El cartel — `cartel_infogr_fico_kawaproyects3d_2_l_minas_bond_eco_tech_claro.html`
 
-**No aparece en los tres PDFs.** Busqué la palabra `cartel` en el texto extraído, revisé
-las 15 páginas del Módulo III y las imágenes embebidas de los tres archivos; no hay ningún
-cartel, póster ni afiche. Lo más parecido son las dos imágenes anchas del PDF 1 (págs. 12
-y 18), que son un esquema de capas y un flujo de subsistemas. Si el cartel es una tarea
-aparte, hay que pasarlo o decir en qué PDF/página está.
+Es una **infografía SRS en 2 láminas Bond**, hecha en HTML con Tailwind, Space Grotesk,
+Inter y Lucide. Texto limpio en `cartel_infografico.txt`. Autores: José Basto, Luigi
+Arismendi y Carlos Andrade; docente Ailicec Bolívar.
+
+Contenido:
+
+- Eslogan: **"Tú lo imaginas, nosotros lo creamos"**.
+- Comparativa método tradicional vs KawaProyects3D (WhatsApp/Excel → visor 360°,
+  cotización instantánea, trazabilidad, pago 50/50).
+- Materiales sostenibles y tres aplicaciones: repuestos descontinuados, regalos/piezas
+  únicas y prototipado rápido.
+- Flujo del cliente en 6 pasos: exploración IA → personalización → presupuesto → pago
+  50% → impresión/monitoreo → calidad y entrega con el 50% restante.
+- RF1-RF8 y RNF1-RNF6 en versión resumida, y los 3 perfiles de usuario.
+- Stack declarado: HTML5, CSS3, Vanilla JS ES6+, **Three.js**, Supabase PostgreSQL.
+
+### Dato clave del cartel que cambia el alcance
+
+RF1 se titula **"Galería & Visor de Referencia 3D"** y dice textualmente:
+
+> "La IA solo muestra imágenes del modelo en un visor WebGL/Three.js."
+
+O sea: el alcance académico parece conformarse con **imágenes de referencia mostradas en
+un visor web**, no con generar un `.glb` real. El PDF Módulo III, en cambio, pide
+"renderizar en pantalla un modelo tridimensional manipulable". El código actual implementa
+la versión pesada (Hunyuan3D → `.glb` → model-viewer). Esto tiene que decidirse antes de
+seguir invirtiendo en la tubería 3D (ver ADR-005).
+
+RNF2 del cartel nombra explícitamente **Edge Functions**, además de Auth y Storage 3D.
 
 ---
 
@@ -196,5 +221,7 @@ admin falso**; el resto del sistema documentado no existe.
 - **Autenticación**: los PDFs hablan de usuario registrado/invitado y de Supabase Auth;
   el código usa cédula + clave propia y no permite invitados a cotizar ni a usar IA
   (sí permite usar la IA sin login, pero no guardar pedidos).
+- **RF1**: el cartel reduce el visor a "imágenes del modelo en visor WebGL/Three.js";
+  el SRS pide un modelo 3D manipulable; el código genera un `.glb` con Hunyuan3D.
 
-Estos tres puntos tienen que resolverse en una ADR antes de tocar la base de datos.
+Estos cuatro puntos tienen que resolverse en una ADR antes de tocar la base de datos.
