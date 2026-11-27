@@ -1,0 +1,39 @@
+# Documentación — KawaProyects3D (ver-2)
+
+Esta carpeta es el **contexto oficial del proyecto**. Antes de tocar código se lee esto.
+Si algo aquí contradice al código, gana este documento y el código se corrige.
+
+## Regla de uso
+
+1. Todo material nuevo (PDFs, capturas, chats del compañero, notas de reunión) entra en
+   `04-referencias/` o en la carpeta temática que corresponda. **No se borra nada.**
+2. Cada decisión técnica relevante queda escrita en `DECISIONES.md` con fecha y motivo.
+3. Cada tarea pendiente entra en `BACKLOG.md`. Cuando el repo lo permita, se migra a
+   GitHub Issues con el mismo ID (`KW-001`, `KW-002`, ...).
+4. Los documentos que yo genere (auditorías, esquemas SQL, planes) también viven aquí,
+   no en la raíz del repo.
+
+## Estructura
+
+| Carpeta / archivo | Qué va aquí |
+|---|---|
+| `01-producto/` | Qué vende el taller, catálogo, precios, reglas de negocio, flujo del cliente |
+| `02-tecnico/` | Arquitectura, stack, esquema de base de datos, contratos de API |
+| `03-calidad/` | Validación, seguridad, integridad de datos, checklist de pruebas |
+| `04-referencias/` | Material crudo: capturas, PDFs, mensajes, versiones anteriores |
+| `BACKLOG.md` | Tareas e incidencias numeradas (futuras issues) |
+| `DECISIONES.md` | Registro de decisiones de arquitectura (ADR ligero) |
+
+## Estado
+
+- Rama de trabajo: `ver-2` (creada desde `main` sincronizado con `origin/main`).
+- El proyecto viene del repo de un compañero: `https://github.com/KP3D23/kawaproyect3d`.
+- Origen del código revisado: commit `a8d2b` de `main`.
+
+## Contenido pendiente de llenar por el dueño
+
+- [ ] `01-producto/`: catálogo real, tarifas definitivas, condiciones de pago y entrega
+- [ ] `02-tecnico/`: esquema real de las tablas de Supabase (`clientes`, `ordenes_trabajo`,
+      `configuracion_api`, y las que falten) y políticas RLS actuales
+- [ ] `03-calidad/`: criterios de aceptación por módulo
+- [ ] `04-referencias/`: documentación y material que dejó el compañero

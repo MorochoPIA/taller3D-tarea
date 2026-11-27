@@ -1,0 +1,26 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# Dependencias y build (por si luego se agrega tooling)
+node_modules/
+dist/
+build/
+
+# Temporales
+*.log
+*.tmp
