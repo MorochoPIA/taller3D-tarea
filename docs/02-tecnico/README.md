@@ -2,6 +2,14 @@
 
 Cómo está armado el sistema hoy y cómo debe quedar.
 
+## Restricción oficial de la materia (RNF1)
+
+Los PDFs **prohíben explícitamente React, Angular y Vue**. La capa frontend debe ser
+HTML5 semántico + CSS3 (glassmorphism/neumorphism) + JavaScript Vanilla ES6+, organizado
+en módulos ES6 nativos que separen UI, conexión con APIs y estado global (RNF6).
+
+El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas.
+
 ## Stack actual
 
 - HTML + CSS + JS vanilla, sin build ni dependencias locales.
@@ -29,9 +37,22 @@ Cómo está armado el sistema hoy y cómo debe quedar.
 - [ ] Límites: tamaños de imagen, timeouts, cuotas de API.
 - [ ] Estrategia de despliegue y versionado de la rama `ver-2`.
 
+## Esquema propuesto en los PDFs (no verificado en la BD real)
+
+Tablas del diagrama ER (Módulo II, pág. 13): `clientes`, `ordenes_trabajo`,
+`impresoras_3d`, `inventario_materiales`, `gastos_produccion`, `pagos_recibidos`,
+`despachos`. La propuesta del Módulo I menciona además `usuarios`, `bobinas_filamento`,
+`consumos_produccion` y `mantenimientos_maquina`. El detalle de columnas y enums está en
+`../04-referencias/RESUMEN-PDFS.md`.
+
+**No dar por bueno hasta compararlo con el esquema real de Supabase.** Hoy el código
+solo toca `clientes`, `ordenes_trabajo` y `configuracion_api`.
+
 ## Deuda técnica conocida
 
 - `taller.html` sin script y con IDs distintos a los que espera `app.js`.
-- `.gitignore` inexistente (riesgo de subir `.env` o `node_modules`).
+- Sin uso de Supabase Storage: el modelo 3D queda como URL externa de HuggingFace (RNF2).
+- Sin Supabase Realtime, aunque RNF3 exige < 500 ms en cambios de estado.
 - Sin entorno local reproducible: todo depende de CDNs y de la red.
-- Cotizador, precios y textos de IA mezclados dentro de `app.js`.
+- Cotizador, precios y textos de IA mezclados dentro de `app.js` (RNF6).
+- `.gitignore` inexistente en `main` (ya corregido en `ver-2`).

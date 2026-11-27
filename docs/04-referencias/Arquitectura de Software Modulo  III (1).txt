@@ -1,0 +1,441 @@
+                            República Bolivariana de Venezuela
+
+                  Ministerio del Poder Popular para la Educación Superior
+
+             Universidad Nacional Experimental de los Llanos Occidentales
+
+                                    “Ezequiel Zamora”
+
+                                  Barinas estado Barinas
+
+
+
+
+                                    Módulo III
+                                 KawaProyects3D
+
+
+
+Docente.                                                                    Estudiantes.
+
+Ailicec Bolivar                                              Arismendi Luigi 31.438.161
+
+                                                             Andrade Carlos 30.099.859
+
+                                                                  Basto José 31.012.830
+
+Carrera. Ing. Informática
+
+Semestre. VII
+
+Sección. T01
+
+
+
+
+                            Barinas, 10 de noviembre del 2026
+      Introducción a los métodos heterodoxos: La ortodoxia metodológica
+
+      La ortodoxia metodológica en la ingeniería de software ha estado tradicionalmente
+representada por los enfoques pesados, formales y secuenciales (como el modelo en
+cascada o los procesos altamente burocráticos). Estos métodos tradicionales exigen una
+planificación rígida, un análisis exhaustivo de requisitos y una documentación extensiva
+antes de iniciar cualquier fase de codificación o desarrollo práctico. Su premisa
+fundamental es que el desarrollo de software puede predecirse y controlarse de manera
+determinista si se siguen normas estrictas de control de calidad y etapas secuenciales
+bien definidas. Sin embargo, este paradigma rígido demostró ser poco flexible ante
+realidades cambiantes, donde los requerimientos del cliente evolucionan de manera
+constante, lo que impulsó la transición hacia métodos heterodoxos orientados a la
+adaptabilidad.
+
+
+
+
+                                  Orígenes de la heterodoxia
+
+      La heterodoxia en el desarrollo de software surge como una respuesta directa y
+una ruptura crítica frente a las limitaciones de los modelos predictivos y pesados de
+finales del siglo XX. A medida que las organizaciones de tecnología y los desarrolladores
+enfrentaban proyectos complejos con altas tasas de fracaso debido a cambios repentinos
+en las necesidades de los usuarios, la industria comenzó a replantearse los fundamentos
+de la gestión de proyectos. Este movimiento de cambio cobró fuerza a través de diversas
+experiencias de campo y prácticas empíricas que culminaron formalmente con la
+redacción del Manifiesto Ágil en el año 2001. Los pioneros de esta corriente propusieron
+desplazar el foco central de los procesos y las herramientas hacia los individuos, la
+interacción humana, la colaboración estrecha con el cliente y la entrega temprana y
+continua de software funcional.
+                     Los métodos ágiles: descripción y características
+
+      Los métodos ágiles representan el núcleo de los enfoques heterodoxos y se
+caracterizan por su naturaleza iterativa e incremental, permitiendo gestionar proyectos
+mediante ciclos cortos de desarrollo (conocidos como sprints o iteraciones) que facilitan
+la retroalimentación constante. Entre las metodologías y marcos más representativos
+destacan los siguientes:
+
+      Extreme Programming (XP): Enfocado en potenciar la calidad del software y la
+capacidad de respuesta frente a requisitos cambiantes mediante prácticas técnicas
+rigurosas como la programación en pareja, el desarrollo guiado por pruebas (TDD), la
+integración continua y refactorización constante del código.
+
+      Scrum: Un marco de trabajo liviano de gestión de proyectos que estructura el
+desarrollo en ciclos temporales fijos, apoyándose en roles definidos (Product Owner,
+Scrum Master y Equipo de Desarrollo) y en ceremonias clave como las reuniones diarias
+de seguimiento y las revisiones de iteración.
+
+      Evolutionary Project Management (Evo): Un enfoque orientado a la gestión
+evolutiva que prioriza la entrega de valor cuantificable al cliente mediante pasos
+pequeños y medidos, utilizando métricas estrictas de valor comercial en lugar de simples
+estimaciones de tiempo.
+
+      Crystal Methods: Una familia de metodologías ágiles caracterizada por su
+adaptabilidad y enfoque sociotécnico, la cual sostiene que los procesos deben ajustarse
+en función del tamaño del equipo y la criticidad del proyecto, promoviendo la
+comunicación directa por encima de la documentación pesada.
+
+      Feature Driven Development (FDD): Un proceso ágil enfocado en el diseño y
+construcción iterativa de características o funcionalidades específicas del software,
+combinando prácticas de modelado de dominio y entregas frecuentes organizadas por
+funcionalidades visibles para el usuario.
+       Rational Unified Process (RUP): Aunque originalmente concebido como un
+marco de desarrollo robusto y adaptable de la familia unificada, incorpora elementos
+iterativos que permiten modular su aplicación según las necesidades de cada proyecto,
+equilibrando la disciplina de ingeniería con la flexibilidad operativa.
+
+       Dynamic Systems Development Method (DSDM): Un marco de entrega ágil
+enfocado en la entrega rápida de sistemas dentro de restricciones estrictas de tiempo y
+presupuesto, utilizando el principio de priorización MoSCoW para garantizar que las
+funciones críticas se implementen primero.
+
+       Adaptive Software Development (ASD): Una metodología centrada en la
+adaptación continua a los cambios complejos, basada en la premisa de que los proyectos
+de software complejos operan en un estado de caos controlado que requiere ciclos de
+especulación, colaboración y aprendizaje.
+
+       Agile Modeling: Una colección de prácticas y principios orientados a modelar y
+documentar software de manera eficiente, promoviendo la creación de modelos ágiles y
+ligeros que sirven como herramientas de comunicación y diseño sin caer en una
+burocracia documental excesiva.
+
+       Lean Development (LD) y Lean Software Development (LSD): Enfoques
+inspirados en los principios de manufactura esbelta de Toyota, cuyo objetivo principal es
+la eliminación sistemática de desperdicios (como el trabajo innecesario, la burocracia o
+las demoras), maximizando el valor entregado al cliente a través del flujo continuo y el
+respeto por las personas.
+                                       Métodos y Patrones
+
+       La integración entre los métodos ágiles/heterodoxos y los patrones de diseño en
+ingeniería de software constituye un pilar fundamental para mantener la escalabilidad y
+la mantenibilidad del código a lo largo del tiempo. Mientras que los métodos ágiles
+aportan la flexibilidad organizativa y la velocidad de entrega iterativa, los patrones de
+diseño (soluciones comprobadas para problemas recurrentes en arquitectura y
+desarrollo) proveen la estructura técnica sólida necesaria para soportar dichos cambios
+sin degradar la arquitectura del sistema.
+
+       La combinación de ambos conceptos permite a los equipos refactorizar y
+extender el software de manera segura, asegurando que la agilidad metodológica no
+sacrifique la calidad estructural ni la robustez técnica del producto final.
+                               La crítica de los Métodos Ágiles
+
+      A pesar de sus múltiples beneficios y de su amplia adopción en la industria
+tecnológica global, los métodos ágiles y heterodoxos también han sido objeto de diversas
+críticas y desafíos operativos. Entre los cuestionamientos más comunes se encuentra el
+riesgo de caer en una falta de documentación técnica formal, lo que puede dificultar la
+transferencia de conocimientos a largo plazo o la incorporación de nuevos
+desarrolladores al proyecto.
+
+      Asimismo, se critica que su éxito depende en gran medida de la alta cualificación,
+automotivación y comunicación constante del equipo, así como de la disponibilidad activa
+y constante del cliente o propietario del producto. En entornos corporativos tradicionales
+o distribuidos, la implementación estricta de estos métodos sin una adaptación adecuada
+a la cultura organizacional puede generar resistencia, falta de predictibilidad
+presupuestaria y una falsa sensación de que "no se necesita planificar", afectando la
+estabilidad general del proyecto.
+         Especificación de Requisitos del Sistema (SRS) -
+                                 KawaProyects3D
+
+1. Explicación del Sistema para el Cliente
+
+¿Qué es KawaProyects3D y por qué cambia las reglas del juego?
+
+Imagina que tienes una idea genial en la cabeza, una necesidad específica para tu hogar
+o una pieza rota de un equipo que ya no se consigue en ningún lado. Tradicionalmente,
+convertir esa idea en un objeto real era una odisea frustrante. Tenías que aprender a
+usar programas de diseño 3D súper complejos que toman años en dominar, o dependías
+de enviar mensajes por WhatsApp a catálogos informales, esperando horas o días para
+que alguien te cotizara de manera empírica, a menudo usando hojas de cálculo de Excel
+propensas a errores.
+
+KawaProyects3D nace precisamente para eliminar todas esas barreras. Es una
+plataforma digital diseñada como un estudio boutique tecnológico donde no necesitas
+ser ingeniero ni diseñador para hacer realidad tus proyectos. Nuestro sistema combina
+inteligencia artificial generativa con manufactura aditiva de alta precisión. Básicamente,
+te escuchamos o leemos lo que necesitas, lo transformamos visualmente al instante y te
+permitimos cotizar y mandar a fabricar en tiempo real, con total transparencia y desde la
+comodidad de tu pantalla.
+
+¿Para qué sirve exactamente?
+
+KawaProyects3D actúa como tu asistente personal de creación tridimensional. Sirve para
+materializar ideas de forma accesible, rápida y confiable. Si eres un cliente particular, te
+ayuda a resolver problemas cotidianos creando piezas personalizadas o repuestos a
+medida. Si eres un emprendedor o diseñador, te sirve como una herramienta de
+prototipado rápido para validar tus productos sin tener que invertir miles de dólares en
+moldes industriales. En resumen, sirve para tender un puente directo entre lo que
+imaginas en tu mente y lo que puedes sostener en tus manos.
+¿Cuándo deberías usarlo?
+
+Puedes acudir a KawaProyects3D en múltiples escenarios de tu vida diaria o profesional:
+
+      Cuando se rompe un repuesto descontinuado: Ese engranaje del aire
+       acondicionado o la perilla de la cocina que ya no venden. Subes una foto o
+       medidas y el sistema te ayuda a crear el reemplazo perfecto.
+
+      Cuando quieres hacer un regalo o elemento único: Desde la figura de una
+       mascota, maquetas detalladas o trofeos para eventos, hasta soportes
+       organizadores personalizados para tu escritorio.
+
+      Cuando lanzas un nuevo producto al mercado: Prototipa físicamente tus
+       modelos antes de fabricarlos masivamente, evaluando ergonomía y estética a
+       bajo costo.
+
+Beneficios frente a los métodos tradicionales
+
+Hasta ahora, solicitar una impresión 3D a un taller local significaba lidiar con procesos
+manuales lentos e inciertos. Comparado con la atención por WhatsApp o la gestión
+mediante listas de Excel, KawaProyects3D te ofrece ventajas claras:
+
+      Sin esperas ni cotizaciones a ojo de buen cubero: Olvídate de esperar un
+       mensaje de texto para saber cuánto costará tu pedido. Nuestro motor calcula el
+       volumen, peso y tiempo de máquina para darte un precio transparente al instante.
+
+      Visualización interactiva previa: En lugar de enviar un archivo y esperar "a ver
+       cómo queda", puedes rotar, escalar e inspeccionar el modelo 3D en 360 grados
+       directamente en tu navegador antes de pagar un solo centavo.
+
+      Trazabilidad en tiempo real: Adiós a la angustia de preguntar "¿cómo va mi
+       pedido?". Tu panel privado te muestra cada etapa: En Cola, Imprimiendo, Control
+       de Calidad y Listo para Entrega.
+
+      Pagos seguros y fraccionados: Puedes iniciar tu trabajo abonando un 50% y
+       cancelar el saldo restante al confirmarse que superó el control de calidad,
+       respaldado por una plataforma formal y multimoneda.
+¿Cómo beneficia operativamente al taller?
+
+Detrás de escena, KawaProyects3D no solo cuida al cliente, sino que optimiza
+drásticamente la operativa interna del taller boutique de manufactura:
+
+      Ahorro drástico de tiempo de atención: Al automatizar la cotización y la
+       previsualización, los técnicos no pierden horas respondiendo dudas operativas
+       básicas o calculando presupuestos a mano.
+
+      Control estricto de gastos y stock: El sistema descuenta automáticamente cada
+       gramo de filamento o insumo consumido. Además, emite alertas de stock mínimo
+       para evitar quedarse sin materia prima a mitad de producción.
+
+      Orden e inteligencia en la producción: Asigna de forma transparente los
+       trabajos a la maquinaria disponible, previniendo cuellos de botella y maximizando
+       el tiempo útil de las impresoras sin errores de programación.
+
+Paso a paso de la experiencia completa
+
+   1. 1. Exploración con IA: Escribes una descripción ("Soporte de audífonos con
+       forma de hoja") o subes un boceto 2D; la IA genera la estructura 3D en pantalla.
+
+   2. 2. Personalización: Eliges el tipo de plástico, acabados de resistencia o colores
+       en lenguaje sencillo.
+
+   3. 3. Presupuesto Instantáneo: Revisas los costos desglosados y tiempos de
+       despacho estimados.
+
+   4. 4. Pago Flexible: Abonas el 50% de anticipo por el medio de pago local o
+       internacional que prefieras.
+
+   5. 5. Impresión y Monitoreo: El taller recibe la orden en su panel y la impresora
+       comienza a trabajar mientras sigues su estado en vivo.
+
+   6. 6. Calidad y Despacho: Se remueven soportes, se realiza la inspección visual,
+       liquidas el 50% restante y recibes tu pieza por envío o retiro presencial.
+Requisitos Funcionales
+
+(Lo que el sistema debe hacer de manera específica)
+
+      1 (Generación Asistida por IA y Previsualización 3D): El sistema debe integrar
+       una API de Inteligencia Artificial capaz de interpretar entradas multimodales
+       (prompts de texto y cargas de imágenes 2D) proporcionadas por usuarios
+       registrados o invitados. El sistema debe renderizar en pantalla un modelo
+       tridimensional manipulable en formato web (WebGL/Three.js), permitiendo rotar,
+       escalar y rotar espacialmente el objeto sin necesidad de instalar plugins externos.
+
+      Justificación: Garantiza la usabilidad para clientes sin conocimientos de
+       modelado 3D, democratizando la creación de productos y aumentando la tasa de
+       conversión de visitas a pedidos.
+
+      2 (Motor Algorítmico de Cotización Dinámica): El sistema debe analizar la
+       volumetría del archivo 3D, calcular el peso aproximado en gramos según la
+       densidad del material seleccionado y estimar las horas de uso de maquinaria. Con
+       estos parámetros, debe generar una cotización desglosada que incluya costo de
+       material, energía, desgaste de equipos y margen operativo en tiempo real.
+
+      Justificación: Otorga transparencia absoluta al usuario e independiza el negocio
+       de presupuestos manuales lentos, optimizando el tiempo de respuesta comercial.
+
+      3 (Gestión Multimoneda y Pasarela de Pagos Escagronada): El sistema debe
+       soportar la visualización e integración de pagos en Bolívares (Bs.) y Dólares
+       (USD). Debe permitir la modalidad de pago fraccionado (50% de anticipo para
+       iniciar producción y 50% restante previo a la entrega), ofreciendo carga de
+       comprobantes digitales y validación en panel administrativo.
+
+      Justificación: Se adapta a las realidades financieras del mercado local e
+       internacional, reduciendo el riesgo financiero de producción sin cobro.
+
+      4 (Panel de Trazabilidad de Pedidos para Clientes): La plataforma debe
+       disponer de un dashboard privado para clientes registrados donde se muestre una
+    línea de tiempo interactiva con los estados del pedido: Pendiente de Pago, En
+    Cola, Imprimiendo, Control de Calidad, Listo para Entrega y Enviado.
+
+   Justificación: Reduce la carga de consultas de soporte a través de canales
+    externos y genera confianza mediante la transparencia del proceso.
+
+   5 (Centro de Control de Hardware y Maquinaria): El sistema debe incluir un
+    panel de administración para el taller que permita registrar cada impresora 3D,
+    actualizar su estado en tiempo real (Disponible, En Producción, Mantenimiento,
+    Falla Tecnológica) y asignar colas de trabajo eficientemente.
+
+   Justificación: Optimiza la capacidad instalada del taller, previniendo sobrecargas
+    en equipos específicos y minimizando tiempos muertos de máquina.
+
+   6 (Control de Inventarios Automatizado y Descuento Máquina): El sistema
+    debe descontar automáticamente del inventario virtual las cantidades consumidas
+    de filamento (gramos) o insumos secundarios (metros de neón, resina) al
+    momento en que el operador confirma la finalización de una pieza en el
+    dashboard.
+
+   Justificación: Previene el quiebre de stock no detectado y asegura que s olo se
+    coticen piezas con material físicamente disponible en taller.
+
+   7 (Sistema Inteligente de Alertas de Stock Mínimo): El sistema debe permitir
+    definir umbrales mínimos personalizables por cada tipo de material y color. Al
+    alcanzar o superar dicho umbral, debe generar alertas visuales automáticas en el
+    dashboard administrativo.
+
+   Justificación: Asegura la continuidad operativa del negocio mediante una
+    reposición oportuna de materia prima con proveedores.
+
+   8 (Gestión de Logística y Métodos de Despacho): El sistema debe permitir la
+    configuración y administración de diferentes modalidades de despacho (Pick-up
+    en taller, Servicio Express Urbano, Envíos Nacionales), incorporando generación
+    de guías de despacho y actualización de códigos de rastreo.
+      Justificación: Ofrece flexibilidad al cliente final y garantiza el control del ciclo de
+       vida del producto hasta la confirmación de entrega.
+
+Requisitos No Funcionales
+
+(Las características de calidad, rendimiento y restricciones del sistema)
+
+      1 (Arquitectura Frontend Liviana y Estilo Visual Avanzado): La capa de
+       presentación del sistema debe ser desarrollada exclusivamente utilizando HTML5
+       semántico, CSS3 avanzado (haciendo uso de principios estéticos modernos como
+       Glassmorphism      y   Neumorphism)      y   JavaScript    Vanilla   (ES6+).   Queda
+       estrictamente prohibida la utilización de frameworks pesados de frontend (como
+       React, Angular o Vue).
+
+      Justificación: Minimiza la sobrecarga de dependencias, garantiza tiempos de
+       carga ultrarrápidos en conexiones móviles estándar y asegura una estética visual
+       vanguardista alineada al concepto boutique.
+
+      2 (Infraestructura Backend y Persistencia de Datos): El soporte backend debe
+       sustentarse sobre la plataforma Supabase, utilizando una base de datos relacional
+       PostgreSQL. Se deben aprovechar las capacidades de BaaS (Backend as a
+       Service) para la gestión de autenticación, almacenamiento de archivos 3D
+       (Buckets de Supabase Storage) y funciones serverless.
+
+      Justificación: Proporciona una arquitectura altamente escalable, segura y
+       mantenible, reduciendo significativamente los costos de infraestructura y tiempo
+       de servidor.
+
+      3 (Rendimiento, Reactividad y Latencia): Las actualizaciones de estado del
+       panel de taller (cambios de estado de impresoras e inventario) deben ser
+       reflejadas en la interfaz administrativa con una latencia inferior a 500ms, haciendo
+       uso de las suscripciones en tiempo real (WebSockets) provistas por Supabase
+       Realtime.
+
+      Justificación: Evita inconsistencias de información en entornos multitarea dentro
+       del taller boutique cuando operan múltiples técnicos en simultáneo.
+      4 (Usabilidad y Diseño Responsivo Adapter): La interfaz de usuario debe ser
+       plenamente adaptable a cualquier resolución de pantalla (smartphones, tablets y
+       monitores de escritorio), siguiendo la metodología Mobile-First. Las interacciones
+       3D en smartphones deben responder suavemente a gestos táctiles (pinch-to-
+       zoom, arrastre con un dedo).
+
+      Justificación: Garantiza una experiencia fluido considerando que más del 60%
+       del tráfico web comercial proviene de dispositivos móviles.
+
+      5 (Seguridad de Datos y Políticas RLS): La seguridad a nivel de base de datos
+       debe ser implementada de forma estricta mediante políticas RLS (Row Level
+       Security) en Supabase PostgreSQL. Un cliente únicamente tendrá permisos de
+       lectura/escritura sobre los registros pertenecientes a su ID de usuario único.
+
+      Justificación: Previene accesos no autorizados, fuga de modelos de propiedad
+       intelectual de clientes y manipulación indebida de órdenes ajenas.
+
+      6 (Modularidad del Código y Mantenibilidad): El código JavaScript del frontend
+       debe estructurarse siguiendo el patrón de módulos ES6 nativos, separando
+       claramente las capas de UI, lógica de conexión con APIs y manejo del estado
+       global del cliente.
+
+      Justificación: Permite incorporar nuevas funcionalidades futuras (ej. nuevos
+       visores 3D o integración con pasarelas cripto) sin necesidad de refactorizar la
+       totalidad del sistema.
+
+
+
+3. Perfil de Usuarios y Conocimientos Técnicos Requeridos
+
+El ecosistema de KawaProyects3D está diseñado para conectar fluidamente a tres
+perfiles principales de usuarios, adaptando la experiencia y la densidad de información
+a sus necesidades operativas y nivel de alfabetización tecnológica:
+1. Cliente (Registrado o Invitado)
+
+      Descripción Ampliada: El cliente representa al consumidor final (persona
+       natural, profesional o pequeña empresa) que requiere la producción de una pieza
+       física 3D. Su interacción con la plataforma es principalmente exploratoria,
+       transaccional y de monitoreo. No tiene la obligación de entender el funcionamiento
+       interno de una impresora 3D ni de configurar variables complejas como altura de
+       capa o densidad de relleno.
+
+      Conocimientos Técnicos Requeridos (Nivel Bajo / Usuario Estándar): El
+       usuario solo requiere aptitudes básicas de navegación web: manejo de
+       buscadores, capacidad para interactuar con botones de carga de archivos,
+       redacción de prompts descriptivos sencillos y uso corriente de plataformas
+       digitales de pago (transferencias bancarias, Zelle o monederos electrónicos). La
+       plataforma asume toda la complejidad técnica por el usuario.
+
+
+
+2. Operador de Taller
+
+      Descripción      Ampliada:    Corresponde        al   personal   operativo   capacitado
+       responsable de la manufactura física en las instalaciones de KawaProyects3D. Su
+       rol abarca la preparación del hardware, montaje del filamento, inicio de la
+       impresión, retirada de la pieza, posprocesado (retiro de soportes, lijado/curado) y
+       actualización    de   inventario.   Interactúa    directamente    con   el   dashboard
+       administrativo técnico.
+
+      Conocimientos Técnicos Requeridos (Nivel Medio / Técnico): Requiere
+       habilidades en el manejo fluido de dashboards administrativos modernos basados
+       en estética Neumórfica. Debe comprender las métricas operativas de la impresión
+       3D (gramaje de consumibles, diámetros, compatibilidad de materiales), capacidad
+       para registrar lecturas de insumos y competencia para diagnosticar e indicar en
+       sistema fallas mecánicas o térmicas de la maquinaria.
+3. Administrador General
+
+      Descripción: Propietario o gerente responsable de la visión global del negocio, la
+       aprobación de órdenes, la logística y las finanzas.
+
+      Conocimientos Técnicos Requeridos (Nivel Medio-Alto / Gestión &
+       Analítica): Requiere dominio analítico para la toma de decisiones basada en
+       datos. Debe interpretar métricas financieras (márgenes de rentabilidad, volumen
+       de ventas multimoneda), gestionar la relación con proveedores a partir de las
+       alertas automáticas de insumos y administrar roles y accesos a la plataforma a
+       través del motor de Supabase.
+

@@ -76,11 +76,28 @@ Nunca confiar en el `min`/`max` de un `<input>`.
 
 ---
 
-## Checklist de aceptación (a llenar con el dueño)
+## Criterios formales que exigen los PDFs
 
-- [ ] Todas las tablas con RLS probada desde `anon`
+| RNF | Criterio verificable |
+|---|---|
+| RNF1 | Cero frameworks pesados en el frontend (React/Angular/Vue) |
+| RNF2 | Modelos 3D en Supabase Storage, auth y funciones serverless en Supabase |
+| RNF3 | Cambio de estado visible en el panel en **< 500 ms** con Realtime |
+| RNF4 | Mobile-First; visor 3D responde a pinch-to-zoom y arrastre con un dedo |
+| RNF5 | RLS: un cliente solo ve/escribe **sus** registros; probado con dos cuentas |
+| RNF6 | Módulos ES6 separando UI / APIs / estado global |
+
+Además, RF6 y RF7 exigen comprobar que al marcar una pieza terminada se descuentan los
+gramos/metros exactos y salta la alerta si el stock baja del umbral. RF3 exige que un
+comprobante de pago subido por el cliente solo sea aprobado por el admin.
+
+## Checklist de aceptación
+
+- [ ] Todas las tablas con RLS probada desde `anon` y con dos cuentas de cliente
 - [ ] Login que no expone claves
-- [ ] Precio calculado en servidor
+- [ ] Precio calculado en servidor (RF2: material + energía + desgaste + margen)
 - [ ] Cero `innerHTML` con datos de usuario
 - [ ] `taller.html` funcional o eliminado
-- [ ] Flujo completo probado: cotizar → guardar → confirmar → ver en panel admin
+- [ ] Latencia del panel medida (< 500 ms)
+- [ ] Probado en móvil con gestos táctiles
+- [ ] Flujo completo probado: cotizar → pagar → producir → descontar stock → despachar

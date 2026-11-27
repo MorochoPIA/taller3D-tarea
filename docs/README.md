@@ -21,8 +21,14 @@ Si algo aquí contradice al código, gana este documento y el código se corrige
 | `02-tecnico/` | Arquitectura, stack, esquema de base de datos, contratos de API |
 | `03-calidad/` | Validación, seguridad, integridad de datos, checklist de pruebas |
 | `04-referencias/` | Material crudo: capturas, PDFs, mensajes, versiones anteriores |
+| `04-referencias/RESUMEN-PDFS.md` | **Leer esto primero**: síntesis de los 3 PDFs del proyecto y choques con el código |
+| `04-referencias/OCR-diagramas-MODULO-II.md` | OCR de los 12 diagramas, para no reabrir el PDF |
 | `BACKLOG.md` | Tareas e incidencias numeradas (futuras issues) |
 | `DECISIONES.md` | Registro de decisiones de arquitectura (ADR ligero) |
+
+Los PDFs también tienen su texto extraído en `.txt` al lado, generado con
+`pdftotext -layout`. Regla: se lee el `.md` resumido; el PDF se abre solo si el resumo
+no basta.
 
 ## Estado
 
@@ -34,8 +40,12 @@ Si algo aquí contradice al código, gana este documento y el código se corrige
 
 ## Contenido pendiente de llenar por el dueño
 
-- [ ] `01-producto/`: catálogo real, tarifas definitivas, condiciones de pago y entrega
-- [ ] `02-tecnico/`: esquema real de las tablas de Supabase (`clientes`, `ordenes_trabajo`,
-      `configuracion_api`, y las que falten) y políticas RLS actuales
+- [x] `04-referencias/`: 3 PDFs recibidos, con resumen y OCR generados
+- [x] Integrantes: Luigi Arismendi, Carlos Andrade y José Basto (según los PDFs)
+- [ ] `01-producto/`: tarifas definitivas y condiciones de pago y entrega
+- [ ] `02-tecnico/`: esquema **real** de Supabase y políticas RLS actuales (el ER de los
+      PDFs es una propuesta, no necesariamente lo que está desplegado)
 - [ ] `03-calidad/`: criterios de aceptación por módulo
-- [ ] `04-referencias/`: documentación y material que dejó el compañero
+- [ ] Fecha de entrega del proyecto
+- [ ] El "cartel" que mencionó el dueño: no está en ninguno de los 3 PDFs
+- [ ] Resolver los 3 conflictos de especificación (ver ADR-005)

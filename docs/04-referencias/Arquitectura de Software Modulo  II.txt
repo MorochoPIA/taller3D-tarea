@@ -1,0 +1,182 @@
+                            República Bolivariana de Venezuela
+
+                  Ministerio del Poder Popular para la Educación Superior
+
+             Universidad Nacional Experimental de los Llanos Occidentales
+
+                                    “Ezequiel Zamora”
+
+                                  Barinas estado Barinas
+
+
+
+
+    Lenguajes de Descripción de Arquitecturas (LDA)
+
+
+
+
+Docente.                                                                     Estudiantes.
+
+Ailicec Bolivar                                                 Arismendi Luigi 31.438.161
+
+                                                                Andrade Carlos 30.099.859
+
+                                                                    Basto José 31.012.830
+
+Carrera. Ing. Informática
+
+Semestre. VII
+
+Sección. T01
+
+
+
+
+                              Barinas, 20 de octubre del 2026
+           Introducción a los lenguajes de descripción de arquitecturas
+
+      Los lenguajes de descripción de arquitecturas, conocidos comúnmente como LDA
+o ADL por sus siglas en inglés, son notaciones formales utilizadas para especificar,
+analizar y documentar la arquitectura de software de un sistema de manera rigurosa. A
+diferencia de los lenguajes de programación tradicionales que se centran en los detalles
+algorítmicos y de implementación, los LDA se enfocan en las estructuras de alto nivel,
+permitiendo modelar explícitamente los componentes, los conectores que los comunican
+y las configuraciones que los integran en un sistema complejo. Estos lenguajes
+proporcionan una base sólida para el análisis automatizado, facilitando la verificación de
+propiedades como consistencia, sincronización, estilos arquitectónicos y rendimiento
+antes de que comience la fase de codificación.
+
+
+
+
+      Criterios de definición de un lenguaje de descripción de arquitecturas
+
+      Para que una herramienta o notación sea considerada formalmente como un LDA,
+debe cumplir con ciertos criterios de definición esenciales que garanticen su utilidad
+práctica y teórica. En primer lugar, debe poseer una sintaxis y semántica bien definidas
+que permitan representar conceptualmente tres elementos fundamentales: los
+componentes, que actúan como unidades de computación o almacenamiento; los
+conectores, que establecen los mecanismos de interacción y transferencia de datos; y
+las configuraciones, que definen la topología global que los une. Asimismo, un LDA
+efectivo debe ofrecer soporte para el análisis y la validación automatizada de la
+arquitectura, permitir la reutilización de diseños arquitectónicos, soportar la evolución
+dinámica del sistema y proveer herramientas para la generación automática de código o
+esqueletos de aplicación a partir del modelo especificado.
+           Definición y características de los lenguajes arquitectónicos
+
+      El universo de los lenguajes de descripción de arquitecturas es amplio y diverso,
+destacándose múltiples propuestas a lo largo de la evolución de la ingeniería de software.
+Entre los enfoques más reconocidos se encuentran Acme y Armani, desarrollados para
+proveer un lenguaje interoperable y un entorno de diseño basado en estilos y
+restricciones de análisis. Por otro lado, ADML utiliza estándares basados en XML para
+representar información arquitectónica en entornos web, mientras que Aesop se
+especializa en arquitecturas basadas en estilos orientados a la reutilización y ArTek se
+enfoca en la formalización de sistemas complejos. El lenguaje C2 se orienta fuertemente
+hacia arquitecturas basadas en eventos y sistemas desacoplados estructurados en
+capas concurrentes, mientras que SADL enfatiza el refinamiento formal de arquitecturas
+mediante transformaciones matemáticas.
+
+      CHAM utiliza un paradigma computacional basado en la metáfora de reacciones
+químicas para modelar la concurrencia y la evolución dinámica de los sistemas, y Darwin
+se destaca por su capacidad para modelar estructuras dinámicas y distribuidas mediante
+el concepto de enlaces de comunicación configurables. La lista de notaciones continúa
+con herramientas de modelado especializado como Jacal, orientado al soporte de
+especificaciones dinámicas, y LILEANNA, un lenguaje diseñado para la especificación
+basada en componentes reutilizables y algebraicos. En el ámbito de sistemas
+embebidos, de tiempo real y de misión crítica, sobresale MetaH junto a su evolución
+actual AADL, ampliamente adoptado en la industria aeroespacial y de defensa para
+modelar tanto el software como el hardware subyacente.
+
+      Rapide es un LDA de simulación orientado a eventos que permite modelar
+arquitecturas concurrentes y analizar trazas de ejecución temporales, mientras que UML,
+aunque concebido originalmente como un lenguaje de modelado de propósito general,
+es ampliamente utilizado mediante perfiles específicos para representar vistas
+arquitectónicas. Finalmente, UniCon se especializa en la composición de sistemas
+heterogéneos mediante una rica paleta de tipos de conectores predefinidos, Wright utiliza
+la teoría de procesos de CSP para analizar formalmente el comportamiento de los
+conectores y las interfaces, y xArch junto a su evolución xADL ofrecen un enfoque
+extensible basado en XML y esquemas para la representación y evolución de
+arquitecturas de software modernas.
+
+
+
+
+               Modelos computacionales y paradigmas de modelado
+
+       En el corazón de estas herramientas se encuentran los modelos computacionales
+y los paradigmas de modelado, los cuales determinan cómo un LDA interpreta el flujo de
+control, la concurrencia y la distribución de datos. Los modelos computacionales definen
+las reglas matemáticas y de ejecución subyacentes, tales como máquinas de estados,
+redes de Petri, modelos basados en paso de mensajes, tuberías y filtros, o invocaciones
+a procedimientos remotos. Dependiendo del paradigma elegido, ya sea orientado al
+objeto, basado en componentes, dirigido por eventos o formalismos algebraicos, el LDA
+facilitará la verificación de propiedades específicas de seguridad, sincronización y
+tolerancia a fallos, permitiendo a los ingenieros simular el comportamiento operativo del
+sistema antes de su despliegue físico.
+
+
+
+
+ Relación entre los lenguajes de descripción de arquitecturas y los patrones de diseño
+
+       Existe una relación directa y complementaria entre los LDA y los patrones de
+diseño en la ingeniería de software. Mientras que los patrones de diseño operan a un
+nivel micro, resolviendo problemas recurrentes de estructura y comportamiento en clases
+y objetos específicos dentro de un subsistema, los LDA operan a un nivel macro,
+formalizando la arquitectura global del sistema y los estilos estructurales de gran escala.
+Muchos patrones de diseño arquitectónicos, como Modelo-Vista-Controlador, Cliente-
+Servidor, Publicación-Suscripción o Arquitecturas Orientadas a Servicios, pueden ser
+formalmente especificados, validados e instanciados mediante un LDA. Esto permite
+garantizar que las decisiones tácticas de diseño implementadas a través de los patrones
+se alineen correctamente con los objetivos estratégicos y las restricciones de calidad
+definidas en la arquitectura general del software.
+                                      Conclusión
+
+      En conclusión, los Lenguajes de Descripción de Arquitecturas (LDA) se consolidan
+como un instrumento indispensable en la ingeniería de software moderna, pues permiten
+elevar de manera significativa el nivel de abstracción en la concepción de sistemas
+complejos. A través de la especificación rigurosa de componentes, conectores y
+configuraciones topológicas, los LDA trascienden la simple documentación gráfica para
+ofrecer un marco formal de análisis predictivo. Esta capacidad permite a los equipos de
+desarrollo verificar de forma automatizada atributos de calidad críticos tales como la
+latencia, la ausencia de bloqueos, la tolerancia a fallos y la seguridad mucho antes de
+escribir las primeras líneas de código fuente, reduciendo de manera sustancial los costos
+de reprocesamiento y los riesgos en el ciclo de vida del software.
+
+      Asimismo, la vasta diversidad de notaciones y modelos computacionales
+existentes refleja la adaptabilidad de los LDA para responder a las exigencias de
+múltiples dominios de aplicación. Desde notaciones de propósito general como Acme o
+UML, hasta lenguajes altamente especializados en sistemas distribuídos, embebidos o
+de misión crítica como AADL, Wright y Rapide, cada notación aporta herramientas
+avanzadas para abordar la concurrencia, el dinamismo y la evolución de la tecnología.
+Al complementarse estratégicamente con los patrones de diseño, los LDA aseguran que
+la visión estructural a gran escala mantenga una coherencia perfecta con las soluciones
+tácticas implementadas a nivel de código. En definitiva, la adopción de los LDA garantiza
+la construcción de arquitecturas de software robustas, escalables, interoperables y
+alineadas con los más altos estándares de rigor técnico.
+1. Diagrama General de Casos de Uso
+1.1. Caso de Uso Particular: Cliente / Invitado
+
+
+
+
+1.2. Caso de Uso Particular: Administrador (Maker)
+
+
+
+
+1.3. Caso de Uso Particular: Operador de Taller
+2. Diagrama de Actividades (Ciclo Completo)
+3. Diagrama de Clases
+4. Diagrama de Secuencias
+5.1. Diagrama de Estados:   -    5.2. Diagrama de
+Estados: Impresora 3D           Orden de Trabajo
+6. Diagrama de Despliegue (Con API Externa)
+
+
+
+
+7. Diagrama de Componentes
+8. Diagrama de Entidad Relacion
+

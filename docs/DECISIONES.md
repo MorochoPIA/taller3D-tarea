@@ -53,3 +53,39 @@ Formato:
   - Si más adelante se decide migrar a GitHub, los `KW-xxx` se convierten en issues con
     el mismo número, sin reescribir el backlog.
   - Si se decide descartar, no queda nada publicado que haya que limpiar.
+
+## ADR-004 — Los PDFs entregados son la especificación de referencia
+- Fecha: 2026-11-27
+- Estado: aceptada
+- Contexto: llegaron 3 PDFs de Arquitecturas de Software con propuesta, diagramas y SRS.
+  El código heredado del compañero implementa solo una fracción de eso.
+- Decisión: los PDFs mandan sobre el código. Se abstracten en
+  `04-referencias/RESUMEN-PDFS.md` y sus hallazgos se vuelcan a `01-producto`,
+  `02-tecnico`, `03-calidad` y `BACKLOG.md`.
+- Consecuencias:
+  - No se releen los PDFs: se lee el resumen y el OCR de diagramas.
+  - El ER de los PDFs es una **propuesta**, no un esquema desplegado confirmado (KW-039).
+  - Todo RF/RNF sin implementar queda como incidencia numerada.
+
+## ADR-005 — Pendiente: unificar estados y modelo de autenticación
+- Fecha: 2026-11-27
+- Estado: **propuesta — bloqueante**
+- Contexto: hay tres contradicciones entre documentos y código:
+
+  1. **Estados de orden.** SRS RF4: `Pendiente de Pago`, `En Cola`, `Imprimiendo`,
+     `Control de Calidad`, `Listo para Entrega`, `Enviado`. Diagrama ER:
+     `Presupuestada`, `Aprobada`, `En Produccion`, `Terminada`, `En Despacho`,
+     `Liquidada`. Código: `Borrador`, `Presupuestada`.
+  2. **Estados de máquina.** SRS RF5: `Disponible`, `En Producción`, `Mantenimiento`,
+     `Falla Tecnológica`. Diagrama ER: `Libre`, `Ocupada`, `En Falla`.
+  3. **Autenticación.** Los PDFs describen cliente registrado/invitado y Supabase Auth;
+     el código usa cédula + clave propia guardada en `localStorage`.
+
+- Decisión: (por definir con el dueño; no se toca la BD hasta cerrarla)
+- Opciones:
+  1. Mandan los estados del SRS por ser el documento más reciente (10 nov 2026) y
+     adoptar Supabase Auth.
+  2. Manda el diagrama ER por ser el modelo de datos ya dibujado, y adaptar el SRS.
+  3. Hacer un conjunto nuevo que conserve `Borrador` para cotizaciones y use los
+     estados del SRS para producción.
+- Consecuencias: afecta directamente KW-002, KW-012, KW-032, KW-033 y KW-040.

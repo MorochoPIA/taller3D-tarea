@@ -101,3 +101,64 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 ### KW-027 — Agregar `.gitignore`
 - Prioridad: **P2**
 - Estado: hecho en `ver-2`.
+
+---
+
+## Brechas contra el SRS (PDF Módulo III)
+
+Estas salieron de cruzar los PDFs con el código. La numeración sigue libre para no
+romper los IDs ya asignados.
+
+### KW-030 — Motor de costeo real (RF2)
+- Prioridad: **P0**
+- El SRS exige volumetría del modelo 3D, peso por densidad del material, horas de
+  máquina, energía, desgaste y margen. El código usa área × tarifa con mínimo $15.
+- Depende de: definir tarifas (ver `01-producto/README.md`) y decidir ADR-005.
+
+### KW-031 — Pagos multimoneda y comprobantes (RF3)
+- Prioridad: **P1**
+- Bs. y USD, 50/50, carga de comprobante y aprobación solo por admin. No existe nada.
+
+### KW-032 — Trazabilidad con línea de tiempo (RF4)
+- Prioridad: **P1**
+- Seis estados documentados; el código solo tiene dos. Depende de ADR-005.
+
+### KW-033 — Panel real de máquinas y colas (RF5)
+- Prioridad: **P1**
+- Incluye las 4 máquinas del taller y el cambio de estado en tiempo real. Hoy es texto fijo.
+
+### KW-034 — Descuento automático de inventario y alertas (RF6 + RF7)
+- Prioridad: **P1**
+- Al confirmar fin de impresión: descontar gramos/metros, registrar merma y avisar si
+  baja del umbral. Debe ser transaccional (KW-010/KW-011).
+
+### KW-035 — Logística y despachos (RF8)
+- Prioridad: **P2**
+- Pick-up, express urbano, envíos nacionales, guía y código de rastreo. Falta S3 completo.
+
+### KW-036 — Guardar modelos 3D en Supabase Storage (RNF2)
+- Prioridad: **P1**
+- Hoy se guarda la URL efímera de HuggingFace en `url_modelo_glb`.
+
+### KW-037 — Supabase Realtime en el panel (RNF3)
+- Prioridad: **P1**
+- Meta medible: < 500 ms desde el cambio de estado hasta la vista del admin.
+
+### KW-038 — Separar UI / API / estado en módulos ES6 (RNF6)
+- Prioridad: **P1**
+- `app.js` tiene 545 líneas mezclando las tres capas. Propuesta: `src/ui/`, `src/api/`,
+  `src/state/`, `src/domain/`.
+
+### KW-039 — Verificar el esquema real de Supabase contra el diagrama ER
+- Prioridad: **P0**
+- Los PDFs muestran 7 tablas; el código solo usa 3. Hay que volcar el esquema real antes
+  de diseñar migraciones.
+
+### KW-040 — Resolver conflictos de estados y autenticación (ADR-005)
+- Prioridad: **P0**
+- Tres contradicciones: estados de orden (SRS vs ER), estados de máquina (SRS vs ER) y
+  modelo de usuario (Supabase Auth/invitados vs cédula+clave local).
+
+### KW-041 — Ubicar el "cartel" mencionado por el dueño
+- Prioridad: **P2**
+- No está en los 3 PDFs entregados. Preguntar o pedir el archivo.

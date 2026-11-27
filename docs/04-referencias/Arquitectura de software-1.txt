@@ -1,0 +1,556 @@
+                            República Bolivariana de Venezuela
+
+                  Ministerio del Poder Popular para la Educación Superior
+
+             Universidad Nacional Experimental de los Llanos Occidentales
+
+                                    “Ezequiel Zamora”
+
+                                  Barinas estado Barinas
+
+
+
+
+             Fundamentos de la Arquitectura
+                                  de Software
+
+
+Docente.                                                                    Estudiantes.
+
+Ailicec Bolivar                                                Arismendi Luigi 31.438.161
+
+                                                               Andrade Carlos 30.099.859
+
+                                                                   Basto José 31.012.830
+
+Carrera. Ing. Informática
+
+Semestre. VII
+
+Sección. T01
+
+
+
+
+                             Barinas, 20 de octubre del 2026
+       Breve historia de la arquitectura de software: sus inicios y
+                              fundamentos
+
+       La historia de la arquitectura de software se remonta a los orígenes del desarrollo
+de programas para computadoras, una actividad que en sus inicios se realizaba de
+manera sumamente artesanal e empírica. Conforme la tecnología avanzaba y los
+sistemas informáticos empezaron a alcanzar tamaños y niveles de complejidad
+extraordinariamente altos acompañados por ciclos de vida cada vez más prolongados,
+la industria del software se vio en la imperiosa necesidad de establecer estándares y
+estructuras organizativas de alto nivel.
+
+       Aunque el término se mencionó por primera vez en el año 1969 durante una
+conferencia de la OTAN por Ian P. Sharp, no fue sino hasta la década de 1990 cuando
+comenzó a consolidarse formalmente como disciplina. Esta adopción tomó inspiración
+de la arquitectura del hardware, buscando imitar las pautas claras de organización física
+que ya existían en los procesadores y circuitos para aplicarlas metódicamente a la
+construcción de programas lógicos.
+
+       Según el Instituto de Ingeniería de Software (IEEE), la arquitectura de software se
+define como la manera de organizar un sistema en sus componentes, sus relaciones
+mutuas, el entorno operativo y los principios que orientan su diseño y evolución. Su
+propósito fundamental radica en constituir el esqueleto estructural del software,
+garantizando que los atributos de calidad, el modelado y los requerimientos funcionales
+se satisfagan mediante un diseño riguroso, evaluable y debidamente documentado.
+  Definición de los conceptos fundamentales: estilos, Lenguajes de
+  Descripción de Arquitecturas (LDA o ADL), Frameworks y vistas,
+         procesos y metodologías, abstracción y escenarios
+
+       Para comprender y modelar sistemas complejos, la disciplina se apoya en un
+conjunto robusto de conceptos fundamentales que estructuran tanto la teoría como la
+práctica. Los estilos arquitectónicos definen las familias de sistemas en términos de un
+patrón de organización estructural preestablecido. Por su parte, los Lenguajes de
+Descripción de Arquitectura (LDA o ADL por sus siglas en inglés) son herramientas
+formales que permiten describir, analizar y documentar la arquitectura de un sistema
+enfocándose en la estructura de alto nivel y sus propiedades globales, más que en los
+detalles de implementación de cada módulo particular.
+
+       Los ADL destacan por ofrecer características clave como la composición, la
+abstracción de roles, la configuración de la topología y la verificación de propiedades no
+funcionales mediante simulación o análisis estático. Los frameworks proporcionan
+andamiajes de código reutilizable y directrices predefinidas que facilitan la construcción
+de aplicaciones bajo una arquitectura dada. Las vistas permiten representar el sistema
+desde diferentes perspectivas o intereses de los stakeholders (como la vista lógica, de
+desarrollo, de procesos y física),
+
+       tal como lo contempla el modelo de vistas múltiples. Asimismo, los procesos y
+metodologías guían el ciclo de vida del desarrollo integrando las decisiones
+arquitectónicas de manera iterativa, mientras que la abstracción actúa como el
+mecanismo cognitivo para ocultar los detalles de bajo nivel irrelevantes y los escenarios
+sirven para evaluar la calidad del sistema frente a estímulos y casos de uso específicos.
+                    Campos de la arquitectura de software
+
+       El campo de acción de la arquitectura de software abarca múltiples dimensiones
+dentro del ciclo de vida tecnológico y organizacional de las empresas. Entre sus dominios
+principales destaca el diseño de sistemas empresariales a gran escala, donde la
+arquitectura enterprise alinea la infraestructura tecnológica con los objetivos estratégicos
+del negocio.
+
+       Otro campo crítico es el desarrollo de sistemas distribuidos y basados en la nube
+(Cloud Computing), donde el arquitecto debe resolver desafíos complejos relacionados
+con la alta disponibilidad, la latencia de red, la tolerancia a fallos y la distribución
+geográfica de los datos. Asimismo, la arquitectura de software interviene profundamente
+en el diseño de plataformas integradas de micro servicios y sistemas de misión crítica,
+tales como aplicaciones bancarias, plataformas de comercio electrónico masivo y
+sistemas de control industrial, donde un fallo estructural puede comprometer operaciones
+financieras o de seguridad fundamentales. Cada uno de estos campos exige un dominio
+preciso de los atributos de calidad y de las restricciones operativas del entorno.
+
+
+
+
+         Modalidades y tendencias en la arquitectura de software
+
+       Las modalidades y tendencias en la arquitectura de software evolucionan
+constantemente para dar respuesta a los requerimientos cambiantes del mercado y de
+la infraestructura digital moderna. Entre las modalidades más consolidadas figuran la
+arquitectura monolítica apropiada para sistemas pequeños o prototipos por su
+simplicidad de despliegue inicial, la arquitectura de tres capas (presentación, lógica de
+negocio y almacenamiento de datos), los estilos orientados a servicios (SOA) y la
+arquitectura de micro servicios, la cual desglosa las aplicaciones en servicios autónomos
+e independientes que se comunican mediante interfaces de programación de
+aplicaciones (APIs).
+
+       Como tendencias contemporáneas destacan fuertemente las arquitecturas sin
+servidor (Serverless o Cloud-Native), las cuales permiten ejecutar funciones orientadas
+a eventos delegando totalmente la administración del servidor al proveedor de la nube y
+escalando automáticamente ante picos de demanda esporádicos. Adicionalmente, se
+observa un auge significativo en la adopción de la arquitectura dirigida por eventos
+(Event-Driven Architecture) y la aplicación de principios de diseño guiado por el dominio
+(Domain-Driven Design, DDD), los cuales optimizan la cohesión y reducen el
+acoplamiento en organizaciones de desarrollo ágil de gran envergadura.
+
+
+                   Diferencias entre Arquitectura y Diseño
+
+       Aunque los términos arquitectura y diseño suelen utilizarse de manera indistinta
+en el lenguaje cotidiano del desarrollo de software, existen diferencias conceptuales y de
+granularidad muy claras entre ambos. La arquitectura se enfoca en las decisiones de
+alto nivel, la estructuración general del sistema, la definición de los componentes
+mayores, las interacciones globales entre ellos y los atributos de calidad transversales
+(como la escalabilidad, la seguridad y el rendimiento global).
+
+       En contraste, el diseño se ocupa de los detalles de implementación a nivel micro;
+es decir, la estructura interna de los módulos, las clases, los algoritmos específicos, las
+estructuras de datos particulares y la lógica detallada que resuelve problemas
+algorítmicos dentro de un componente. En resumen, la arquitectura representa la
+planificación estructural macroscópica de la obra, mientras que el diseño traduce esa
+estructura en especificaciones detalladas de construcción para cada una de sus partes.
+
+
+
+
+         Repositorios y relevancia de la arquitectura de software
+
+       La relevancia de la arquitectura de software en la industria actual es
+profundamente estratégica, ya que impacta de forma directa sobre la capacidad de la
+organización para perdurar, adaptarse y competir en el mercado. Una arquitectura sólida
+y rigurosamente documentada en los repositorios de conocimiento y control de versiones
+del proyecto (como documentación técnica, diagramas UML y especificaciones ADL)
+garantiza que los sistemas sean altamente mantenibles, escalables y reutilizables.
+       Su importancia radica en que mitiga los riesgos técnicos tempranos, disminuye
+drásticamente los costos de corrección de errores en etapas avanzadas del ciclo de vida
+y facilita la incorporación eficiente de nuevos equipos de desarrollo. Invertir tiempo y
+recursos en una arquitectura bien pensada no solo asegura la estabilidad operativa en el
+presente, sino que dota a la organización de la flexibilidad necesaria para evolucionar
+tecnológicamente ante requerimientos futuros imprevistos.
+
+
+  Definiciones de estilo, clasificaciones de estilos arquitectónicos,
+inventario y descripción de estilos arquitectónicos, estilos y patrones
+                       de arquitectura y diseño
+
+       Un estilo arquitectónico se define como una caracterización abstracta que expresa
+un esquema de organización estructural fundamental para una familia de sistemas de
+software, especificando los tipos de componentes y conectores permitidos junto con las
+restricciones sobre su integración. La clasificación general de los estilos arquitectónicos
+suele dividirse en varias categorías según la naturaleza de sus interacciones: sistemas
+centrados en datos (como repositorios y pizarras), sistemas de flujo de datos (como
+tuberías y filtros o pipes and filters), sistemas basados en llamadas y retorno (como
+arquitecturas cliente-servidor y de capas jerárquicas), sistemas orientados a
+componentes, y sistemas basados en eventos. Dentro del inventario de estilos
+arquitectónicos destacan:
+
+      Estilo de Capas (Layers): Organiza el sistema en grupos jerárquicos donde cada
+       capa proporciona servicios a la capa superior y consume servicios de la inferior,
+       promoviendo la separación de intereses.
+      Estilo Cliente-Servidor: Separa las responsabilidades entre nodos proveedores
+       de recursos (servidores) y nodos demandantes (clientes), siendo el fundamento
+       de la web moderna.
+      Estilo de Tuberías y Filtros (Pipes and Filters): Compuesto por componentes
+       de procesamiento (filtros) conectados por flujos de transmisión de datos
+       (tuberías), ideal para procesamiento por lotes y transformaciones secuenciales.
+      Estilo de Microservicios: Descompone la aplicación en un conjunto de servicios
+       finos y autónomos comunicados por redes ligeras, maximizando la escalabilidad
+       independiente.
+
+       Es crucial distinguir entre estilos arquitectónicos y patrones de diseño. Mientras
+los estilos operan a un nivel macroscópico determinando la organización estructural de
+todo el sistema o de grandes subsistemas, los patrones de diseño (como Singleton,
+Factory, Observer o Strategy) operan a un nivel microscópico, resolviendo problemas
+recurrentes de diseño de clases e interacción de objetos dentro de un componente
+particular.
+                      Referencias Bibliográficas
+Bass, L., Clements, P., & Kazman, R. (2012). Software Architecture in Practice (3rd
+ed.). Addison-Wesley Professional.
+
+Fowler, M. (2002). Patterns of Enterprise Application Architecture. Addison-Wesley.
+
+Gamma, E., Helm, R., Johnson, R., & Vlissides,. (1994). Design Patterns: Elements
+of Reusable Object-Oriented Software. Addison-Wesley.
+
+Clements, P., Bachmann, F., Bass, L., Garlan, D., Ivers, J., Little, R., Nord, R., &
+Stafford, J. (2002). Documenting Software Architectures: Views and Beyond.
+Addison-Wesley Professional.
+
+Sommerville, I. (2015). Software Engineering (10th ed.). Pearson.
+      SISTEMA INTEGRAL DE GESTIÓN DE PRODUCCIÓN,
+           COSTEO Y TRAZABILIDAD OPERATIVA
+                  "KAWAPROYECTS3D"
+
+   1. INTRODUCCIÓN Y                 CONTEXTO             OPERATIVO:      EL     CASO
+      KAWAPROYECTS3D
+
+       El crecimiento de la manufactura aditiva y la fabricación digital personalizada ha
+transformado la manera en que se conciben y producen piezas técnicas, prototipos y
+elementos visuales. En la ciudad de Barinas, KawaProyects3D nace y opera como una
+iniciativa dedicada a ofrecer soluciones en impresión 3D y manufactura digital adaptadas
+a las necesidades del mercado local. Sin embargo, a medida que el volumen de trabajo
+y el parque de impresoras (compuesto por equipos como Anycubic i3 Mega, Artillery
+Sidewinder X2 y Creality Ender 3 V2) han crecido, la gestión operativa diaria ha puesto
+en evidencia una limitación crítica que no radica en las máquinas, sino en la ausencia de
+una estructura de software que articule el negocio de principio a fin.
+       En la práctica diaria del taller, quien opera un emprendimiento maker se enfrenta
+a tres frentes que funcionan como islas desconectadas:
+
+   1. La captación y presupuestación de trabajos, que suele llevarse mediante
+      conversaciones dispersas en aplicaciones de mensajería instantánea, donde los
+      tiempos y costos muchas veces se estiman de forma empírica o manual.
+   2. El control físico de la granja de impresión y sus insumos, donde resulta
+      complejo llevar un registro riguroso de las horas reales de uso acumuladas por
+      cada máquina, los gramos exactos de filamento consumido (PLA, PETG) por
+      bobina, la merma por fallas eléctricas o atascos, y el calendario de mantenimiento
+      preventivo y correctivo de componentes de desgaste (boquillas, correas,
+      extrusores y rodamientos).
+   3. El despacho y cierre contable, etapa en la que, una vez terminada la pieza en
+      la cama de impresión, no existe un enlace automatizado que cruce lo
+      presupuestado inicialmente con los recursos realmente consumidos en el taller, ni
+      una trazabilidad formal de la entrega al cliente.
+       Esta fragmentación operativa ocasiona pérdida de tiempo administrativo, dificulta
+conocer el margen de ganancia real de cada encargo y limita la escalabilidad del taller.
+Frente a esta realidad, la presente propuesta plantea el diseño arquitectónico de la
+plataforma KawaProyects3D: un ecosistema web unificado que integra la demanda
+comercial, la gestión técnica de planta y la logística de entrega bajo una arquitectura de
+software limpia, modular y de acoplamiento controlado.
+
+
+   2. OBJETIVOS Y JUSTIFICACIÓN ARQUITECTÓNICA
+
+2.1. Objetivo General
+
+       Diseñar la arquitectura de software de la plataforma integral KawaProyects3D,
+articulando en un único ecosistema los subsistemas de recepción de encargos, control
+operativo de máquinas y materiales 3D, y trazabilidad de entregas, con el fin de
+garantizar el cálculo del costo real de producción y el seguimiento completo del ciclo de
+vida de cada pedido.
+
+   2.2.   Objetivos Específicos
+
+      Estructurar el Subsistema de Demanda y Presupuestación (S1) para
+   estandarizar la recepción de solicitudes de clientes, parametrizar las variables
+   iniciales del encargo y disparar órdenes de producción validadas.
+      Modelar el Subsistema de Gestión de Planta y Materiales 3D (S2) orientado al
+   control de estados de las impresoras, inventario de filamentos, historial de
+   mantenimiento preventivo/correctivo y determinación algorítmica del costo real de
+   fabricación.
+      Definir el Subsistema de Trazabilidad y Despacho (S3) que consuma los
+   eventos de finalización de planta y reutilice los datos del cliente para gestionar la
+   entrega y liquidar la rentabilidad neta de la orden.
+      Establecer los mecanismos de comunicación e integración entre capas y
+   subsistemas utilizando tecnologías web modernas bajo el paradigma Cliente-Servidor
+   y Backend como Servicio (BaaS).
+2.3. ¿Por qué esta propuesta desde la perspectiva de Arquitectura de Software?
+
+        Más allá de su utilidad práctica inmediata en el taller de KawaProyects3D, este
+sistema constituye un caso de estudio ideal para la asignatura de Arquitecturas de
+Software. En primer lugar, permite demostrar cómo resolver un problema de integración
+empresarial mediante subsistemas cohesivos con acoplamiento controlado, evitando
+caer en la sobreingeniería de una arquitectura de microservicios distribuida, pero
+superando las deficiencias de un sistema monolítico espagueti donde todo depende de
+todo.
+
+
+        En segundo lugar, las reglas de negocio del dominio de la impresión 3D son
+estrictamente deterministas y cuantificables: horas y minutos de máquina, peso en
+gramos o kilogramos de polímero, tasas de depreciación por hora, consumo eléctrico,
+costos en divisas/bolívares, estados finitos de máquinas y fechas de vencimiento de
+mantenimientos. Esta naturaleza tangible permite trazar una frontera sin ambigüedades
+entre la Capa de Presentación (lo que ven el cliente y el operador), la Capa de Lógica de
+Negocio (donde se calculan costos, mermas y estados) y la Capa de Acceso a Datos
+(donde persiste la información relacional).
+
+
+3. DEFINICIÓN DEL SISTEMA: ACTORES, ALCANCE Y SUBSISTEMAS
+
+        El alcance arquitectónico abarca desde el momento en que un requerimiento
+ingresa al sistema hasta que la pieza impresa es entregada y su rentabilidad queda
+registrada.
+
+
+3.1. Actores del Sistema
+
+   1. Cliente (Solicitante): Interactúa con el portal externo para registrar las
+        especificaciones de su trabajo o pieza requerida, consultar la cotización generada
+        y verificar en tiempo real el avance de su pedido (Cotizado, En Cola, Imprimiendo,
+        Terminado, Listo para Entrega).
+
+   2. Gestor / Maker (Administrador de KawaProyects3D): Actor central del sistema.
+        Evalúa y aprueba solicitudes, asigna los trabajos a las impresoras disponibles,
+      administra el stock de bobinas de filamento, supervisa los despachos y audita los
+      reportes de costos reales frente a ganancias.
+
+
+   3. Técnico de Mantenimiento / Operador de Taller: Responsable de la salud
+      operativa del hardware. Registra las incidencias o fallas durante las impresiones,
+      ejecuta los mantenimientos preventivos o correctivos, y controla la transición de
+      estados físicos de cada máquina.
+
+
+   4. Encargado de Despacho / Logística: Consulta los pedidos que han salido de la
+      fase de producción, organiza las entregas locales y registra el cierre efectivo de la
+      orden.
+
+
+
+3.2. Arquitectura Funcional de Subsistemas e Integración
+
+      El sistema se descompone en tres subsistemas principales cuya interacción sigue
+un flujo de datos secuencial y validado:
+                         Detalle de Integración Arquitectónica:
+
+      De S1 a S2: El Subsistema 1 actúa como el disparador inicial. Ninguna máquina
+       ni bobina de filamento puede ser comprometida sin una orden previamente
+       validada en S1. Al aprobarse el encargo, S2 recibe la referencia de la orden y
+       habilita la asignación de recursos de taller.
+
+
+
+
+      De S2 a S3: Durante la ejecución en S2, la máquina seleccionada cambia su
+       estado a "Ocupada". Al concluir el trabajo y cambiarse el estado de la orden a
+       "Terminado", el sistema ejecuta tres acciones atómicas: libera la máquina
+       (sumándole las horas de operación a su odómetro interno para control de
+       mantenimiento), descuenta los gramos reales del lote de filamento utilizado
+       (incluyendo posibles mermas por fallos), y crea automáticamente el registro de
+       despacho en el Subsistema 3 reutilizando la dirección y datos de contacto del
+       cliente almacenados en S1, garantizando cero duplicidad de información.
+
+
+   5. ESTILO ARQUITECTÓNICO Y PATRONES SELECCIONADOS
+
+       De acuerdo con la taxonomía clásica de estilos arquitectónicos estudiada en la
+asignatura (Garlan & Shaw; Bass et al.), el sistema KawaProyects3D implementa una
+arquitectura híbrida fundamentada en tres estilos complementarios:
+
+   1. Estilo de Capas Jerárquicas (Layered Architecture):
+
+El software se estructura en tres niveles lógicos claramente diferenciados: Capa de
+Presentación (Frontend), Capa de Lógica de Negocio / Servicios y Capa de Persistencia
+de Datos. Cada capa tiene responsabilidades estrictas y se comunica únicamente con la
+capa adyacente a través de interfaces bien definidas, lo que favorece la mantenibilidad
+y permite modificar la interfaz gráfica sin alterar la estructura de las tablas ni las fórmulas
+de costeo.
+   2. Estilo Cliente-Servidor Moderno apoyado en BaaS (Backend as a Service):
+La arquitectura separa físicamente el nodo cliente (el navegador web del usuario o del
+administrador ejecutando la aplicación) del nodo servidor en la nube. Al adoptar un
+enfoque BaaS/Serverless para el núcleo de datos y servicios, se delega la gestión de
+infraestructura física de servidores y se consume la información mediante protocolos web
+estándar.
+   3. Estilo Centrado en Datos (Repositorio Relacional Compartido):
+
+       Para lograr que los tres subsistemas (S1, S2 y S3) mantengan integridad
+referencial y trazabilidad total sin duplicar datos del cliente ni del inventario, todos
+convergen sobre un repositorio relacional centralizado gobernado por políticas de
+seguridad a nivel de fila.
+
+        Aplicación del Patrón MVC (Modelo-Vista-Controlador) en el Cliente
+
+       A nivel de diseño interno dentro de la capa cliente, se adopta una organización
+inspirada en el patrón MVC para estructurar los archivos del proyecto:
+
+      Vista (View): Documentos HTML5 y hojas de estilo CSS3 encargados
+       exclusivamente de renderizar formularios, tableros de estado de máquinas y
+       tablas de inventario.
+
+
+      Controlador (Controller): Módulos en JavaScript que capturan los eventos del
+       usuario (clics, envíos de formularios, cambios de estado de una impresora),
+       validan las entradas y ejecutan las reglas de negocio del dominio (como las
+       ecuaciones de costo real y depreciación).
+
+
+      Modelo (Model): Módulos de servicio en JavaScript encargados de encapsular
+       las peticiones asíncronas hacia la base de datos y transformar las respuestas
+       JSON en estructuras manipulables por la aplicación.
+                      5. HERRAMIENTAS Y TECNOLOGÍAS
+
+       Para materializar esta arquitectura de forma limpia, ágil y con estándares
+profesionales de la industria actual, se ha seleccionado el siguiente conjunto de
+tecnologías para el desarrollo del proyecto:
+
+5.1. Entorno de Frontend (Capa de Presentación y Lógica de Cliente)
+
+      HTML5 Semántico: Utilizado para definir la estructura de las vistas de cada
+       subsistema (paneles de recepción de pedidos, tarjetas de estado de las
+       impresoras 3D, formularios de mantenimiento y hojas de ruta de entrega). El uso
+       de etiquetas semánticas asegura accesibilidad y orden estructural en el DOM
+       (Document Object Model).
+
+
+      CSS3 Moderno (Flexbox y CSS Grid): Herramienta de estilizado para construir
+       una interfaz de usuario (UI) responsiva (adaptable tanto a la computadora principal
+       del taller de KawaProyects3D como a teléfonos móviles para revisar estados en
+       la calle). Se emplean variables nativas de CSS (Custom Properties) para
+       mantener una paleta de colores corporativa consistente y Grid Layout para
+       maquetar el tablero de control de máquinas.
+
+
+      JavaScript Vanilla (Estándar ECMAScript 6+): En lugar de sobrecargar el
+       proyecto con librerías pesadas o dependencias innecesarias, se utiliza JavaScript
+       puro modularizado (import / export). A través de async/await, manipulación
+       avanzada del DOM y la API nativa Fetch, JavaScript actúa como el motor lógico
+       en el navegador que ejecuta las validaciones de stock, calcula en tiempo real los
+       costos de impresión por hora/gramo y coordina la transición entre los subsistemas
+       S1, S2 y S3.
+       5.2. Entorno de Backend y Framework de Servicios: Supabase (BaaS)
+
+       Como plataforma de Backend y Framework de Servicios, se implementa
+Supabase, una arquitectura open-source de vanguardia basada en el paradigma
+Backend as a Service. Arquitectónicamente, Supabase reemplaza la necesidad de
+codificar desde cero un servidor monolítico tradicional, proveyendo un ecosistema de
+componentes integrados:
+
+      Capa de API Automática (PostgREST): Supabase inspecciona el esquema de
+       la base de datos y genera de forma instantánea una API RESTful completa y
+       segura. Cada vez que el frontend necesita consultar qué impresoras están "Libres"
+       o descontar 150 gramos de un rollo de PETG, realiza peticiones HTTP (GET,
+       POST, PATCH, DELETE) sobre endpoints REST estandarizados.
+
+
+      Subsistema de Autenticación y Seguridad (GoTrue + RLS): Permite gestionar
+       el control de acceso basado en roles (diferenciando qué puede ver un Cliente
+       frente a lo que puede modificar el Administrador de KawaProyects3D o el Técnico
+       de Mantenimiento). Esto se refuerza mediante Row Level Security (RLS)
+       directamente en el motor de datos.
+
+
+      Motor de Tiempo Real (Realtime WebSockets): Permite que, cuando una
+       máquina cambia su estado a "Terminado" en el Subsistema 2, la vista de Logística
+       en el Subsistema 3 se actualice en vivo sin necesidad de recargar manualmente
+       el navegador.
+
+
+      SDK Oficial (supabase-js): Actúa como el framework conector en el código
+       JavaScript, proporcionando métodos limpios y estructurados para realizar
+       consultas relacionales complejas, filtrados y transacciones desde el cliente con un
+       acoplamiento mínimo.
+        5.3. Sistema Gestor de Base de Datos (Capa de Datos): PostgreSQL
+
+       El corazón de persistencia que subyace dentro de Supabase es PostgreSQL, uno
+de los motores de bases de datos relacionales objeto-relacional (ORDBMS) más
+robustos de la industria. Su elección es crítica para nuestro diseño arquitectónico por tres
+razones.
+
+
+           1. Integridad Referencial Estricta (ACID): A través de llaves primarias
+              (PK) y foráneas (FK), PostgreSQL garantiza que un pedido de entrega en
+              S3 esté obligatoriamente vinculado a una orden de producción en S2 y a
+              un cliente válido en S1.
+
+
+           2. Funciones y Disparadores en Base de Datos (Triggers & Stored
+              Procedures): Permite programar lógica transaccional crítica directamente
+              en el motor SQL; por ejemplo, un trigger que verifique automáticamente si
+              el peso restante de una bobina de filamento cae por debajo de los 200
+              gramos tras una impresión y genere de inmediato una alerta de "Stock
+              Bajo".
+
+
+           3. Esquema Relacional del Proyecto: Soportará tablas normalizadas como
+              usuarios, clientes, ordenes_trabajo (S1), impresoras_3d,
+              bobinas_filamento, consumos_produccion, mantenimientos_maquina (S2)
+              y despachos_logistica (S3).
+5.4. Infraestructura de Servidor, Control de Versiones y Despliegue: GitHub
+
+        Repositorio de Arquitectura y Código (Git & GitHub): Cumpliendo con las
+         buenas prácticas de ingeniería de software vistas en el Módulo I, GitHub funge
+         como el repositorio centralizado para el control de versiones del código fuente y
+         el resguardo de los artefactos de documentación arquitectónica.
+
+
+        Servidor de Despliegue Frontend (GitHub Pages): La capa de presentación
+         estática y los módulos JavaScript se alojan y sirven a través de la infraestructura
+         distribuida (CDN) de GitHub Pages bajo protocolo seguro HTTPS. Esto establece
+         una arquitectura física distribuida en dos nodos de nube de alta disponibilidad:
+            o   Nodo de Presentación: GitHub Pages (entrega la interfaz al navegador
+                del usuario).
+            o   Nodo de Datos y Lógica BaaS: Nube de Supabase (procesa las
+                transacciones SQL, la seguridad y las APIs en tiempo real).
+
+
+
+   6. FLUJO    ARQUITECTÓNICO                         PRELIMINAR           (ESCENARIO
+   CONCEPTUAL)
+
+         Para visualizar cómo interactuarán a grandes rasgos las herramientas
+seleccionadas dentro del ecosistema KawaProyects3D, se plantea el siguiente flujo
+conceptual básico, el cual servirá como base para el modelado detallado de las próximas
+fases:
+1. Acceso a la Interfaz (Capa de Presentación): El usuario o administrador
+   ingresa desde el navegador a la aplicación web alojada en GitHub Pages,
+   la cual carga las pantallas iniciales construidas con HTML y CSS junto con
+   la lógica básica en JavaScript.
+
+
+2. Registro de la Solicitud (Subsistema 1): Cuando se ingresa un nuevo
+   pedido de impresión 3D, JavaScript captura los datos básicos del formulario
+   (cliente y descripción del encargo) y los envía hacia Supabase para crear
+   el registro inicial de la orden en la base de datos.
+
+
+3. Asignación en Taller (Subsistema 2): Una vez aprobada la solicitud, el
+   encargo pasa al módulo de producción. En esta etapa, el sistema permitirá
+   vincular el pedido con una impresora disponible del taller y con un tipo de
+   filamento del inventario, cambiando el estado de la máquina a "Ocupada"
+   para evitar choques en la programación.
+
+
+4. Cierre de Impresión y Costeo Base (Transición S2 a S3): Al finalizar el
+   trabajo en la máquina, el operador registrará el tiempo empleado y el
+   material consumido. Con estos datos, la capa lógica aplicará una operación
+   base (horas de uso + gramos de filamento + desgaste estimado) para
+   obtener el costo real de la pieza, descontar el material del stock y dar aviso
+   automático al módulo de salida.
+
+
+5. Control de Entrega (Subsistema 3): Finalmente, el pedido aparecerá
+   reflejado como "Listo para Despacho" reutilizando la información de
+   contacto del cliente registrada en el primer paso, permitiendo cerrar el ciclo
+   cuando la pieza sea entregada y comparar de forma sencilla lo cobrado
+   frente a lo gastado.
+                 6. CONCLUSIÓN PRELIMINAR DE LA PROPUESTA
+
+La arquitectura planteada para KawaProyects3D logra traducir una problemática
+cotidiana y real de los emprendedores de impresión 3D en un diseño de software formal,
+estructurado y técnicamente viable. Al combinar un diseño de tres subsistemas
+integrados (Demanda, Planta 3D y Logística) con una pila tecnológica moderna basada
+en HTML5, CSS3, JavaScript modular, GitHub y Supabase/PostgreSQL, se garantiza un
+sistema desacoplado, fácil de mantener y alineado con los principios fundamentales de
+la Arquitectura de Software que se desarrollarán y modelarán a lo largo de las siguientes
+fases del semestre.
+
