@@ -37,13 +37,19 @@ Formato:
 - Consecuencias: cualquier cambio de regla de negocio o de seguridad se documenta antes
   o junto con el código.
 
-## ADR-003 — Pendiente: cómo manejar issues viniendo de otro repo
+## ADR-003 — Trabajo solo local, sin remoto ni issues por ahora
 - Fecha: 2026-11-27
-- Estado: propuesta
-- Contexto: el repo original es de un compañero (`KP3D23/kawaproyect3d`); los issues
-  podrían ir allí, en un fork, o quedarse locales.
-- Opciones:
-  1. Fork propio + issues en el fork. Simple, pero el historial se separa del original.
-  2. Transferir el repo a la cuenta del dueño y trabajar ahí. Conserva historial y issues.
-  3. Mantener `BACKLOG.md` local y migrar a issues solo cuando el repo esté definido.
-- Decisión: (por definir)
+- Estado: aceptada
+- Contexto: el repo original es de un compañero (`KP3D23/kawaproyect3d`). Todavía no está
+  claro si este proyecto se queda, se publica aparte o se descarta y se deja el del
+  compañero como versión oficial. Abrir issues o pushear ahora ataría el trabajo a una
+  decisión que aún no está tomada.
+- Decisión: toda la `ver-2` vive **solo en local**. No se hace `push`, no se crean issues,
+  no se toca el repo remoto. El seguimiento se hace en `docs/BACKLOG.md` con los IDs
+  `KW-xxx`.
+- Consecuencias:
+  - El remoto `origin/main` queda intacto y sirve de respaldo del estado heredado.
+  - El único respaldo del trabajo nuevo es este disco: hay que commitear seguido.
+  - Si más adelante se decide migrar a GitHub, los `KW-xxx` se convierten en issues con
+    el mismo número, sin reescribir el backlog.
+  - Si se decide descartar, no queda nada publicado que haya que limpiar.

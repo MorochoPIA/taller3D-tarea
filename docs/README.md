@@ -27,6 +27,8 @@ Si algo aquí contradice al código, gana este documento y el código se corrige
 ## Estado
 
 - Rama de trabajo: `ver-2` (creada desde `main` sincronizado con `origin/main`).
+- **Trabajo solo local:** sin `push`, sin issues y sin tocar el remoto (ver ADR-003).
+  El remoto `origin/main` queda como respaldo del estado heredado.
 - El proyecto viene del repo de un compañero: `https://github.com/KP3D23/kawaproyect3d`.
 - Origen del código revisado: commit `a8d2b` de `main`.
 
