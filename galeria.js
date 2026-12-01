@@ -13,42 +13,42 @@ export const TRABAJOS = [
     {
         titulo: 'Letrero neón flex LED',
         descripcion: 'Espacio para la foto del letrero terminado.',
-        archivo: null,
+        archivo: null, // ##### reemplazar por la ruta real del archivo
         tipo: 'foto',
         nombreSugerido: 'letrero-neon.jpg'
     },
     {
         titulo: 'Letrero PVC con luz indirecta',
         descripcion: 'Espacio para la foto del letrero terminado.',
-        archivo: null,
+        archivo: null, // ##### reemplazar por la ruta real del archivo
         tipo: 'foto',
         nombreSugerido: 'letrero-pvc.jpg'
     },
     {
         titulo: 'Letras 3D en relieve',
         descripcion: 'Espacio para la foto del trabajo terminado.',
-        archivo: null,
+        archivo: null, // ##### reemplazar por la ruta real del archivo
         tipo: 'foto',
         nombreSugerido: 'letras-3d.jpg'
     },
     {
         titulo: 'Llaveros personalizados',
         descripcion: 'Espacio para la foto de una tanda terminada.',
-        archivo: null,
+        archivo: null, // ##### reemplazar por la ruta real del archivo
         tipo: 'foto',
         nombreSugerido: 'llaveros.jpg'
     },
     {
         titulo: 'Reconocimiento / trofeo 3D',
         descripcion: 'Espacio para la foto del reconocimiento terminado.',
-        archivo: null,
+        archivo: null, // ##### reemplazar por la ruta real del archivo
         tipo: 'foto',
         nombreSugerido: 'reconocimiento-trofeo.jpg'
     },
     {
         titulo: 'Proceso de impresión (video)',
         descripcion: 'Espacio para un video corto del taller imprimiendo una pieza.',
-        archivo: null,
+        archivo: null, // ##### reemplazar por la ruta real del archivo
         tipo: 'video',
         nombreSugerido: 'proceso-impresion.mp4'
     }
@@ -64,7 +64,7 @@ function crearPlaceholder(item) {
     marca.textContent = item.tipo === 'video' ? '🎬' : '📷';
 
     const texto = document.createElement('span');
-    texto.textContent = `Sin ${item.tipo === 'video' ? 'video' : 'foto'} todavía · ${item.nombreSugerido}`;
+    texto.textContent = `##### Sin ${item.tipo === 'video' ? 'video' : 'foto'} todavía · ${item.nombreSugerido}`;
 
     caja.append(marca, texto);
     return caja;

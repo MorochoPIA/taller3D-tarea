@@ -579,7 +579,7 @@
                     <span class="eyebrow">Atención en Barinas</span>
                     <h3>¿Quieres ver dónde estamos y lo que dicen nuestros clientes?</h3>
                     <p>Al abrir el perfil en Google Maps puedes ver la dirección exacta, las reseñas de quienes ya recibieron su pedido y trazas para llegar.</p>
-                    <p class="aviso-config" id="aviso-maps">Falta configurar la dirección real: abre <code>index.html</code> y cambia <code>MAPS_QUERY</code> en el script del final.</p>
+                    <p class="aviso-config" id="aviso-maps">##### Falta la dirección real. Pégala en <code>MAPS_QUERY</code> al final de <code>index.html</code> y pon <code>MAPS_CONFIGURADO = true</code>.</p>
                     <a class="btn btn-primary" id="btn-maps" href="https://www.google.com/maps/search/?api=1&query=KawaProyects3D%20Barinas" target="_blank" rel="noopener">Ver ubicación y reseñas en Google ↗</a>
                 </div>
             </div>
@@ -613,14 +613,15 @@
     // CONFIGURACIÓN QUE HAY QUE LLENAR CON DATOS REALES
     // Pega aquí el enlace de Google Maps o la dirección exacta del local.
     // ============================================================
-    const MAPS_QUERY = 'KawaProyects3D, Barinas, Venezuela'; // ← CAMBIAR
-    const MAPS_CONFIGURADO = false;                          // ← poner true al pegar la dirección
+    const MAPS_QUERY = '#####'; // ##### PEGA AQUÍ la dirección o enlace real de Google Maps
+    const MAPS_CONFIGURADO = false;                          // ##### poner true al pegar la dirección
 
     const enlaceMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(MAPS_QUERY);
     document.getElementById('btn-maps').href = enlaceMaps;
-    document.getElementById('mapa-google').src =
-        'https://maps.google.com/maps?q=' + encodeURIComponent(MAPS_QUERY) + '&z=15&ie=UTF8&iwloc=&output=embed';
+    // Mientras no haya dirección real, no se muestra una búsqueda con el marcador.
     if (MAPS_CONFIGURADO) {
+        document.getElementById('mapa-google').src =
+            'https://maps.google.com/maps?q=' + encodeURIComponent(MAPS_QUERY) + '&z=15&ie=UTF8&iwloc=&output=embed';
         document.getElementById('aviso-maps').hidden = true;
     }
 

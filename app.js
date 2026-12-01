@@ -51,6 +51,8 @@ function urlModeloSegura(url) {
     }
 }
 
+// ##### RF2: sustituir por el motor de costeo real (volumen, gramos, horas de máquina,
+// energía, desgaste y margen). Estas tarifas son el cálculo provisional actual.
 // Tarifas base calibradas con tus precios reales de Barinas
 const TARIFAS = {
     'letrero_neon': 0.045,     // Ej: 50x20cm -> ~$45
@@ -332,7 +334,7 @@ function calcularCotizacion() {
 
     const totalFmt = totalUsd.toFixed(2);
     if (totalEl) totalEl.textContent = `$${totalFmt} USD`;
-    if (anticipoEl) anticipoEl.textContent = `$${(totalUsd / 2).toFixed(2)} USD`;
+    if (anticipoEl) anticipoEl.textContent = `$${(totalUsd / 2).toFixed(2)} USD`; // ##### RF3: todavía no hay registro de pagos
     return Number(totalFmt); // Número, no string, para la columna decimal(10,2)
 }
 
@@ -527,7 +529,7 @@ async function registrarOrden(estadoInicial) {
                 parametros_ia: resumenTecnico,
                 url_modelo_glb: urlModeloGenerado,
                 precio_total_usd: total,
-                estado: estadoInicial
+                estado: estadoInicial // ##### ADR-005: estados definitivos pendientes
             }]).select().single();
 
         if (error) throw error;

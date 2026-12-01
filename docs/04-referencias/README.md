@@ -26,3 +26,5 @@ ej: 2026-11-27_companero_esquema-supabase.pdf
   historial de git se cargan rápido.
 - Material con datos personales de clientes **no** se sube al repo público; se queda local
   y se referencia por nombre.
+- ##### Decidir antes de publicar qué se hace con las cédulas de los integrantes dentro de
+  los PDFs: anonimizarlos o dejarlos fuera del repo público (S-16).

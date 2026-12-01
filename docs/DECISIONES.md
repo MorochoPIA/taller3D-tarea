@@ -69,7 +69,7 @@ Formato:
 
 ## ADR-005 — Pendiente: unificar estados, autenticación y alcance del visor 3D
 - Fecha: 2026-11-27
-- Estado: **propuesta — bloqueante**
+- Estado: **propuesta — bloqueante #####**
 - Contexto: hay tres contradicciones entre documentos y código:
 
   1. **Estados de orden.** SRS RF4: `Pendiente de Pago`, `En Cola`, `Imprimiendo`,
@@ -84,7 +84,12 @@ Formato:
      visor WebGL/Three.js"; el SRS pide un modelo tridimensional manipulable; el código
      genera un `.glb` real con Hunyuan3D vía Gradio.
 
-- Decisión: (por definir con el dueño; no se toca la BD hasta cerrarla)
+- Decisión: ##### (por definir con el dueño; no se toca la BD hasta cerrarla)
+- Valores pendientes de rellenar:
+  - Estados de orden: #####
+  - Estados de máquina: #####
+  - Modelo de autenticación: #####
+  - Alcance real de RF1 (visor vs modelo 3D): #####
 - Opciones:
   1. Mandan los estados del SRS por ser el documento más reciente (10 nov 2026) y
      adoptar Supabase Auth.

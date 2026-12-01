@@ -51,8 +51,20 @@ muestra el estado honesto de órdenes y máquinas. `node --check` pasa en los tr
 |---|---|---|
 | **Decisiones bloqueantes (ADR-005)** | I-01, I-02, I-03, I-04, I-09, V-09, V-10, N-01 a N-07, N-11, N-16, N-23 | Elegir estados de orden, estados de máquina, modelo de autenticación y alcance real de RF1 |
 | **Backend / Supabase real** | S-01 a S-04, S-06, S-14, V-11 a V-13, N-02 a N-14, N-17 a N-19, N-24, KW-030 a KW-039 | Volcar el esquema real, RLS estricta, Edge Functions para tokens, Auth de verdad, precio calculado en servidor, Storage y Realtime |
-| **Datos reales del negocio** | N-20, N-21, I-10, I-12, S-16, Q-03, Q-04 | Dirección de Google Maps, fotos/videos, regla de costeo para rotulación, registro de pagos, decisión sobre las cédulas de los PDFs, destino del repo y fecha de entrega |
+| **Datos reales del negocio** | N-20, N-21, I-10, I-12, S-16, Q-03, Q-04 | ##### Maps · ##### fotos/videos · ##### costeo rotulación · ##### pagos · ##### cédulas PDF · ##### destino repo · ##### fecha de entrega |
 | **Cierre y presentación** | Q-01, Q-02, Q-05 a Q-14, Q-16, N-15, N-25 | README, manual, pruebas, CI, accesibilidad en móvil, evidencia y actualización de UML |
+
+---
+
+## Dónde están los marcadores `#####`
+
+- `index.html` → `MAPS_QUERY` y `MAPS_CONFIGURADO` (dirección real de Google Maps).
+- `galeria.js` → campo `archivo` de cada trabajo (fotos/videos reales).
+- `app.js` → tarifas (RF2), línea del anticipo (RF3) y estados de orden (ADR-005).
+- `docs/DECISIONES.md` → ADR-005 (estados, autenticación y alcance de RF1).
+- `docs/04-referencias/README.md` → cédulas de los integrantes en los PDFs.
+
+Mientras el marcador siga presente, el dato **no está configurado**.
 
 ---
 
