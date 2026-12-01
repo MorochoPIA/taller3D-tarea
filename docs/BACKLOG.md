@@ -180,6 +180,8 @@ romper los IDs ya asignados.
 - Estado: hecho en `ver-2`.
 - `index.html` es ahora la portada; el cotizador quedó en `cotizar.html`.
 - Sin frameworks (cumple RNF1). Temas oscuro/claro con `localStorage`.
+- Incluye el panel de presentación `#presentacion`: seis tarjetas tipo dashboard con
+  diseño, fabricación, rotulación, cotización, pago y entrega. Sin cifras inventadas.
 
 ### KW-044 — Completar datos reales de la portada
 - Prioridad: **P0**

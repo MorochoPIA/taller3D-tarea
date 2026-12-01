@@ -189,6 +189,72 @@
             .hero-visual { min-height: 260px; }
         }
 
+        /* ---------- Panel de presentación ---------- */
+        .dashboard-shell {
+            border: 1px solid var(--border-strong); border-radius: 24px;
+            background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+        }
+        .dashboard-bar {
+            display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+            border-bottom: 1px solid var(--border); background: var(--surface-sunken);
+            font-size: .78rem; color: var(--muted);
+        }
+        .dashboard-bar strong {
+            font-family: 'Space Grotesk', sans-serif; font-size: .88rem;
+            color: var(--text); margin-right: auto;
+        }
+        .dots i {
+            display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+            background: var(--border-strong); margin-right: 5px;
+        }
+        .dots i:first-child { background: var(--accent); }
+        .dashboard-body { display: grid; grid-template-columns: 185px 1fr; min-height: 380px; }
+        .dashboard-nav {
+            border-right: 1px solid var(--border); padding: 20px 12px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .dashboard-nav a {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border-radius: 10px; color: var(--muted); font-size: .84rem; font-weight: 500;
+        }
+        .dashboard-nav a:hover { background: var(--surface-strong); color: var(--accent-bright); }
+        .dashboard-nav .icono { width: 20px; text-align: center; }
+        .dashboard-main { padding: 24px; }
+        .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .dash-card {
+            border: 1px solid var(--border); border-radius: 14px;
+            background: var(--surface); padding: 18px;
+        }
+        .dash-card.destacada {
+            border-color: var(--border-strong);
+            background: linear-gradient(135deg, var(--surface-strong), var(--surface));
+        }
+        .dash-card .label {
+            display: block; font-size: .68rem; font-weight: 700;
+            letter-spacing: .1em; text-transform: uppercase; color: var(--accent-bright);
+        }
+        .dash-card h3 { margin: 10px 0 6px; font-size: 1rem; }
+        .dash-card p { font-size: .82rem; margin: 0; }
+        .dash-pie {
+            display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+            justify-content: space-between; margin-top: 18px;
+            padding-top: 18px; border-top: 1px solid var(--border);
+        }
+        .dash-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .dash-tag {
+            font-size: .74rem; padding: 6px 10px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--surface-sunken); color: var(--muted);
+        }
+        @media (max-width: 900px) {
+            .dashboard-body { grid-template-columns: 1fr; }
+            .dashboard-nav {
+                border-right: 0; border-bottom: 1px solid var(--border);
+                flex-direction: row; overflow-x: auto;
+            }
+            .dash-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) { .dash-grid { grid-template-columns: 1fr; } }
+
         /* ---------- Línea de tiempo ---------- */
         .timeline {
             list-style: none; margin: 0; padding: 0;
@@ -307,6 +373,7 @@
             <span class="brand-name">KAWA<span>PROYECTS3D</span></span>
         </a>
         <nav class="nav" aria-label="Navegación principal">
+            <a href="#presentacion">Presentación</a>
             <a href="#proceso">Cómo funciona</a>
             <a href="#catalogo">Catálogo</a>
             <a href="#trabajos">Trabajos</a>
@@ -344,6 +411,77 @@
                     </div>
                 </div>
                 <span class="float-note two">Hecho en Barinas</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="presentacion">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">Presentación</span>
+                <h2>Un vistazo al taller, en un solo panel</h2>
+                <p>Lo que hacemos, cómo trabajamos y qué puedes esperar desde el primer clic.</p>
+            </div>
+
+            <div class="dashboard-shell">
+                <div class="dashboard-bar">
+                    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <strong>Kawa · Panel de presentación</strong>
+                    <span>Barinas, Venezuela</span>
+                </div>
+                <div class="dashboard-body">
+                    <nav class="dashboard-nav" aria-label="Secciones del panel">
+                        <a href="#presentacion"><span class="icono" aria-hidden="true">▦</span> Resumen</a>
+                        <a href="#proceso"><span class="icono" aria-hidden="true">↳</span> Proceso</a>
+                        <a href="#catalogo"><span class="icono" aria-hidden="true">◈</span> Catálogo</a>
+                        <a href="#trabajos"><span class="icono" aria-hidden="true">▣</span> Trabajos</a>
+                        <a href="#resenas"><span class="icono" aria-hidden="true">◎</span> Ubicación</a>
+                    </nav>
+                    <div class="dashboard-main">
+                        <div class="dash-grid">
+                            <article class="dash-card destacada">
+                                <span class="label">01 · Diseño</span>
+                                <h3>De la idea al boceto</h3>
+                                <p>Escribes qué necesitas o subes una foto. La IA te muestra una referencia visual antes de fabricar.</p>
+                            </article>
+                            <article class="dash-card">
+                                <span class="label">02 · Fabricación</span>
+                                <h3>Impresión 3D</h3>
+                                <p>Repuestos, figuras, soportes y trofeos en PLA/PETG, hechos a medida en el taller.</p>
+                            </article>
+                            <article class="dash-card">
+                                <span class="label">03 · Rotulación</span>
+                                <h3>Letreros y neón</h3>
+                                <p>Neón flex LED, letreros PVC con luz indirecta y letras 3D en relieve.</p>
+                            </article>
+                            <article class="dash-card">
+                                <span class="label">04 · Precio</span>
+                                <h3>Cotización al instante</h3>
+                                <p>Desglose de material, energía y tiempo de máquina, sin esperar respuesta por WhatsApp.</p>
+                            </article>
+                            <article class="dash-card">
+                                <span class="label">05 · Pago</span>
+                                <h3>50% y 50%</h3>
+                                <p>Anticipo para iniciar y resto al entregar. Pago Móvil, Zelle, USDT o efectivo.</p>
+                            </article>
+                            <article class="dash-card">
+                                <span class="label">06 · Entrega</span>
+                                <h3>Seguimiento en vivo</h3>
+                                <p>Ves cada etapa: pago, cola, impresión, control de calidad y entrega.</p>
+                            </article>
+                        </div>
+                        <div class="dash-pie">
+                            <div class="dash-tags" aria-label="Lo que fabricamos">
+                                <span class="dash-tag">Impresión 3D</span>
+                                <span class="dash-tag">Neón flex</span>
+                                <span class="dash-tag">Letreros PVC</span>
+                                <span class="dash-tag">Trofeos</span>
+                                <span class="dash-tag">Llaveros</span>
+                            </div>
+                            <a class="btn btn-primary" href="cotizar.html">Abrir cotizador →</a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

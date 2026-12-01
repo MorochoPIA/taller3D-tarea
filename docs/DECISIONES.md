@@ -109,3 +109,6 @@ Formato:
   - Fotos, videos, dirección y reseñas **no se inventan**: hay marcadores y una
     configuración explícita en `index.html` y `galeria.js`.
   - Falta pegar la dirección real de Google Maps (`MAPS_QUERY` / `MAPS_CONFIGURADO`).
+  - El "panel de presentación" (`#presentacion`) es un resumen tipo dashboard con seis
+    tarjetas (diseño, fabricación, rotulación, precio, pago y entrega). No muestra cifras
+    ni datos inventados: es la presentación comercial, no el panel de producción.
