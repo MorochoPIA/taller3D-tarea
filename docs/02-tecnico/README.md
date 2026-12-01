@@ -29,7 +29,7 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 | `ai-3d.js` | Prompt, imagen 2D, imagen→imagen, modelo 3D, lectura de tokens |
 | `galeria.js` | Configuración y render del portafolio (archivos en `assets/trabajos/`) |
 | `supa.js` | Cliente Supabase (URL + publishable key) |
-| `taller.html` | Dashboard admin — **hoy no carga ningún script** |
+| `taller.html` | Dashboard admin — carga `app.js`, valida la sesión local y muestra órdenes reales o un aviso de error; máquinas e inventario siguen pendientes (KW-033/KW-034) |
 
 La portada usa CSS variables con dos temas (`dark` = paleta del proyecto, `light` =
 paleta del cartel infográfico) y guarda la preferencia en `localStorage.kawa_theme`.

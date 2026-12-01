@@ -8,7 +8,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
         
         :root {
-            var(--bg-base): #0a1110;
+            --bg-base: #0a1110;
             --accent-kawa: #769789;
             --glass-bg: rgba(255, 255, 255, 0.03); 
             --glass-border: rgba(118, 151, 137, 0.15);
@@ -59,6 +59,7 @@
         .printer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
         .printer-card { border: 1px solid var(--glass-border); padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); }
         .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-kawa); box-shadow: 0 0 10px var(--accent-kawa); }
+        .sin-datos { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; }
     </style>
 </head>
 <body>
@@ -66,27 +67,13 @@
 <div class="container">
     <header>
         <h1><i>⚙️</i> PANEL DE PRODUCCIÓN (TALLER)</h1>
+        <span id="admin-name" style="color: var(--text-muted); font-size: 0.88rem;"></span>
         <a href="index.html">← Volver al Portal Comercial</a>
     </header>
 
     <div class="glass-card">
         <h2>Estado de Máquinas</h2>
-        <div class="printer-grid">
-            <div class="printer-card">
-                <div>
-                    <strong style="display:block; margin-bottom:5px;">Sidewinder X2</strong>
-                    <span style="font-size: 0.8rem; color: var(--text-muted);">Estado: Libre</span>
-                </div>
-                <div class="status-dot"></div>
-            </div>
-            <div class="printer-card">
-                <div>
-                    <strong style="display:block; margin-bottom:5px;">Ender 3 V2</strong>
-                    <span style="font-size: 0.8rem; color: var(--text-muted);">Estado: Libre</span>
-                </div>
-                <div class="status-dot"></div>
-            </div>
-        </div>
+        <div id="lista-maquinas"><p class="sin-datos">Sin estado en tiempo real. Falta conectar el registro de máquinas (RF5).</p></div>
     </div>
 
     <div class="glass-card">
@@ -99,24 +86,27 @@
                         <th>Cliente / Contacto</th>
                         <th>Detalle de Fabricación</th>
                         <th>Estado</th>
-                        <th>Finanzas</th>
-                        <th>Acción Operador</th>
+                        <th>Finanzas (USD)</th>
                     </tr>
                 </thead>
-                <tbody id="tabla-ordenes-mock">
-                    <tr>
-                        <td><strong>#1042</strong></td>
-                        <td>Carlos Andrade<br><span style="color:var(--text-muted); font-size:0.8rem;">0414-1234567</span></td>
-                        <td>Letrero Neón Flex<br><span style="color:var(--text-muted); font-size:0.8rem;">40x20cm - Logo Kawa</span></td>
-                        <td><span class="badge proceso">En Producción</span></td>
-                        <td>$48.00</td>
-                        <td><button class="btn-action">Registrar Gastos</button></td>
-                    </tr>
+                <tbody id="tabla-ordenes-taller">
+                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">No hay órdenes registradas todavía.</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
+
+    <div class="glass-card">
+        <h2>Filamento</h2>
+        <div id="lista-filamento"><p class="sin-datos">Pendiente de conectar con el inventario real (RF6/RF7).</p></div>
+    </div>
+
+    <div class="glass-card">
+        <h2>Neón y consumibles</h2>
+        <div id="lista-neones"><p class="sin-datos">Pendiente de conectar con el inventario real (RF6/RF7).</p></div>
+    </div>
 </div>
 
+<script type="module" src="app.js"></script>
 </body>
 </html>

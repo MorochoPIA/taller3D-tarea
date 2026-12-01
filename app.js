@@ -10,11 +10,46 @@ import {
 // 1. CONFIGURACIÓN, TARIFAS Y CONTEXTOS IA
 // ==========================================
 const WHATSAPP_TALLER = "584245040671"; // Número del taller (formato internacional sin +)
+const USUARIO_KEY = 'kawa_user';
+const SESION_MAX_MS = 24 * 60 * 60 * 1000;
+const MAX_IMG_BYTES = 5 * 1024 * 1024;
+const TIPOS_IMG_PERMITIDOS = ['image/png', 'image/jpeg', 'image/webp'];
+const DOMINIOS_MODELO_3D = ['gradio.live', 'hf.space', 'huggingface.co'];
 
 let blobImagenSubida = null;
 let blobImagenPreparada = null;
 let urlModeloGenerado = null;
-let usuarioActual = JSON.parse(localStorage.getItem('kawa_user')) || null;
+
+// La sesión caduca a las 24 h y un valor corrupto no debe romper la app.
+function leerUsuarioGuardado() {
+    try {
+        const raw = localStorage.getItem(USUARIO_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') throw new Error('Sesión inválida');
+        const creada = Number(data.sesion_creada_en || 0);
+        if (!creada || Date.now() - creada > SESION_MAX_MS) throw new Error('Sesión vencida');
+        return data;
+    } catch (error) {
+        localStorage.removeItem(USUARIO_KEY);
+        return null;
+    }
+}
+
+let usuarioActual = leerUsuarioGuardado();
+
+// Solo se aceptan URL https de los dominios que devuelve el motor 3D.
+function urlModeloSegura(url) {
+    try {
+        const destino = new URL(url);
+        if (destino.protocol !== 'https:') return false;
+        return DOMINIOS_MODELO_3D.some(
+            dominio => destino.hostname === dominio || destino.hostname.endsWith('.' + dominio)
+        );
+    } catch (error) {
+        return false;
+    }
+}
 
 // Tarifas base calibradas con tus precios reales de Barinas
 const TARIFAS = {
@@ -128,26 +163,32 @@ function detenerIntervalo() {
 // ==========================================
 if (window.location.pathname.includes('taller.html')) {
     if (!usuarioActual || usuarioActual.rol !== 'admin') {
-        window.location.href = 'index.html';
+        window.location.replace('index.html');
     } else {
         const adminName = document.getElementById('admin-name');
-        if (adminName) adminName.textContent = `Admin: ${usuarioActual.nombre}`;
+        if (adminName) adminName.textContent = `Admin: ${usuarioActual.nombre || ''}`;
         cargarDashboardTaller();
     }
 }
 
-if (document.getElementById('nav-user-area')) {
-    if (usuarioActual) {
-        document.getElementById('nav-user-area').innerHTML = `
-            <span style="color: var(--text-muted); font-size: 0.88rem;">Hola, ${usuarioActual.nombre.split(' ')[0]}</span>
-            <button class="btn-outline" onclick="cerrarSesion()">Salir</button>
-        `;
-        cargarMisPedidos();
-    }
+const areaUsuario = document.getElementById('nav-user-area');
+if (areaUsuario && usuarioActual) {
+    const saludo = document.createElement('span');
+    saludo.style.cssText = 'color: var(--text-muted); font-size: 0.88rem;';
+    saludo.textContent = `Hola, ${String(usuarioActual.nombre || 'Cliente').split(' ')[0]}`;
+
+    const botonSalir = document.createElement('button');
+    botonSalir.className = 'btn-outline';
+    botonSalir.type = 'button';
+    botonSalir.textContent = 'Salir';
+    botonSalir.addEventListener('click', () => window.cerrarSesion());
+
+    areaUsuario.replaceChildren(saludo, botonSalir);
+    cargarMisPedidos();
 }
 
 window.cerrarSesion = function () {
-    localStorage.removeItem('kawa_user');
+    localStorage.removeItem(USUARIO_KEY);
     window.location.reload();
 };
 
@@ -172,8 +213,9 @@ document.getElementById('auth-toggle-link')?.addEventListener('click', (e) => {
 
 document.getElementById('btn-auth-action')?.addEventListener('click', async () => {
     const cedula = document.getElementById('auth-cedula').value.trim();
-    const clave = document.getElementById('auth-clave').value.trim();
-    if (!cedula || !clave) return alert('Ingresa cédula y clave.');
+    const clave = document.getElementById('auth-clave').value;
+    if (!/^\d{7,9}$/.test(cedula)) return alert('Cédula inválida: 7 a 9 dígitos, sin puntos ni espacios.');
+    if (clave.length < 6) return alert('La clave debe tener al menos 6 caracteres.');
 
     const btn = document.getElementById('btn-auth-action');
     btn.textContent = 'Procesando...';
@@ -181,18 +223,21 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
 
     try {
         if (modoAuth === 'login') {
+            // select() limitado: la clave NO debe volver al navegador.
             const { data, error } = await supabase.from('clientes')
-                .select('*').eq('cedula', cedula).eq('clave', clave).single();
+                .select('id_cliente, nombre, rol')
+                .eq('cedula', cedula).eq('clave', clave).single();
             if (error || !data) throw new Error('Cédula o clave incorrecta.');
             iniciarSesionLocal(data);
         } else {
             const nombre = document.getElementById('auth-nombre').value.trim();
             const telefono = document.getElementById('auth-telefono').value.trim();
-            if (!nombre) throw new Error('El nombre es obligatorio.');
+            if (nombre.length < 3) throw new Error('El nombre debe tener al menos 3 caracteres.');
+            if (!/^0\d{3}-?\d{7}$/.test(telefono)) throw new Error('Teléfono inválido. Ejemplo: 0424-1234567.');
 
             const { data, error } = await supabase.from('clientes')
                 .insert([{ nombre, telefono, cedula, clave, rol: 'cliente' }])
-                .select().single();
+                .select('id_cliente, nombre, rol').single();
             if (error) throw new Error('La cédula ya está registrada o hubo un error.');
             iniciarSesionLocal(data);
         }
@@ -204,7 +249,11 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
 });
 
 function iniciarSesionLocal(data) {
-    localStorage.setItem('kawa_user', JSON.stringify(data));
+    const { clave, ...seguro } = data; // Nunca persistir la clave en el navegador.
+    localStorage.setItem(USUARIO_KEY, JSON.stringify({
+        ...seguro,
+        sesion_creada_en: Date.now()
+    }));
     if (data.rol === 'admin') {
         window.location.href = 'taller.html';
     } else {
@@ -233,15 +282,24 @@ function calcularCotizacion() {
     if (!tipoSelect) return 0;
 
     const tipo = tipoSelect.value;
-    const ancho = parseFloat(document.getElementById('dim-ancho')?.value) || 0;
-    const alto = parseFloat(document.getElementById('dim-alto')?.value) || 0;
-    const cantidad = Math.max(1, parseInt(document.getElementById('input-cantidad')?.value) || 1);
     const nota = document.getElementById('nota-precio');
     const camposDim = document.querySelectorAll('.campo-dim');
+    const totalEl = document.getElementById('precio-total');
+    const anticipoEl = document.getElementById('precio-anticipo');
+    const tiposValidos = new Set([...Object.keys(TARIFAS), 'llavero']);
+
+    const ancho = Number(document.getElementById('dim-ancho')?.value);
+    const alto = Number(document.getElementById('dim-alto')?.value);
+    const cantidadRaw = Number(document.getElementById('input-cantidad')?.value);
+    const cantidad = Number.isFinite(cantidadRaw)
+        ? Math.min(1000, Math.max(1, Math.trunc(cantidadRaw)))
+        : 1;
 
     let totalUsd = 0;
 
-    if (tipo === 'llavero') {
+    if (!tiposValidos.has(tipo)) {
+        if (nota) nota.textContent = 'Tipo de producto no reconocido. Elige una opción del catálogo.';
+    } else if (tipo === 'llavero') {
         camposDim.forEach(el => el.style.display = 'none');
         const precioUnit = cantidad >= 12 ? 2.20 : 3.00;
         totalUsd = precioUnit * cantidad;
@@ -261,17 +319,21 @@ function calcularCotizacion() {
         }
     } else {
         camposDim.forEach(el => el.style.display = 'block');
-        const area = ancho * alto;
-        const tarifa = TARIFAS[tipo] || 0.04;
-        const unitario = Math.max(15, area * tarifa); // Mínimo operativo $15 para letreros
-        totalUsd = unitario * cantidad;
-        if (nota) nota.textContent = `Precio aproximado según área (${ancho}x${alto} cm). Se confirma exacto al aprobar diseño.`;
+        if (!Number.isFinite(ancho) || !Number.isFinite(alto) || ancho < 5 || alto < 5) {
+            if (nota) nota.textContent = 'Ancho y alto deben ser al menos 5 cm para calcular.';
+        } else {
+            const area = ancho * alto;
+            const tarifa = TARIFAS[tipo];
+            const unitario = Math.max(15, area * tarifa); // Mínimo operativo $15 para letreros
+            totalUsd = unitario * cantidad;
+            if (nota) nota.textContent = `Precio aproximado según área (${ancho}x${alto} cm). Se confirma exacto al aprobar diseño.`;
+        }
     }
 
     const totalFmt = totalUsd.toFixed(2);
-    document.getElementById('precio-total').textContent = `$${totalFmt} USD`;
-    document.getElementById('precio-anticipo').textContent = `$${(totalUsd / 2).toFixed(2)} USD`;
-    return totalFmt;
+    if (totalEl) totalEl.textContent = `$${totalFmt} USD`;
+    if (anticipoEl) anticipoEl.textContent = `$${(totalUsd / 2).toFixed(2)} USD`;
+    return Number(totalFmt); // Número, no string, para la columna decimal(10,2)
 }
 
 ['dim-ancho', 'dim-alto', 'input-cantidad', 'tipo-producto'].forEach(id => {
@@ -310,14 +372,26 @@ function mostrarPreview2D(url) {
 document.getElementById('input-imagen-cliente')?.addEventListener('change', (e) => {
     const status = document.getElementById('status-ia');
     const btnLimpiar = document.getElementById('btn-limpiar-img');
-    if (e.target.files && e.target.files[0]) {
-        blobImagenSubida = e.target.files[0];
-        blobImagenPreparada = blobImagenSubida;
-        mostrarPreview2D(URL.createObjectURL(blobImagenSubida));
-        if (btnLimpiar) btnLimpiar.style.display = 'inline-block';
-        if (status) {
-            status.textContent = '📎 Logo cargado. Pulsa "✨ Preparar Diseño 2D" para que Gemini lo adapte al producto.';
-        }
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+
+    if (!TIPOS_IMG_PERMITIDOS.includes(archivo.type)) {
+        e.target.value = '';
+        if (status) status.textContent = '❌ Formato no permitido. Usa una imagen JPG, PNG o WebP.';
+        return;
+    }
+    if (archivo.size > MAX_IMG_BYTES) {
+        e.target.value = '';
+        if (status) status.textContent = '❌ La imagen pesa más de 5 MB. Usa un archivo más pequeño.';
+        return;
+    }
+
+    blobImagenSubida = archivo;
+    blobImagenPreparada = archivo;
+    mostrarPreview2D(URL.createObjectURL(archivo));
+    if (btnLimpiar) btnLimpiar.style.display = 'inline-block';
+    if (status) {
+        status.textContent = '📎 Logo cargado. Pulsa "✨ Preparar Diseño 2D" para que Gemini lo adapte al producto.';
     }
 });
 
@@ -347,6 +421,9 @@ document.getElementById('btn-generar-2d')?.addEventListener('click', async () =>
 
     if (!blobImagenSubida && !promptCliente) {
         return alert('Describe tu idea en el cuadro de texto o sube tu logo primero.');
+    }
+    if (promptCliente.length > 800) {
+        return alert('El texto no puede pasar de 800 caracteres.');
     }
 
     btn.disabled = true;
@@ -404,6 +481,9 @@ document.getElementById('btn-generar-3d')?.addEventListener('click', async () =>
             tipo,
             (msg) => setHitoProgreso(45, msg, 45)
         );
+        if (!urlModeloSegura(resultado.url)) {
+            throw new Error('El motor devolvió una URL de modelo no permitida. Contacta al taller.');
+        }
         urlModeloGenerado = resultado.url;
         img2D.style.display = 'none';
         visor3D.style.display = 'block';
@@ -432,6 +512,7 @@ async function registrarOrden(estadoInicial) {
 
     try {
         const total = calcularCotizacion();
+        if (!(total > 0)) throw new Error('Corrige la cotización antes de guardar el pedido.');
         const tipo = document.getElementById('tipo-producto').value;
         const cantidad = document.getElementById('input-cantidad')?.value || 1;
         const ancho = document.getElementById('dim-ancho')?.value || '-';
@@ -474,82 +555,147 @@ async function cargarMisPedidos() {
     if (!contenedor || !usuarioActual) return;
 
     const { data, error } = await supabase.from('ordenes_trabajo')
-        .select('*').eq('id_cliente', usuarioActual.id_cliente).order('id_orden', { ascending: false });
+        .select('id_orden, estado, tipo_producto, parametros_ia, precio_total_usd')
+        .eq('id_cliente', usuarioActual.id_cliente).order('id_orden', { ascending: false });
 
     if (error || !data || data.length === 0) {
-        contenedor.innerHTML = '<p style="color:var(--text-muted); text-align:center; margin-top: 30px;">No tienes pedidos ni cotizaciones guardadas aún.</p>';
+        const vacio = document.createElement('p');
+        vacio.style.cssText = 'color:var(--text-muted); text-align:center; margin-top:30px;';
+        vacio.textContent = 'No tienes pedidos ni cotizaciones guardadas aún.';
+        contenedor.replaceChildren(vacio);
         return;
     }
 
-    contenedor.innerHTML = data.map(o => {
-        const esBorrador = o.estado === 'Borrador';
+    const fragmento = document.createDocumentFragment();
+
+    data.forEach(o => {
+        const item = document.createElement('div');
+        item.className = 'pedido-item';
+
+        const cabecera = document.createElement('div');
+        cabecera.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
+        const titulo = document.createElement('strong');
+        titulo.textContent = `Orden #${o.id_orden}`;
+        const badge = document.createElement('span');
+        badge.className = 'badge' + (o.estado === 'Borrador' ? ' badge-borrador' : '');
+        badge.textContent = String(o.estado ?? 'Sin estado');
+        cabecera.append(titulo, badge);
+
+        const detalle = document.createElement('div');
+        detalle.style.cssText = 'font-size:0.84rem; color:var(--text-muted); line-height:1.5;';
+        const producto = document.createElement('strong');
+        producto.style.color = '#fff';
+        producto.textContent = String(o.tipo_producto || '').replaceAll('_', ' ').toUpperCase();
+        detalle.append('Producto: ', producto, document.createElement('br'));
+        if (o.parametros_ia) {
+            detalle.append('Detalle: ', document.createTextNode(String(o.parametros_ia)), document.createElement('br'));
+        }
+        const total = Number(o.precio_total_usd) || 0;
+        const totalFuerte = document.createElement('strong');
+        totalFuerte.style.color = 'var(--accent-glow)';
+        totalFuerte.textContent = `$${total.toFixed(2)} USD`;
+        detalle.append('Total: ', totalFuerte, ` (Anticipo: $${(total / 2).toFixed(2)})`);
+
         const textoWa = encodeURIComponent(
-            `Hola KawaProyects3D, soy ${usuarioActual.nombre}. Quiero coordinar mi Orden #${o.id_orden} (${o.tipo_producto}) por $${o.precio_total_usd} USD. Detalles: ${o.parametros_ia || 'N/A'}`
+            `Hola KawaProyects3D, soy ${usuarioActual.nombre}. Quiero coordinar mi Orden #${o.id_orden} (${o.tipo_producto}) por $${total.toFixed(2)} USD. Detalles: ${o.parametros_ia || 'N/A'}`
         );
-        return `
-            <div class="pedido-item">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <strong>Orden #${o.id_orden}</strong>
-                    <span class="badge ${esBorrador ? 'badge-borrador' : ''}">${o.estado}</span>
-                </div>
-                <div style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
-                    Producto: <strong style="color:#fff;">${o.tipo_producto.replace('_', ' ').toUpperCase()}</strong><br>
-                    ${o.parametros_ia ? `Detalle: ${o.parametros_ia}<br>` : ''}
-                    Total: <strong style="color:var(--accent-glow);">$${o.precio_total_usd} USD</strong> (Anticipo: $${(o.precio_total_usd / 2).toFixed(2)})
-                </div>
-                <a class="btn-wa" href="https://wa.me/${WHATSAPP_TALLER}?text=${textoWa}" target="_blank">💬 Enviar por WhatsApp</a>
-            </div>
-        `;
-    }).join('');
+        const enlace = document.createElement('a');
+        enlace.className = 'btn-wa';
+        enlace.href = `https://wa.me/${WHATSAPP_TALLER}?text=${textoWa}`;
+        enlace.target = '_blank';
+        enlace.rel = 'noopener';
+        enlace.textContent = '💬 Enviar por WhatsApp';
+
+        item.append(cabecera, detalle, enlace);
+        fragmento.appendChild(item);
+    });
+
+    contenedor.replaceChildren(fragmento);
 }
 
 // ==========================================
 // 7. DASHBOARD DE TALLER (Admin)
 // ==========================================
 async function cargarDashboardTaller() {
-    const { data: ordenes } = await supabase.from('ordenes_trabajo')
-        .select('*, clientes(nombre, telefono)')
-        .order('id_orden', { ascending: false });
-
-    const tabla = document.getElementById('tabla-ordenes-taller');
-    if (ordenes && tabla) {
-        tabla.innerHTML = ordenes.map(o => `
-            <tr>
-                <td><strong>#${o.id_orden}</strong></td>
-                <td>${o.clientes?.nombre || 'N/A'}<br><span style="font-size:0.8rem;color:var(--text-muted)">${o.clientes?.telefono || ''}</span></td>
-                <td>${o.tipo_producto}<br><span style="font-size:0.8rem;color:var(--text-muted)">${o.parametros_ia || ''}</span></td>
-                <td><span class="badge">${o.estado}</span></td>
-                <td>$${o.precio_total_usd}</td>
-            </tr>
-        `).join('');
+    let ordenes = [];
+    let error = null;
+    try {
+        const respuesta = await supabase.from('ordenes_trabajo')
+            .select('id_orden, estado, tipo_producto, parametros_ia, precio_total_usd, clientes(nombre, telefono)')
+            .order('id_orden', { ascending: false });
+        ordenes = respuesta.data;
+        error = respuesta.error;
+    } catch (fallo) {
+        error = fallo;
     }
 
-    const maquinas = document.getElementById('lista-maquinas');
-    if (maquinas) maquinas.innerHTML = `
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid var(--glass-border); padding-bottom:5px;">
-            <span>Sidewinder X2</span> <span style="color:#10b981;">Libre</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid var(--glass-border); padding-bottom:5px;">
-            <span>Anycubic i3 Mega</span> <span style="color:#10b981;">Libre</span>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-            <span>Ender 3 V2</span> <span style="color:var(--accent-glow);">Ocupada</span>
-        </div>
-    `;
+    const cuerpoTabla = document.getElementById('tabla-ordenes-taller');
+    if (cuerpoTabla) {
+        cuerpoTabla.replaceChildren();
 
-    const filamento = document.getElementById('lista-filamento');
-    if (filamento) filamento.innerHTML = `
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>PLA Blanco</span> <span>1.8 kg</span></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>PLA Negro</span> <span>1.2 kg</span></div>
-        <div style="display:flex; justify-content:space-between;"><span>PETG Transparente</span> <span style="color:#ef4444;">0.3 kg (Bajo)</span></div>
-    `;
+        if (error || !ordenes || ordenes.length === 0) {
+            const fila = document.createElement('tr');
+            const celda = document.createElement('td');
+            celda.colSpan = 5;
+            celda.style.cssText = 'text-align:center; color:var(--text-muted); padding:24px;';
+            celda.textContent = error ? 'No se pudieron cargar las órdenes.' : 'No hay órdenes registradas todavía.';
+            fila.appendChild(celda);
+            cuerpoTabla.appendChild(fila);
+        } else {
+            ordenes.forEach(o => {
+                const fila = document.createElement('tr');
 
-    const neones = document.getElementById('lista-neones');
-    if (neones) neones.innerHTML = `
-        <div class="neon-item"><span>🔵 Azul Hielo</span> <span>15.5 Mts</span></div>
-        <div class="neon-item"><span>🔴 Rojo Carmesí</span> <span>8.0 Mts</span></div>
-        <div class="neon-item"><span>⚪ Blanco Frío</span> <span>25.0 Mts</span></div>
-        <div class="neon-item"><span>🟣 Fucsia Brillante</span> <span style="color:#ef4444;">2.0 Mts (Poco)</span></div>
-        <div class="neon-item"><span>🟢 Verde Salvia Kawa</span> <span>12.4 Mts</span></div>
-    `;
+                const id = document.createElement('td');
+                const idFuerte = document.createElement('strong');
+                idFuerte.textContent = `#${o.id_orden}`;
+                id.appendChild(idFuerte);
+
+                const cliente = document.createElement('td');
+                cliente.textContent = o.clientes?.nombre || 'N/A';
+                if (o.clientes?.telefono) {
+                    cliente.appendChild(document.createElement('br'));
+                    const telefono = document.createElement('span');
+                    telefono.style.cssText = 'font-size:0.8rem;color:var(--text-muted)';
+                    telefono.textContent = String(o.clientes.telefono);
+                    cliente.appendChild(telefono);
+                }
+
+                const detalle = document.createElement('td');
+                detalle.textContent = String(o.tipo_producto || '');
+                if (o.parametros_ia) {
+                    detalle.appendChild(document.createElement('br'));
+                    const nota = document.createElement('span');
+                    nota.style.cssText = 'font-size:0.8rem;color:var(--text-muted)';
+                    nota.textContent = String(o.parametros_ia);
+                    detalle.appendChild(nota);
+                }
+
+                const estado = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = 'badge';
+                badge.textContent = String(o.estado ?? 'Sin estado');
+                estado.appendChild(badge);
+
+                const finanzas = document.createElement('td');
+                finanzas.textContent = `$${(Number(o.precio_total_usd) || 0).toFixed(2)}`;
+
+                fila.append(id, cliente, detalle, estado, finanzas);
+                cuerpoTabla.appendChild(fila);
+            });
+        }
+    }
+
+    // Antes aquí había estados de máquina y stock escritos a mano. Se quitan:
+    // presentarlos como datos vivos sería inventar información del taller.
+    const mostrarPendiente = (id, mensaje) => {
+        const contenedor = document.getElementById(id);
+        if (!contenedor) return;
+        const aviso = document.createElement('p');
+        aviso.className = 'sin-datos';
+        aviso.textContent = mensaje;
+        contenedor.replaceChildren(aviso);
+    };
+    mostrarPendiente('lista-maquinas', 'Sin estado en tiempo real. Falta conectar el registro de máquinas (RF5).');
+    mostrarPendiente('lista-filamento', 'Pendiente de conectar con el inventario real (RF6/RF7).');
+    mostrarPendiente('lista-neones', 'Pendiente de conectar con el inventario real (RF6/RF7).');
 }

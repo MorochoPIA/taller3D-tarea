@@ -105,7 +105,7 @@ async function extraerBlobDeRespuestaOpenRouter(data) {
             : null);
 
     if (!imgUrl) {
-        console.error("Respuesta de OpenRouter sin imagen:", data);
+        console.warn("El modelo no devolvió una imagen en el formato esperado.");
         throw new Error("El modelo no devolvió una imagen. Intenta describir el diseño con más detalle.");
     }
 
@@ -177,7 +177,7 @@ export async function generarImagen2D(promptOptimizado, onProgreso = () => {}) {
         return await extraerBlobDeRespuestaOpenRouter(data);
 
     } catch (error) {
-        console.error("Error en Text-to-Image (OpenRouter):", error);
+        console.warn("Fallo al generar la imagen 2D.");
         throw new Error("No se pudo generar la imagen 2D: " + error.message);
     }
 }
@@ -220,7 +220,7 @@ CRITICAL RULES FOR 3D CONVERSION:
         return await extraerBlobDeRespuestaOpenRouter(data);
 
     } catch (error) {
-        console.error("Error en Image-to-Image (OpenRouter):", error);
+        console.warn("Fallo al adaptar la imagen del cliente.");
         throw new Error("No se pudo adaptar tu imagen: " + error.message);
     }
 }
@@ -252,7 +252,6 @@ export async function generarModelo3D(archivoBlob, tipoProducto = "Impresion 3D"
             randomize_seed: true,
         });
 
-        console.log("Respuesta cruda de Hunyuan3D:", result.data);
         onProgreso("Extrayendo archivo 3D renderizado...");
 
         // Busca automáticamente el primer objeto que contenga un archivo .glb o url válida
@@ -272,7 +271,7 @@ export async function generarModelo3D(archivoBlob, tipoProducto = "Impresion 3D"
         return { url: urlFinal, modo: "IA Nube (Hunyuan3D)" };
 
     } catch (error) {
-        console.error("Error en Hunyuan3D:", error);
+        console.warn("Fallo en la generación 3D.");
         throw new Error("Fallo en la generación 3D: " + error.message);
     }
 }

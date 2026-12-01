@@ -23,19 +23,25 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 
 ### KW-003 — Dejar de guardar contraseñas en texto plano
 - Prioridad: **P0**
-- Evidencia: `app.js:184-186` compara `clave` directamente en la consulta; `app.js:194`
-  la inserta tal cual.
-- Propuesta: hash en el servidor, o migrar a Supabase Auth.
+- Estado: **en_progreso**. La clave ya no se persiste en `localStorage` y el `select()`
+  no la trae de vuelta; sigue almacenada en texto plano en Supabase.
+- Evidencia original: `app.js:184-186` comparaba `clave` directamente y `app.js:194`
+  la insertaba tal cual.
+- Propuesta: hash en el servidor, o migrar a Supabase Auth (ADR-005).
 
 ### KW-004 — Eliminar el XSS almacenado en el render de pedidos
 - Prioridad: **P0**
-- Evidencia: `app.js:142`, `486-487`, `506-514` usan `innerHTML` con datos de la BD.
-- Propuesta: escapar o construir nodos con `textContent`.
+- Estado: **hecho en `ver-2`**. Saludo del nav, lista de pedidos y tabla del taller
+  construyen nodos con `textContent`; ya no queda `innerHTML` en `app.js`.
+- Evidencia original: `app.js:142`, `486-487`, `506-514` usaban `innerHTML` con datos de la BD.
+- Verificación: se inyectó un nombre con `<img onerror>` y no se creó ningún elemento.
 
 ### KW-005 — Rol admin verificado en servidor, no en `localStorage`
 - Prioridad: **P0**
-- Evidencia: `app.js:129-131`.
-- Propuesta: guardar solo el id de sesión y consultar el rol al cargar.
+- Estado: **en_progreso**. `taller.html` carga `app.js` y redirige a la portada cuando
+  no hay rol admin en la sesión local; el rol todavía se puede falsificar desde DevTools.
+- Evidencia original: `app.js:129-131`.
+- Propuesta: guardar solo el id de sesión y consultar el rol al cargar (ADR-005).
 
 ### KW-006 — Vigilar la exposición de la anon key en el repo público
 - Prioridad: **P1**
@@ -48,8 +54,10 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 
 ### KW-010 — Guardar el precio como número y recalcularlo en servidor
 - Prioridad: **P1**
-- Evidencia: `app.js:424,438` inserta un string; el total viene del cliente.
-- Propuesta: columna `numeric(10,2)`, validación y recálculo en servidor.
+- Estado: **en_progreso**. `calcularCotizacion()` ya devuelve `Number` y se bloquea un
+  total de 0; el precio todavía lo calcula el navegador.
+- Evidencia original: `app.js:424,438` insertaba un string; el total venía del cliente.
+- Propuesta: recálculo en servidor y validación con el esquema real (KW-039).
 
 ### KW-011 — Separar medidas, cantidad y notas en columnas propias
 - Prioridad: **P1**
@@ -69,9 +77,11 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 
 ### KW-020 — Cablear `taller.html` (o eliminarlo)
 - Prioridad: **P1**
-- Evidencia: no tiene `<script>`; `app.js:499-545` busca IDs que no existen
-  (`tabla-ordenes-taller`, `lista-maquinas`, `lista-filamento`, `lista-neones`).
-- Estado actual: dashboard estático con datos inventados.
+- Estado: **hecho en la estructura (`ver-2`)**. Ahora carga `app.js`, tiene los IDs
+  correctos, el CSS inválido está corregido y ya no muestra la orden #1042 ni estados
+  de máquina y stock inventados. Si Supabase falla, dice explícitamente que no se
+  pudieron cargar las órdenes.
+- Pendiente: datos reales de máquinas e inventario → KW-033 / KW-034.
 
 ### KW-021 — Extraer tarifas y catálogo fuera de `app.js`
 - Prioridad: **P2**
@@ -79,15 +89,20 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 
 ### KW-022 — Unificar validación de formularios
 - Prioridad: **P1**
-- Evidencia: ver `03-calidad/README.md`, sección Validación.
+- Estado: **hecho en cliente (`ver-2`)**. Cédula como texto con patrón de 7-9 dígitos,
+  clave mínima 6, teléfono `0424-1234567`, nombre 3-80, medidas ≥5 cm, cantidad 1-1000,
+  prompt máx. 800 e imagen JPG/PNG/WebP hasta 5 MB. Falta la validación en servidor.
+- Evidencia original: ver `03-calidad/README.md`, sección Validación.
 
 ### KW-023 — Corregir `replace('_',' ')` que solo reemplaza el primer guion
 - Prioridad: **P2**
-- Evidencia: `app.js:486`.
+- Estado: **hecho en `ver-2`**. Ahora usa `replaceAll('_', ' ')`.
+- Evidencia original: `app.js:486`.
 
 ### KW-024 — Corregir el CSS inválido de `taller.html`
 - Prioridad: **P2**
-- Evidencia: `taller.html:11` → `var(--bg-base): #0a1110;`.
+- Estado: **hecho en `ver-2`**. Ahora es `--bg-base: #0a1110;`.
+- Evidencia original: `taller.html:11` → `var(--bg-base): #0a1110;`.
 
 ### KW-025 — Revisar parámetros de `@gradio/client` y del Space Hunyuan3D
 - Prioridad: **P2**

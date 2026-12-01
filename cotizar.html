@@ -353,15 +353,15 @@
         <div class="grid-3" id="grupo-medidas">
             <div class="campo-dim">
                 <label>Ancho (cm)</label>
-                <input type="number" id="dim-ancho" value="50" min="5">
+                <input type="number" id="dim-ancho" value="50" min="5" max="500" step="1">
             </div>
             <div class="campo-dim">
                 <label>Alto (cm)</label>
-                <input type="number" id="dim-alto" value="25" min="5">
+                <input type="number" id="dim-alto" value="25" min="5" max="500" step="1">
             </div>
             <div>
                 <label>Cantidad</label>
-                <input type="number" id="input-cantidad" value="1" min="1">
+                <input type="number" id="input-cantidad" value="1" min="1" max="1000" step="1">
             </div>
         </div>
         <div id="nota-precio" class="nota-precio"></div>
@@ -418,10 +418,10 @@
             <div id="status-ia" class="status-ia"></div>
 
             <label style="margin-top: 12px;">Describe tu diseño o indica cómo adaptar tu logo:</label>
-            <textarea id="prompt-ia" rows="2" placeholder="Ej: Letrero neón que diga Liz Nails en rosado con bordes blancos..."></textarea>
+            <textarea id="prompt-ia" rows="2" maxlength="800" placeholder="Ej: Letrero neón que diga Liz Nails en rosado con bordes blancos..."></textarea>
 
             <div class="upload-row">
-                <input type="file" id="input-imagen-cliente" accept="image/*" style="padding: 10px; cursor: pointer;">
+                <input type="file" id="input-imagen-cliente" accept="image/png,image/jpeg,image/webp" style="padding: 10px; cursor: pointer;">
                 <button type="button" id="btn-limpiar-img" class="btn-icon" title="Quitar imagen subida">✕ Quitar</button>
             </div>
 
@@ -452,16 +452,16 @@
 
         <div id="form-register-fields" style="display: none;">
             <label>Nombre Completo</label>
-            <input type="text" id="auth-nombre" placeholder="Ej: Carlos Andrade">
+            <input type="text" id="auth-nombre" minlength="3" maxlength="80" placeholder="Ej: María Pérez">
             <label>Teléfono (WhatsApp)</label>
-            <input type="text" id="auth-telefono" placeholder="Ej: 0424-1234567">
+            <input type="tel" id="auth-telefono" inputmode="tel" pattern="0[0-9]{3}-?[0-9]{7}" placeholder="Ej: 0424-1234567">
         </div>
 
         <label>Cédula de Identidad</label>
-        <input type="number" id="auth-cedula" placeholder="Ej: 30099859">
+        <input type="text" id="auth-cedula" inputmode="numeric" pattern="[0-9]{7,9}" maxlength="9" placeholder="Ej: 30099859">
 
         <label>Clave</label>
-        <input type="password" id="auth-clave" placeholder="******">
+        <input type="password" id="auth-clave" minlength="6" maxlength="64" placeholder="******">
 
         <button id="btn-auth-action" class="btn-primary" style="margin-top: 20px;">Entrar</button>
 
