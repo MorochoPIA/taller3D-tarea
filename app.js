@@ -1,4 +1,5 @@
 import { supabase } from './supa.js';
+import { entrar, registrar, salir, perfilDe, sesionActual } from './auth.js';
 import {
     optimizarPromptConGemini,
     generarImagen2D,
@@ -10,8 +11,6 @@ import {
 // 1. CONFIGURACIÓN, TARIFAS Y CONTEXTOS IA
 // ==========================================
 const WHATSAPP_TALLER = "584245040671"; // Número del taller (formato internacional sin +)
-const USUARIO_KEY = 'kawa_user';
-const SESION_MAX_MS = 24 * 60 * 60 * 1000;
 const MAX_IMG_BYTES = 5 * 1024 * 1024;
 const TIPOS_IMG_PERMITIDOS = ['image/png', 'image/jpeg', 'image/webp'];
 const DOMINIOS_MODELO_3D = ['gradio.live', 'hf.space', 'huggingface.co'];
@@ -20,23 +19,18 @@ let blobImagenSubida = null;
 let blobImagenPreparada = null;
 let urlModeloGenerado = null;
 
-// La sesión caduca a las 24 h y un valor corrupto no debe romper la app.
-function leerUsuarioGuardado() {
-    try {
-        const raw = localStorage.getItem(USUARIO_KEY);
-        if (!raw) return null;
-        const data = JSON.parse(raw);
-        if (!data || typeof data !== 'object') throw new Error('Sesión inválida');
-        const creada = Number(data.sesion_creada_en || 0);
-        if (!creada || Date.now() - creada > SESION_MAX_MS) throw new Error('Sesión vencida');
-        return data;
-    } catch (error) {
-        localStorage.removeItem(USUARIO_KEY);
-        return null;
-    }
+// La sesión la manda Supabase Auth: si el token no es válido, no hay usuario.
+// No se guarda ningún perfil ni clave a mano en localStorage.
+let usuarioActual = null;
+let accionPendiente = null; // Se retoma después de iniciar sesión, sin recargar la página.
+try {
+    const sesion = await sesionActual();
+    if (sesion) usuarioActual = await perfilDe(sesion.user);
+} catch (error) {
+    console.warn('No se pudo restaurar la sesión:', error.message);
 }
-
-let usuarioActual = leerUsuarioGuardado();
+// Limpia la sesión vieja (cédula + rol en texto plano) de versiones anteriores.
+localStorage.removeItem('kawa_user');
 
 // Solo se aceptan URL https de los dominios que devuelve el motor 3D.
 function urlModeloSegura(url) {
@@ -61,6 +55,17 @@ const ESTADOS_ORDEN = Object.freeze({
     LISTO_ENTREGA: 'Listo para Entrega',
     ENVIADO: 'Enviado'
 });
+
+// Reparte el total en dos mitades exactas, sin perder centavos:
+// si el total es impar en centavos, el centavo extra va al saldo.
+function dividirPago(totalUsd) {
+    const centavos = Math.round(Number(totalUsd) * 100);
+    const anticipo = Math.floor(centavos / 2);
+    return {
+        anticipo: (anticipo / 100).toFixed(2),
+        saldo: ((centavos - anticipo) / 100).toFixed(2)
+    };
+}
 
 // ##### RF2: sustituir por el motor de costeo real (volumen, gramos, horas de máquina,
 // energía, desgaste y margen). Estas tarifas son el cálculo provisional actual.
@@ -172,7 +177,7 @@ function detenerIntervalo() {
 }
 
 // ==========================================
-// 3. SISTEMA DE AUTENTICACIÓN (CÉDULA + CLAVE)
+// 3. SISTEMA DE AUTENTICACIÓN (SUPABASE AUTH)
 // ==========================================
 if (window.location.pathname.includes('taller.html')) {
     if (!usuarioActual || usuarioActual.rol !== 'admin') {
@@ -185,7 +190,20 @@ if (window.location.pathname.includes('taller.html')) {
 }
 
 const areaUsuario = document.getElementById('nav-user-area');
-if (areaUsuario && usuarioActual) {
+
+function actualizarNavUsuario() {
+    if (!areaUsuario) return;
+
+    if (!usuarioActual) {
+        const botonEntrar = document.createElement('button');
+        botonEntrar.className = 'btn-outline';
+        botonEntrar.type = 'button';
+        botonEntrar.textContent = 'Entrar';
+        botonEntrar.addEventListener('click', () => window.abrirModalAuth());
+        areaUsuario.replaceChildren(botonEntrar);
+        return;
+    }
+
     const saludo = document.createElement('span');
     saludo.style.cssText = 'color: var(--text-muted); font-size: 0.88rem;';
     saludo.textContent = `Hola, ${String(usuarioActual.nombre || 'Cliente').split(' ')[0]}`;
@@ -197,11 +215,17 @@ if (areaUsuario && usuarioActual) {
     botonSalir.addEventListener('click', () => window.cerrarSesion());
 
     areaUsuario.replaceChildren(saludo, botonSalir);
-    cargarMisPedidos();
 }
 
-window.cerrarSesion = function () {
-    localStorage.removeItem(USUARIO_KEY);
+actualizarNavUsuario();
+if (usuarioActual) cargarMisPedidos();
+
+window.cerrarSesion = async function () {
+    try {
+        await salir();
+    } catch (error) {
+        console.warn('No se pudo cerrar la sesión en el servidor:', error.message);
+    }
     window.location.reload();
 };
 
@@ -225,53 +249,70 @@ document.getElementById('auth-toggle-link')?.addEventListener('click', (e) => {
 });
 
 document.getElementById('btn-auth-action')?.addEventListener('click', async () => {
-    const cedula = document.getElementById('auth-cedula').value.trim();
+    const email = document.getElementById('auth-email').value.trim();
     const clave = document.getElementById('auth-clave').value;
-    if (!/^\d{7,9}$/.test(cedula)) return alert('Cédula inválida: 7 a 9 dígitos, sin puntos ni espacios.');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        return alert('Correo inválido. Ejemplo: cliente@correo.com');
+    }
     if (clave.length < 6) return alert('La clave debe tener al menos 6 caracteres.');
 
     const btn = document.getElementById('btn-auth-action');
+    const textoOriginal = modoAuth === 'login' ? 'Entrar' : 'Registrarse';
     btn.textContent = 'Procesando...';
     btn.disabled = true;
 
     try {
         if (modoAuth === 'login') {
-            // select() limitado: la clave NO debe volver al navegador.
-            const { data, error } = await supabase.from('clientes')
-                .select('id_cliente, nombre, rol')
-                .eq('cedula', cedula).eq('clave', clave).single();
-            if (error || !data) throw new Error('Cédula o clave incorrecta.');
-            iniciarSesionLocal(data);
+            const perfil = await entrar({ email, clave });
+            aplicarSesion(perfil);
         } else {
             const nombre = document.getElementById('auth-nombre').value.trim();
             const telefono = document.getElementById('auth-telefono').value.trim();
-            if (nombre.length < 3) throw new Error('El nombre debe tener al menos 3 caracteres.');
-            if (!/^0\d{3}-?\d{7}$/.test(telefono)) throw new Error('Teléfono inválido. Ejemplo: 0424-1234567.');
+            const cedula = document.getElementById('auth-cedula').value.trim();
 
-            const { data, error } = await supabase.from('clientes')
-                .insert([{ nombre, telefono, cedula, clave, rol: 'cliente' }])
-                .select('id_cliente, nombre, rol').single();
-            if (error) throw new Error('La cédula ya está registrada o hubo un error.');
-            iniciarSesionLocal(data);
+            if (nombre.length < 3 || nombre.length > 80) {
+                throw new Error('El nombre debe tener entre 3 y 80 caracteres.');
+            }
+            if (!/^0\d{3}-?\d{7}$/.test(telefono)) {
+                throw new Error('Teléfono inválido. Ejemplo: 0424-1234567.');
+            }
+            if (!/^\d{7,9}$/.test(cedula)) {
+                throw new Error('Cédula inválida: 7 a 9 dígitos, sin puntos ni espacios.');
+            }
+
+            const resultado = await registrar({ email, clave, nombre, telefono, cedula });
+            if (resultado.requiereConfirmacion) {
+                alert('📧 Cuenta creada. Revisa tu correo y confirma la cuenta antes de entrar.');
+                btn.textContent = textoOriginal;
+                btn.disabled = false;
+                return;
+            }
+            aplicarSesion(resultado.perfil);
         }
-    } catch (err) {
-        alert('❌ ' + err.message);
-        btn.textContent = modoAuth === 'login' ? 'Entrar' : 'Registrarse';
+    } catch (error) {
+        alert('❌ ' + error.message);
+        btn.textContent = textoOriginal;
         btn.disabled = false;
     }
 });
 
-function iniciarSesionLocal(data) {
-    const { clave, ...seguro } = data; // Nunca persistir la clave en el navegador.
-    localStorage.setItem(USUARIO_KEY, JSON.stringify({
-        ...seguro,
-        sesion_creada_en: Date.now()
-    }));
-    if (data.rol === 'admin') {
+function aplicarSesion(perfil) {
+    usuarioActual = perfil;
+
+    if (perfil.rol === 'admin') {
         window.location.href = 'taller.html';
-    } else {
-        window.location.reload();
+        return;
     }
+
+    document.getElementById('modal-auth')?.classList.remove('active');
+    actualizarNavUsuario();
+    cargarMisPedidos();
+
+    // Si el usuario venía confirmando un pedido, se retoma sin perder lo escrito.
+    const pendiente = accionPendiente;
+    accionPendiente = null;
+    if (typeof pendiente === 'function') pendiente();
 }
 
 // ==========================================
@@ -344,8 +385,18 @@ function calcularCotizacion() {
     }
 
     const totalFmt = totalUsd.toFixed(2);
+    const pago = dividirPago(totalUsd);
     if (totalEl) totalEl.textContent = `$${totalFmt} USD`;
-    if (anticipoEl) anticipoEl.textContent = `$${(totalUsd / 2).toFixed(2)} USD`; // ##### RF3: todavía no hay registro de pagos
+    // ##### RF3: todavía no hay registro de pagos. El 50/50 es informativo.
+    if (anticipoEl) anticipoEl.textContent = `$${pago.anticipo} USD`;
+    const saldoEl = document.getElementById('precio-saldo');
+    if (saldoEl) saldoEl.textContent = `$${pago.saldo} USD`;
+    const btnConfirmar = document.getElementById('btn-enviar-orden');
+    if (btnConfirmar) {
+        btnConfirmar.textContent = totalUsd > 0
+            ? `Confirmar y pagar anticipo de $${pago.anticipo}`
+            : 'Confirmar Pedido';
+    }
     return Number(totalFmt); // Número, no string, para la columna decimal(10,2)
 }
 
@@ -551,6 +602,8 @@ document.getElementById('btn-generar-3d')?.addEventListener('click', async () =>
 // ==========================================
 async function registrarOrden(estadoInicial) {
     if (!usuarioActual) {
+        // Flujo invitado: se guarda la intención y se pide login sin borrar el formulario.
+        accionPendiente = () => registrarOrden(estadoInicial);
         abrirModalAuth();
         return;
     }
@@ -584,7 +637,11 @@ async function registrarOrden(estadoInicial) {
 
         const msg = estadoInicial === ESTADOS_ORDEN.BORRADOR
             ? `💾 Cotización #${orden.id_orden} guardada en "Mis Pedidos" para cuando decidas concretarla.`
-            : `✅ ¡Pedido #${orden.id_orden} confirmado!\nAnticipo (50%): $${(total / 2).toFixed(2)} USD.`;
+            : `✅ Pedido #${orden.id_orden} registrado como "Pendiente de Pago".\n\n` +
+              `Total: $${total.toFixed(2)} USD\n` +
+              `Anticipo para arrancar (50%): $${dividirPago(total).anticipo} USD\n` +
+              `Saldo al entregar (50%): $${dividirPago(total).saldo} USD\n\n` +
+              `El pedido entra a producción cuando se confirme el anticipo por WhatsApp.`;
 
         alert(msg);
         await cargarMisPedidos();
@@ -608,7 +665,15 @@ async function cargarMisPedidos() {
         .select('id_orden, estado, tipo_producto, parametros_ia, precio_total_usd')
         .eq('id_cliente', usuarioActual.id_cliente).order('id_orden', { ascending: false });
 
-    if (error || !data || data.length === 0) {
+    if (error) {
+        const fallo = document.createElement('p');
+        fallo.style.cssText = 'color:var(--text-muted); text-align:center; margin-top:30px;';
+        fallo.textContent = 'No se pudieron cargar tus pedidos: no hay conexión con la base de datos.';
+        contenedor.replaceChildren(fallo);
+        return;
+    }
+
+    if (!data || data.length === 0) {
         const vacio = document.createElement('p');
         vacio.style.cssText = 'color:var(--text-muted); text-align:center; margin-top:30px;';
         vacio.textContent = 'No tienes pedidos ni cotizaciones guardadas aún.';
@@ -644,7 +709,7 @@ async function cargarMisPedidos() {
         const totalFuerte = document.createElement('strong');
         totalFuerte.style.color = 'var(--accent-glow)';
         totalFuerte.textContent = `$${total.toFixed(2)} USD`;
-        detalle.append('Total: ', totalFuerte, ` (Anticipo: $${(total / 2).toFixed(2)})`);
+        detalle.append('Total: ', totalFuerte, ` (Anticipo 50%: $${dividirPago(total).anticipo})`);
 
         const textoWa = encodeURIComponent(
             `Hola KawaProyects3D, soy ${usuarioActual.nombre}. Quiero coordinar mi Orden #${o.id_orden} (${o.tipo_producto}) por $${total.toFixed(2)} USD. Detalles: ${o.parametros_ia || 'N/A'}`

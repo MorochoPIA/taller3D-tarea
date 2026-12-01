@@ -148,6 +148,17 @@
         .precio-box .total-row { display: flex; justify-content: space-between; align-items: center; }
         .precio-box .total { font-size: 1.75rem; font-weight: 700; color: #fff; text-shadow: 0 0 12px rgba(118, 151, 137, 0.4); }
         .precio-box .anticipo { font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px; }
+        .pago-detalle { margin-top: 14px; display: grid; gap: 6px; }
+        .pago-detalle div {
+            display: flex; justify-content: space-between; align-items: baseline;
+            font-size: 0.86rem; color: var(--text-muted);
+        }
+        .pago-detalle strong { color: var(--accent-glow); font-size: 1rem; }
+        .pago-nota {
+            margin: 12px 0 0; padding-top: 10px; font-size: 0.76rem; line-height: 1.5;
+            color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .auth-ayuda { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 14px; }
 
         .acciones-pedido { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-top: 20px; }
         @media (max-width: 520px) { .acciones-pedido { grid-template-columns: 1fr; } }
@@ -384,7 +395,21 @@
                 <span style="font-weight: 500; color: var(--text-muted);">Inversión Estimada:</span>
                 <span class="total" id="precio-total">$0.00 USD</span>
             </div>
-            <div class="anticipo">Anticipo para iniciar producción (50%): <strong id="precio-anticipo">$0.00 USD</strong></div>
+            <div class="pago-detalle">
+                <div>
+                    <span>Anticipo para ordenar (50%)</span>
+                    <strong id="precio-anticipo">$0.00 USD</strong>
+                </div>
+                <div>
+                    <span>Saldo al entregar (50%)</span>
+                    <strong id="precio-saldo">$0.00 USD</strong>
+                </div>
+            </div>
+            <p class="pago-nota">
+                Para ordenar y arrancar producción se paga el <strong>50%</strong>.
+                El otro 50% se cancela al entregar. El pago se coordina por WhatsApp:
+                este cotizador todavía no cobra en línea.
+            </p>
         </div>
 
         <div class="acciones-pedido">
@@ -458,26 +483,32 @@
 <!-- Modal de Autenticación (Cédula + Clave) -->
 <div class="modal-overlay" id="modal-auth">
     <div class="modal-content">
-        <h2 id="modal-title" style="margin-bottom: 16px;">Iniciar Sesión</h2>
+        <h2 id="modal-title" style="margin-bottom: 8px;">Iniciar Sesión</h2>
+        <p class="auth-ayuda">Puedes cotizar sin cuenta. Solo al confirmar el pedido te pedimos identificarte.</p>
 
         <div id="form-register-fields" style="display: none;">
             <label>Nombre Completo</label>
             <input type="text" id="auth-nombre" minlength="3" maxlength="80" placeholder="Ej: María Pérez">
             <label>Teléfono (WhatsApp)</label>
             <input type="tel" id="auth-telefono" inputmode="tel" pattern="0[0-9]{3}-?[0-9]{7}" placeholder="Ej: 0424-1234567">
+            <label>Cédula de Identidad</label>
+            <input type="text" id="auth-cedula" inputmode="numeric" pattern="[0-9]{7,9}" maxlength="9" placeholder="Ej: 30099859">
         </div>
 
-        <label>Cédula de Identidad</label>
-        <input type="text" id="auth-cedula" inputmode="numeric" pattern="[0-9]{7,9}" maxlength="9" placeholder="Ej: 30099859">
+        <label>Correo Electrónico</label>
+        <input type="email" id="auth-email" autocomplete="email" maxlength="120" placeholder="Ej: cliente@correo.com">
 
         <label>Clave</label>
-        <input type="password" id="auth-clave" minlength="6" maxlength="64" placeholder="******">
+        <input type="password" id="auth-clave" autocomplete="current-password" minlength="6" maxlength="64" placeholder="Mínimo 6 caracteres">
 
         <button id="btn-auth-action" class="btn-primary" style="margin-top: 20px;">Entrar</button>
 
         <p style="text-align: center; margin-top: 15px; font-size: 0.85rem; color: var(--text-muted);">
             <span id="auth-toggle-text">¿No tienes cuenta?</span>
             <a href="#" id="auth-toggle-link" style="color: var(--accent-glow); font-weight: 600;">Regístrate</a>
+        </p>
+        <p class="auth-ayuda" style="text-align:center; margin-top:10px;">
+            ##### Recuperar clave por correo todavía no está conectado.
         </p>
     </div>
 </div>

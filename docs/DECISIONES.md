@@ -105,6 +105,21 @@ Formato:
      estados del SRS para producción.
 - Consecuencias: afecta directamente KW-002, KW-012, KW-032, KW-033, KW-040 y KW-042.
   El punto 4 define si se conserva o se recorta la integración con Hunyuan3D.
+- Ejecución (2026-12-01): login migrado a Supabase Auth en `auth.js`, estados
+  centralizados en `ESTADOS_ORDEN`, 3D con confirmación previa y catálogo rápido de 5
+  ideas. El SQL de RLS y la guía están en `docs/02-tecnico/`. No se pudo probar contra la
+  base porque el proyecto está muerto (ADR-007).
+
+## ADR-007 — Recrear el proyecto de Supabase
+- Fecha: 2026-12-01
+- Estado: **aceptada (forzada por los hechos)**
+- Contexto: `inhldccvcdrieqhcmypz.supabase.co` devuelve `NXDOMAIN` en Cloudflare y en
+  Google DNS; no hay servidor al que conectarse. Login, pedidos y taller no guardan nada.
+- Decisión: crear un proyecto nuevo y pegar su URL y clave pública en `supa.js`, siguiendo
+  `docs/02-tecnico/SUPABASE-SETUP.md`. Después correr `supabase-auth-rls.sql`.
+- Consecuencias: los clientes viejos y sus órdenes no vuelven solos. Si existe un respaldo
+  `.sql` del proyecto anterior, cargarlo antes de las políticas; si no, se arranca de cero.
+  El repo no guarda credenciales de base de datos: solo la clave pública.
 
 ## ADR-006 — Portada nueva en `index.html`, cotizador en `cotizar.html`
 - Fecha: 2026-12-01

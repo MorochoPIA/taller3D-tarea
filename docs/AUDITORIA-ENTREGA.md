@@ -32,16 +32,24 @@ Los IDs `KW-xxx` siguen siendo los de `BACKLOG.md`. Las decisiones abiertas est�
 | V-14 | Tipo desconocido caía a tarifa `0.04` | Ahora avisa y no genera precio |
 | Q-15 | CSS inválido `var(--bg-base): ...` | Corregido a `--bg-base: ...` |
 | N-22 | `taller.html` desconectado | Conectado; datos de máquinas/stock marcados como pendientes |
+| S-04 / KW-003 | Clave en texto plano en la tabla `clientes` | Login migrado a Supabase Auth (correo + clave). La app ya no envía ni guarda claves; el SQL deja de exigir la columna |
+| S-08 | Sesión propia con `localStorage` y caducidad manual | La sesión la emite y valida Supabase Auth; se borra el perfil viejo al cargar |
+| S-06 / KW-005 | Rol admin falsificable desde DevTools | El rol se lee de `clientes` con el token de Auth y el SQL impide que un cliente se lo cambie |
+| S-01 / KW-002 | Tokens y RLS sin revisar | Políticas RLS escritas y documentadas en `docs/02-tecnico/supabase-auth-rls.sql` |
+| KW-046 | Backend caído sin aviso | `supa.js` corta a los 8 s y la app muestra "no hay conexión" en vez de quedarse colgada |
 
-También: la clave ya no se guarda en `localStorage` (KW-003, parcial) y `replace('_',' ')`
-pasó a `replaceAll` (KW-023).
+También: el flujo invitado ya no pierde el formulario al iniciar sesión, el pago muestra
+total, anticipo del 50% y saldo del 50%, y `replace('_',' ')` pasó a `replaceAll` (KW-023).
 
 ### Verificación hecha
 
 Con el navegador en modo headless: deep link `?tipo=llavero` sigue dando **$3.00 USD**;
 una medida de 1 cm da **$0.00 USD** con aviso; un nombre con `<img onerror>` **no crea
-ningún elemento**; `taller.html` redirige a la portada sin rol admin y, con rol admin,
-muestra el estado honesto de órdenes y máquinas. `node --check` pasa en los tres `.js`.
+ningún elemento**; `taller.html` redirige a la portada sin rol admin. En esta ronda: el
+invitado que confirma un pedido abre el modal **sin perder lo escrito**; con el backend
+caído el login responde en ~8 s con un mensaje claro; el catálogo rápido cambia total,
+anticipo y saldo ($25.00 → $12.50 / $12.50); `node --check` pasa en `app.js`, `auth.js`,
+`supa.js` y `galeria.js`.
 
 ---
 
@@ -49,9 +57,10 @@ muestra el estado honesto de órdenes y máquinas. `node --check` pasa en los tr
 
 | Motivo | IDs | Qué se necesita |
 |---|---|---|
-| **ADR-005: ejecución en backend** | I-01, I-03, I-09, V-09, V-10, N-02 a N-05, N-11, N-23 | Ya decidido: estados SRS + `Borrador`, Supabase Auth con invitado, 3D bajo demanda y costeo híbrido. Falta ejecutarlo en Supabase |
+| **ADR-005: ejecución en backend** | I-01, I-03, I-09, V-09, V-10, N-02 a N-05, N-11, N-23 | Decidido: estados SRS + `Borrador`, Auth con invitado, 3D bajo demanda y costeo híbrido. El cliente y el SQL ya están; falta crear el proyecto y correrlos |
+| **Backend inexistente (KW-046)** | Todos los S-01 a S-04, S-06, S-14, KW-039 | El proyecto `inhldccvcdrieqhcmypz` devuelve `NXDOMAIN`. Sin proyecto vivo no hay nada que verificar ni guardar |
 | **Estados de máquina (sin decidir)** | I-02, N-06, N-07, KW-033 | ##### |
-| **Backend / Supabase real** | S-01 a S-04, S-06, S-14, V-11 a V-13, N-02 a N-14, N-17 a N-19, N-24, KW-030 a KW-039 | Volcar el esquema real, RLS estricta, Edge Functions para tokens, Auth de verdad, precio calculado en servidor, Storage y Realtime |
+| **Backend / Supabase real** | S-01 a S-04, S-06, S-14, V-11 a V-13, N-02 a N-14, N-17 a N-19, N-24, KW-030 a KW-039 | Volcar el esquema real, aplicar RLS, Edge Functions para tokens, precio calculado en servidor, Storage y Realtime |
 | **Datos reales del negocio** | N-20, N-21, I-10, I-12, S-16, Q-03, Q-04 | ##### Maps · ##### fotos/videos · ##### costeo rotulación · ##### pagos · ##### cédulas PDF · ##### destino repo · ##### fecha de entrega |
 | **Cierre y presentación** | Q-01, Q-02, Q-05 a Q-14, Q-16, N-15, N-25 | README, manual, pruebas, CI, accesibilidad en móvil, evidencia y actualización de UML |
 
@@ -61,8 +70,9 @@ muestra el estado honesto de órdenes y máquinas. `node --check` pasa en los tr
 
 - `index.html` → `MAPS_QUERY` y `MAPS_CONFIGURADO` (dirección real de Google Maps).
 - `galeria.js` → campo `archivo` de cada trabajo (fotos/videos reales).
-- `app.js` → tarifas (RF2), línea del anticipo (RF3) y estados de orden (ADR-005).
-- `docs/DECISIONES.md` → ADR-005 ya dejó solo `#####` en estados de máquina; lo demás está decidido.
+- `app.js` → tarifas del motor de costeo (RF2) y registro de pagos (RF3).
+- `supa.js` → URL y clave del proyecto nuevo de Supabase (el actual está muerto).
+- `docs/DECISIONES.md` → estados de máquina en ADR-005.
 - `docs/04-referencias/README.md` → cédulas de los integrantes en los PDFs.
 
 Mientras el marcador siga presente, el dato **no está configurado**.

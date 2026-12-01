@@ -18,13 +18,18 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 
 ### KW-002 — Revisar y blindar RLS de `clientes` y `ordenes_trabajo`
 - Prioridad: **P0**
+- Estado: **en_progreso**. Las políticas están escritas en
+  `docs/02-tecnico/supabase-auth-rls.sql` (dueño de la fila, admin por función
+  `security definer` y sin `UPDATE` de `rol` para el cliente). Falta ejecutarlas en un
+  proyecto vivo: el actual ya no existe (KW-046).
 - Riesgo: fuga de cédulas, teléfonos y nombres de todos los clientes.
 - Propuesta: cada usuario solo ve sus filas; el admin solo vía rol verificado en servidor.
 
 ### KW-003 — Dejar de guardar contraseñas en texto plano
 - Prioridad: **P0**
-- Estado: **en_progreso**. La clave ya no se persiste en `localStorage` y el `select()`
-  no la trae de vuelta; sigue almacenada en texto plano en Supabase.
+- Estado: **en_progreso (código listo)**. El login pasó a Supabase Auth (correo + clave):
+  la clave la hashea Auth y `clientes` ya no la recibe. El SQL deja de exigir la columna
+  `clave` e indica cuándo borrarla. Falta ejecutarlo en la base real.
 - Evidencia original: `app.js:184-186` comparaba `clave` directamente y `app.js:194`
   la insertaba tal cual.
 - Propuesta: hash en el servidor, o migrar a Supabase Auth (ADR-005).
@@ -38,8 +43,10 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 
 ### KW-005 — Rol admin verificado en servidor, no en `localStorage`
 - Prioridad: **P0**
-- Estado: **en_progreso**. `taller.html` carga `app.js` y redirige a la portada cuando
-  no hay rol admin en la sesión local; el rol todavía se puede falsificar desde DevTools.
+- Estado: **en_progreso (mejorado)**. La sesión ya no se guarda a mano: se valida con
+  Supabase Auth y el rol se lee de `clientes` en la base. El SQL impide que un cliente
+  se cambie el rol. Sigue en el cliente el redirect de `taller.html`, pero la UI no es
+  la que protege los datos.
 - Evidencia original: `app.js:129-131`.
 - Propuesta: guardar solo el id de sesión y consultar el rol al cargar (ADR-005).
 
@@ -171,8 +178,18 @@ romper los IDs ya asignados.
 
 ### KW-039 — Verificar el esquema real de Supabase contra el diagrama ER
 - Prioridad: **P0**
-- Los PDFs muestran 7 tablas; el código solo usa 3. Hay que volcar el esquema real antes
-  de diseñar migraciones.
+- Estado: **bloqueado**. El proyecto `inhldccvcdrieqhcmypz` ya no existe (NXDOMAIN
+  verificado el 2026-12-01), así que no hay esquema que volcar. Con el proyecto nuevo,
+  correr `docs/02-tecnico/SUPABASE-SETUP.md` y comparar contra el diagrama ER.
+- Los PDFs muestran 7 tablas; el código solo usa 3.
+
+### KW-046 — El proyecto de Supabase está muerto: hay que crear otro
+- Prioridad: **P0**
+- Evidencia: `inhldccvcdrieqhcmypz.supabase.co` devuelve `NXDOMAIN` en Cloudflare y en
+  Google DNS, y `curl` no conecta. Sin backend no hay login, pedidos ni taller.
+- Impacto: la app falla con mensaje claro, pero no guarda nada.
+- Acción: seguir `docs/02-tecnico/SUPABASE-SETUP.md`, pegar URL y clave nuevas en
+  `supa.js` y correr `supabase-auth-rls.sql`.
 
 ### KW-040 — Resolver conflictos de estados y autenticación (ADR-005)
 - Prioridad: **P0**

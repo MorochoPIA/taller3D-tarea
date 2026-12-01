@@ -15,7 +15,9 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 - HTML + CSS + JS vanilla, sin build ni dependencias locales.
 - Módulos ESM cargados desde CDN: `@supabase/supabase-js@2`, `@gradio/client`,
   `model-viewer/3.4.0`.
-- Backend: Supabase (Postgres + PostgREST).
+- Backend: Supabase (Postgres + PostgREST). **El proyecto actual está muerto** (ADR-007):
+  hay que crear uno nuevo y pegar URL/clave en `supa.js`.
+
 - IA: OpenRouter (Gemini 2.5 Flash / Flash Image) y HuggingFace Space `tencent/Hunyuan3D-2.1`.
 - Despliegue: GitHub Pages (`https://kp3d23.github.io/kawaproyect3d/`).
 
@@ -25,11 +27,14 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 |---|---|
 | `index.html` | **Portada comercial**: hero, línea de tiempo, catálogo, portafolio, Maps y CTA |
 | `cotizar.html` | Cotizador, estudio IA, pedidos, modal de login (antes era `index.html`) |
-| `app.js` | Estado global, cotizador, progreso, auth, CRUD de órdenes |
+| `app.js` | Estado global, cotizador, progreso, pedidos y arranque de la sesión |
+| `auth.js` | Supabase Auth: registro, login, perfil en `clientes` y cierre de sesión |
 | `ai-3d.js` | Prompt, imagen 2D, imagen→imagen, modelo 3D, lectura de tokens |
 | `galeria.js` | Configuración y render del portafolio (archivos en `assets/trabajos/`) |
-| `supa.js` | Cliente Supabase (URL + publishable key) |
-| `taller.html` | Dashboard admin — carga `app.js`, valida la sesión local y muestra órdenes reales o un aviso de error; máquinas e inventario siguen pendientes (KW-033/KW-034) |
+| `supa.js` | Cliente Supabase (URL + publishable key) y corte de 8 s si el backend no responde |
+| `taller.html` | Dashboard admin — carga `app.js`, valida la sesión y muestra órdenes reales o un aviso de error; máquinas e inventario siguen pendientes (KW-033/KW-034) |
+| `docs/02-tecnico/supabase-auth-rls.sql` | Políticas RLS de `clientes` y `ordenes_trabajo` listas para pegar |
+| `docs/02-tecnico/SUPABASE-SETUP.md` | Montaje del proyecto nuevo y migración del login |
 
 La portada usa CSS variables con dos temas (`dark` = paleta del proyecto, `light` =
 paleta del cartel infográfico) y guarda la preferencia en `localStorage.kawa_theme`.
