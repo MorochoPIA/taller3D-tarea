@@ -65,7 +65,9 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 
 ### KW-012 — Estados de orden con `CHECK`/enum y transiciones válidas
 - Prioridad: **P1**
-- Evidencia: `'Borrador'` y `'Presupuestada'` son texto libre.
+- Estado: **decisión tomada (ADR-005)**. `Borrador` + seis estados del SRS RF4; ya están
+  centralizados en `app.js`. Falta el `CHECK`/enum y las transiciones en la BD real.
+- Evidencia original: `'Borrador'` y `'Presupuestada'` eran texto libre.
 
 ### KW-013 — Auditoría de cambios de estado
 - Prioridad: **P2**
@@ -126,9 +128,12 @@ romper los IDs ya asignados.
 
 ### KW-030 — Motor de costeo real (RF2)
 - Prioridad: **P0**
+- Estado: **en_progreso**. ADR-005 aceptó el esquema híbrido: área × tarifa para
+  rotulación y volumetría para piezas 3D. Falta definir densidades, $/kWh, $/hora y
+  margen (#####) antes de tocar las tarifas actuales.
 - El SRS exige volumetría del modelo 3D, peso por densidad del material, horas de
   máquina, energía, desgaste y margen. El código usa área × tarifa con mínimo $15.
-- Depende de: definir tarifas (ver `01-producto/README.md`) y decidir ADR-005.
+- Depende de: tarifas reales (ver `01-producto/README.md`).
 
 ### KW-031 — Pagos multimoneda y comprobantes (RF3)
 - Prioridad: **P1**
@@ -171,8 +176,10 @@ romper los IDs ya asignados.
 
 ### KW-040 — Resolver conflictos de estados y autenticación (ADR-005)
 - Prioridad: **P0**
-- Tres contradicciones: estados de orden (SRS vs ER), estados de máquina (SRS vs ER) y
-  modelo de usuario (Supabase Auth/invitados vs cédula+clave local).
+- Estado: **decisión tomada (ADR-005, 2026-12-01)**. Estados SRS + `Borrador` y
+  Supabase Auth con invitado. Falta ejecutar en Supabase: Auth, RLS y migración de
+  la tabla `clientes`.
+- Sigue abierto: estados de máquina (#####, KW-033).
 
 ### KW-041 — Cartel infográfico integrado al contexto
 - Prioridad: **P2**
@@ -181,10 +188,9 @@ romper los IDs ya asignados.
 
 ### KW-042 — Decidir el alcance real de RF1 (visor 3D vs imágenes de referencia)
 - Prioridad: **P0**
-- El cartel dice "la IA solo muestra imágenes del modelo en un visor WebGL/Three.js";
-  el SRS pide un modelo 3D manipulable; el código genera `.glb` con Hunyuan3D y usa
-  `@gradio/client`.
-- Depende de ADR-005. Si manda el cartel, la tubería Hunyuan3D se puede recortar.
+- Estado: **decisión tomada (ADR-005)**. Se mantiene imagen 2D + `.glb` manipulable,
+  pero el 3D se genera bajo demanda con confirmación para controlar el gasto de tokens.
+- Queda pendiente: cupo/cuota de IA por usuario (#####, requiere backend, ver S-14).
 
 ---
 

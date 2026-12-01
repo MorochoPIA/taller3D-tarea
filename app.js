@@ -51,6 +51,17 @@ function urlModeloSegura(url) {
     }
 }
 
+// ADR-005: Borrador + seis estados del SRS RF4. No usar texto libre en el cliente.
+const ESTADOS_ORDEN = Object.freeze({
+    BORRADOR: 'Borrador',
+    PENDIENTE_PAGO: 'Pendiente de Pago',
+    EN_COLA: 'En Cola',
+    IMPRIMIENDO: 'Imprimiendo',
+    CONTROL_CALIDAD: 'Control de Calidad',
+    LISTO_ENTREGA: 'Listo para Entrega',
+    ENVIADO: 'Enviado'
+});
+
 // ##### RF2: sustituir por el motor de costeo real (volumen, gramos, horas de máquina,
 // energía, desgaste y margen). Estas tarifas son el cálculo provisional actual.
 // Tarifas base calibradas con tus precios reales de Barinas
@@ -353,6 +364,40 @@ if (tipoDesdePortada && document.getElementById('tipo-producto')) {
     }
 }
 
+// Catálogo de ideas rápidas. Precios ya calibrados en TARIFAS, no inventados.
+// ##### confirmar con el dueño los precios fijos definitivos antes de publicar.
+const IDEAS_RAPIDAS = [
+    { etiqueta: 'Llavero 4-5 cm · $3.00', tipo: 'llavero' },
+    { etiqueta: 'Docena llaveros · $2.20 c/u', tipo: 'llavero', cantidad: 12 },
+    { etiqueta: 'Trofeo 3D 20 cm · $25.00', tipo: 'reconocimiento_3d' },
+    { etiqueta: 'Reconocimiento 2D · $12.00', tipo: 'reconocimiento_2d' },
+    { etiqueta: 'Letrero desde $15.00', tipo: 'letrero_neon' }
+];
+
+function montarIdeasRapidas() {
+    const contenedor = document.getElementById('ideas-rapidas');
+    const selector = document.getElementById('tipo-producto');
+    if (!contenedor || !selector) return;
+
+    const fragmento = document.createDocumentFragment();
+    IDEAS_RAPIDAS.forEach(idea => {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'idea-rapida';
+        boton.textContent = idea.etiqueta;
+        boton.addEventListener('click', () => {
+            selector.value = idea.tipo;
+            const inputCantidad = document.getElementById('input-cantidad');
+            if (inputCantidad) inputCantidad.value = String(idea.cantidad || 1);
+            calcularCotizacion();
+            selector.focus();
+        });
+        fragmento.appendChild(boton);
+    });
+    contenedor.replaceChildren(fragmento);
+}
+montarIdeasRapidas();
+
 function mostrarPreview2D(url) {
     const placeholder = document.getElementById('placeholder-2d');
     const img = document.getElementById('preview-2d');
@@ -468,6 +513,9 @@ document.getElementById('btn-generar-2d')?.addEventListener('click', async () =>
 
 document.getElementById('btn-generar-3d')?.addEventListener('click', async () => {
     if (!blobImagenPreparada) return alert('Primero prepara un diseño 2D o sube un logo.');
+    // ADR-005: el 3D es bajo demanda. Sin esta confirmación se gastan créditos de IA
+    // cada vez que el cliente toque el botón.
+    if (!confirm('Generar el modelo 3D consume créditos de IA. ¿Quieres continuar?')) return;
 
     const tipo = document.getElementById('tipo-producto').value;
     const btn = document.getElementById('btn-generar-3d');
@@ -534,7 +582,7 @@ async function registrarOrden(estadoInicial) {
 
         if (error) throw error;
 
-        const msg = estadoInicial === 'Borrador'
+        const msg = estadoInicial === ESTADOS_ORDEN.BORRADOR
             ? `💾 Cotización #${orden.id_orden} guardada en "Mis Pedidos" para cuando decidas concretarla.`
             : `✅ ¡Pedido #${orden.id_orden} confirmado!\nAnticipo (50%): $${(total / 2).toFixed(2)} USD.`;
 
@@ -549,8 +597,8 @@ async function registrarOrden(estadoInicial) {
     }
 }
 
-document.getElementById('btn-enviar-orden')?.addEventListener('click', () => registrarOrden('Presupuestada'));
-document.getElementById('btn-guardar-borrador')?.addEventListener('click', () => registrarOrden('Borrador'));
+document.getElementById('btn-enviar-orden')?.addEventListener('click', () => registrarOrden(ESTADOS_ORDEN.PENDIENTE_PAGO));
+document.getElementById('btn-guardar-borrador')?.addEventListener('click', () => registrarOrden(ESTADOS_ORDEN.BORRADOR));
 
 async function cargarMisPedidos() {
     const contenedor = document.getElementById('lista-mis-pedidos');

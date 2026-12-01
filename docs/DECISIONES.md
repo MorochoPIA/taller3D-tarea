@@ -67,9 +67,9 @@ Formato:
   - El ER de los PDFs es una **propuesta**, no un esquema desplegado confirmado (KW-039).
   - Todo RF/RNF sin implementar queda como incidencia numerada.
 
-## ADR-005 — Pendiente: unificar estados, autenticación y alcance del visor 3D
-- Fecha: 2026-11-27
-- Estado: **propuesta — bloqueante #####**
+## ADR-005 — Estados, autenticación, RF1 y costeo
+- Fecha: 2026-11-27 · aceptada: 2026-12-01
+- Estado: **aceptada** (salvo estados de máquina, que siguen en `#####`)
 - Contexto: hay tres contradicciones entre documentos y código:
 
   1. **Estados de orden.** SRS RF4: `Pendiente de Pago`, `En Cola`, `Imprimiendo`,
@@ -84,12 +84,19 @@ Formato:
      visor WebGL/Three.js"; el SRS pide un modelo tridimensional manipulable; el código
      genera un `.glb` real con Hunyuan3D vía Gradio.
 
-- Decisión: ##### (por definir con el dueño; no se toca la BD hasta cerrarla)
-- Valores pendientes de rellenar:
-  - Estados de orden: #####
-  - Estados de máquina: #####
-  - Modelo de autenticación: #####
-  - Alcance real de RF1 (visor vs modelo 3D): #####
+- Decisión (dueño, 2026-12-01):
+  1. **Estados de orden:** `Borrador` para cotizaciones + los seis estados del SRS RF4:
+     `Pendiente de Pago`, `En Cola`, `Imprimiendo`, `Control de Calidad`,
+     `Listo para Entrega` y `Enviado`.
+  2. **Autenticación:** Supabase Auth con flujo invitado. Se puede cotizar sin cuenta y
+     se pide login solo al confirmar el pedido.
+  3. **RF1:** imagen 2D + modelo `.glb` manipulable. El 3D se genera **bajo demanda y con
+     confirmación previa** para no gastar créditos de IA de forma accidental. Si el costo
+     se sale de control, se cambia a 2D siempre y 3D opcional.
+  4. **Costeo:** esquema híbrido. Área × tarifa para rotulación; volumetría real
+     (gramos, horas de máquina, energía, desgaste y margen) para piezas 3D. El dueño
+     además quiere un catálogo de ideas rápidas con precio fijo.
+  5. **Estados de máquina:** ##### (sin decidir; RF5 y el panel del taller siguen pendientes).
 - Opciones:
   1. Mandan los estados del SRS por ser el documento más reciente (10 nov 2026) y
      adoptar Supabase Auth.

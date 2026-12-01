@@ -123,6 +123,14 @@
         .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
         @media (max-width: 520px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
+        .ideas-rapidas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+        .idea-rapida {
+            border: 1px solid var(--glass-border); background: var(--glass-bg);
+            color: var(--text-muted); border-radius: 10px; padding: 8px 12px;
+            font-size: 0.8rem; cursor: pointer; transition: 0.2s;
+        }
+        .idea-rapida:hover { border-color: var(--accent-kawa); color: var(--accent-glow); background: rgba(118,151,137,0.16); }
+
         .nota-precio {
             font-size: 0.78rem;
             color: var(--accent-glow);
@@ -349,6 +357,8 @@
             <option value="reconocimiento_2d">Reconocimiento Extruido Plano 2D</option>
             <option value="figura">Figura Técnica / Diseño Compuesto 3D</option>
         </select>
+
+        <div class="ideas-rapidas" id="ideas-rapidas" aria-label="Ideas rápidas con precio fijo"></div>
 
         <div class="grid-3" id="grupo-medidas">
             <div class="campo-dim">
