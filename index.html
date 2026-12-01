@@ -1,476 +1,512 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KawaProyects3D | Estudio de Manufactura Digital</title>
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    <meta name="description" content="KawaProyects3D: estudio boutique de manufactura digital e impresión 3D en Barinas. Cotiza al instante, visualiza tu diseño y recibe tu pieza.">
+    <title>KawaProyects3D | Tú lo imaginas, nosotros lo creamos</title>
+
+    <script>
+        // Tema aplicado antes de pintar para evitar el parpadeo.
+        (function () {
+            var guardado = localStorage.getItem('kawa_theme');
+            var preferido = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', guardado || preferido);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
         :root {
-            --bg-base: #0a1110;
-            --accent-kawa: #769789;
-            --accent-glow: #95baaa;
-            --glass-bg: rgba(255, 255, 255, 0.04);
-            --glass-border: rgba(118, 151, 137, 0.22);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --danger: #ef4444;
+            color-scheme: dark;
+            --bg: #0a1110;
+            --bg-soft: #0d1715;
+            --surface: rgba(255, 255, 255, 0.04);
+            --surface-strong: rgba(255, 255, 255, 0.07);
+            --surface-sunken: rgba(0, 0, 0, 0.32);
+            --border: rgba(118, 151, 137, 0.22);
+            --border-strong: rgba(118, 151, 137, 0.45);
+            --accent: #769789;
+            --accent-bright: #95baaa;
+            --accent-deep: #557265;
+            --text: #f8fafc;
+            --text-soft: #dbe7e1;
+            --muted: #94a3b8;
+            --shadow: 0 12px 40px rgba(0, 0, 0, 0.38);
+            --glow: rgba(118, 151, 137, 0.35);
+            --radius: 18px;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg: #f8fafc;
+            --bg-soft: #f0fdf4;
+            --surface: #ffffff;
+            --surface-strong: #ecfdf5;
+            --surface-sunken: #f0fdf4;
+            --border: #d1fae5;
+            --border-strong: #a7f3d0;
+            --accent: #10b981;
+            --accent-bright: #047857;
+            --accent-deep: #065f46;
+            --text: #0f172a;
+            --text-soft: #334155;
+            --muted: #64748b;
+            --shadow: 0 12px 34px rgba(6, 95, 70, 0.12);
+            --glow: rgba(16, 185, 129, 0.22);
+        }
 
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            background-color: var(--bg-base);
-            color: var(--text-main);
-            min-height: 100vh;
+            margin: 0;
+            background-color: var(--bg);
             background-image:
-                radial-gradient(circle at 15% 45%, rgba(118, 151, 137, 0.16) 0%, transparent 42%),
-                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.05) 0%, transparent 40%);
+                radial-gradient(circle at 12% 18%, var(--glow) 0%, transparent 38%),
+                radial-gradient(circle at 88% 78%, rgba(148, 163, 184, 0.08) 0%, transparent 40%);
             background-attachment: fixed;
-            padding: 28px 20px 50px;
-            display: flex;
-            flex-direction: column;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            transition: background-color .3s ease, color .3s ease;
         }
+        h1, h2, h3, .brand-name { font-family: 'Space Grotesk', sans-serif; line-height: 1.15; }
+        a { color: inherit; text-decoration: none; }
+        img, video, iframe { max-width: 100%; }
+        button { font-family: inherit; }
+        :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
 
-        header {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto 28px auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 18px;
-            border-bottom: 1px solid var(--glass-border);
-        }
+        .wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+        .section { padding: 88px 0; }
+        .section + .section { border-top: 1px solid var(--border); }
 
-        .brand { display: flex; flex-direction: column; }
-        h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: 1px; line-height: 1.1; }
-        h1 span { color: var(--accent-kawa); text-shadow: 0 0 15px rgba(118, 151, 137, 0.45); }
-        .tagline { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.5px; margin-top: 4px; }
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: .78rem; font-weight: 700; letter-spacing: .12em;
+            text-transform: uppercase; color: var(--accent-bright);
+            margin-bottom: 14px;
+        }
+        .eyebrow::before { content: ''; width: 22px; height: 2px; background: var(--accent); }
+        h1 { font-size: clamp(2.3rem, 5.2vw, 4.1rem); letter-spacing: -1.5px; margin: 0 0 18px; }
+        h1 span { color: var(--accent-bright); }
+        h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); letter-spacing: -.6px; margin: 0 0 12px; }
+        h3 { font-size: 1.05rem; margin: 0 0 8px; }
+        p { color: var(--muted); margin: 0 0 16px; }
+        .lead { font-size: 1.08rem; max-width: 62ch; color: var(--text-soft); }
+        .section-head { max-width: 680px; margin-bottom: 38px; }
 
-        .nav-links { display: flex; align-items: center; gap: 12px; }
-        .btn-outline {
-            background: transparent;
-            border: 1px solid var(--accent-kawa);
-            color: var(--text-main);
-            padding: 8px 16px;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: 0.25s;
-            font-weight: 500;
-            font-size: 0.88rem;
+        /* ---------- Header ---------- */
+        .site-header {
+            position: sticky; top: 0; z-index: 50;
+            background: color-mix(in srgb, var(--bg) 82%, transparent);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
         }
-        .btn-outline:hover { background: var(--accent-kawa); color: #0a1110; }
-
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 32px;
-            flex: 1;
+        .header-inner {
+            min-height: 72px; display: flex; align-items: center; gap: 22px;
         }
-        @media (max-width: 900px) {
-            .container { grid-template-columns: 1fr; gap: 24px; }
-            header { flex-direction: column; align-items: flex-start; gap: 14px; }
+        .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+        .brand-mark {
+            width: 34px; height: 34px; display: grid; place-items: center;
+            border: 1px solid var(--border-strong); border-radius: 10px;
+            color: var(--accent-bright); font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+            background: var(--surface);
         }
-
-        .glass-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-            padding: 32px;
-            position: relative;
-            overflow: hidden;
+        .brand-name { font-weight: 700; letter-spacing: -.4px; font-size: 1.02rem; white-space: nowrap; }
+        .brand-name span { color: var(--accent-bright); }
+        .nav { display: flex; gap: 20px; align-items: center; }
+        .nav a { font-size: .88rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+        .nav a:hover { color: var(--accent-bright); }
+        .theme-toggle {
+            width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+            border: 1px solid var(--border); background: var(--surface);
+            color: var(--accent-bright); font-size: 1.05rem; display: grid; place-items: center;
         }
-        .glass-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(118, 151, 137, 0.45), transparent);
-        }
-
-        h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; color: #fff; display: flex; align-items: center; gap: 10px; }
-        h2 i { color: var(--accent-kawa); font-style: normal; }
-        label { display: block; font-size: 0.84rem; color: var(--text-muted); margin: 14px 0 6px 0; font-weight: 500; }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 13px 15px;
-            border-radius: 12px;
-            background: rgba(0, 0, 0, 0.32);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            color: var(--text-main);
-            font-size: 0.93rem;
-            outline: none;
-            transition: all 0.25s ease;
-        }
-        select option { background-color: #0e1917; color: #f8fafc; }
-        input:focus, select:focus, textarea:focus {
-            border-color: var(--accent-kawa);
-            background: rgba(0, 0, 0, 0.5);
-            box-shadow: 0 0 10px rgba(118, 151, 137, 0.22);
-        }
-
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-        @media (max-width: 520px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-
-        .nota-precio {
-            font-size: 0.78rem;
-            color: var(--accent-glow);
-            margin-top: 8px;
-            min-height: 18px;
-        }
-
-        .precio-box {
-            margin-top: 20px;
-            padding: 18px 20px;
-            border-radius: 16px;
-            background: linear-gradient(145deg, rgba(255,255,255,0.03), rgba(0,0,0,0.35));
-            border: 1px solid rgba(118, 151, 137, 0.35);
-        }
-        .precio-box .total-row { display: flex; justify-content: space-between; align-items: center; }
-        .precio-box .total { font-size: 1.75rem; font-weight: 700; color: #fff; text-shadow: 0 0 12px rgba(118, 151, 137, 0.4); }
-        .precio-box .anticipo { font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px; }
-
-        .acciones-pedido { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-top: 20px; }
-        @media (max-width: 520px) { .acciones-pedido { grid-template-columns: 1fr; } }
-
-        .btn-primary {
-            width: 100%;
-            padding: 14px 16px;
-            border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--accent-kawa), var(--accent-glow));
-            color: #050810;
-            font-weight: 700;
-            font-size: 0.96rem;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(118, 151, 137, 0.3);
-            transition: all 0.25s ease;
-        }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(118, 151, 137, 0.5); }
-        .btn-primary:disabled { background: #334155; color: #94a3b8; pointer-events: none; box-shadow: none; transform: none; }
-
-        .btn-secondary {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: 12px;
-            background: rgba(118, 151, 137, 0.12);
-            border: 1px solid var(--glass-border);
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-        .btn-secondary:hover { background: rgba(118, 151, 137, 0.24); border-color: var(--accent-kawa); }
-        .btn-secondary:disabled { opacity: 0.5; pointer-events: none; }
-
-        /* Visor y Shimmer */
-        .visor-box {
-            width: 100%;
-            height: 310px;
-            border-radius: 16px;
-            background: rgba(0, 0, 0, 0.42);
-            border: 1px dashed rgba(118, 151, 137, 0.4);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            position: relative;
-        }
-        .visor-box img { max-width: 100%; max-height: 100%; display: none; border-radius: 12px; object-fit: contain; }
-
-        .visor-loader {
-            position: absolute;
-            inset: 0;
-            background: rgba(10, 17, 16, 0.82);
-            backdrop-filter: blur(6px);
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 12px;
-            z-index: 5;
-        }
-        .visor-loader.active { display: flex; }
-        .scan-line {
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
-            box-shadow: 0 0 18px var(--accent-glow);
-            animation: scanMove 2.2s ease-in-out infinite;
-        }
-        @keyframes scanMove {
-            0% { top: 0%; opacity: 0.4; }
-            50% { top: 96%; opacity: 1; }
-            100% { top: 0%; opacity: 0.4; }
-        }
-        .spinner-kawa {
-            width: 38px;
-            height: 38px;
-            border: 3px solid rgba(118, 151, 137, 0.2);
-            border-top-color: var(--accent-glow);
-            border-radius: 50%;
-            animation: spin 0.9s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* Barra de progreso */
-        .progreso-wrap {
-            display: none;
-            margin-top: 14px;
-            padding: 12px 14px;
-            border-radius: 12px;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid var(--glass-border);
-        }
-        .progreso-wrap.active { display: block; }
-        .progreso-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.78rem;
-            color: var(--accent-glow);
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-        .progreso-track {
-            width: 100%;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-        .progreso-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--accent-kawa), var(--accent-glow));
-            border-radius: 999px;
-            transition: width 0.4s ease;
-            box-shadow: 0 0 10px rgba(149, 186, 170, 0.5);
-        }
-        .status-ia { font-size: 0.82rem; color: var(--text-muted); margin-top: 10px; min-height: 20px; }
-
-        /* Archivo subido */
-        .upload-row { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
-        .btn-icon {
-            padding: 12px 14px;
-            border-radius: 10px;
-            background: rgba(239, 68, 68, 0.14);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #fca5a5;
-            cursor: pointer;
-            font-size: 0.85rem;
-            display: none;
+        .theme-toggle:hover { border-color: var(--border-strong); background: var(--surface-strong); }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: .92rem;
+            border: 1px solid transparent; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s;
             white-space: nowrap;
         }
-        .btn-icon:hover { background: rgba(239, 68, 68, 0.25); }
-
-        .tabs { display: flex; gap: 10px; margin-bottom: 18px; background: rgba(0,0,0,0.3); padding: 5px; border-radius: 12px; border: 1px solid var(--glass-border); }
-        .tab-btn { flex: 1; background: transparent; border: none; color: var(--text-muted); padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 500; transition: 0.25s; font-size: 0.9rem; }
-        .tab-btn.active { background: rgba(118, 151, 137, 0.22); color: #fff; border: 1px solid rgba(118, 151, 137, 0.42); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        /* Modal de Login */
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
-        .modal-overlay.active { display: flex; }
-        .modal-content { width: 100%; max-width: 400px; background: #0d1715; border: 1px solid var(--accent-kawa); border-radius: 20px; padding: 28px; box-shadow: 0 15px 45px rgba(0,0,0,0.6); }
-
-        /* Pedidos List */
-        .pedidos-scroll { max-height: 460px; overflow-y: auto; padding-right: 4px; }
-        .pedido-item { padding: 15px; border: 1px solid var(--glass-border); border-radius: 14px; margin-bottom: 12px; background: rgba(255,255,255,0.025); }
-        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.74rem; font-weight: 600; background: rgba(118, 151, 137, 0.2); color: var(--accent-glow); border: 1px solid var(--accent-kawa); }
-        .badge-borrador { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.4); }
-        .btn-wa {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 7px 12px;
-            border-radius: 8px;
-            background: rgba(34, 197, 94, 0.15);
-            border: 1px solid rgba(34, 197, 94, 0.4);
-            color: #86efac;
-            text-decoration: none;
-            font-size: 0.8rem;
-            font-weight: 500;
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: var(--accent); color: #06110d; box-shadow: 0 6px 20px var(--glow); }
+        [data-theme="light"] .btn-primary { color: #fff; }
+        .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+        .btn-outline:hover { background: var(--surface-strong); }
+        @media (max-width: 940px) {
+            .nav { display: none; }
         }
-        .btn-wa:hover { background: rgba(34, 197, 94, 0.28); }
 
-        footer {
-            width: 100%;
-            max-width: 1200px;
-            margin: 34px auto 0 auto;
-            padding-top: 18px;
-            border-top: 1px solid rgba(118, 151, 137, 0.14);
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
+        /* ---------- Hero ---------- */
+        .hero { padding: 76px 0 84px; }
+        .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 30px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+        .chip {
+            font-size: .8rem; padding: 7px 12px; border-radius: 999px;
+            border: 1px solid var(--border); background: var(--surface); color: var(--text-soft);
+        }
+        .chip::before { content: '✓'; color: var(--accent-bright); font-weight: 700; margin-right: 7px; }
+
+        .hero-visual {
+            position: relative; min-height: 330px; border-radius: 26px;
+            border: 1px solid var(--border); background: var(--surface);
+            box-shadow: var(--shadow); display: grid; place-items: center; overflow: hidden;
+        }
+        .hero-visual::before {
+            content: ''; position: absolute; inset: 0;
+            background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 34px 34px; opacity: .28;
+        }
+        .scene { perspective: 700px; width: 150px; height: 150px; position: relative; z-index: 1; }
+        .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: gira 18s linear infinite; }
+        .face {
+            position: absolute; inset: 0; display: grid; place-items: center;
+            border: 1px solid var(--border-strong); border-radius: 10px;
+            background: color-mix(in srgb, var(--accent) 22%, transparent);
+            color: var(--accent-bright); font-family: 'Space Grotesk', sans-serif; font-size: 2rem;
+        }
+        .face:nth-child(1) { transform: translateZ(75px); }
+        .face:nth-child(2) { transform: rotateY(180deg) translateZ(75px); }
+        .face:nth-child(3) { transform: rotateY(90deg) translateZ(75px); }
+        .face:nth-child(4) { transform: rotateY(-90deg) translateZ(75px); }
+        .face:nth-child(5) { transform: rotateX(90deg) translateZ(75px); }
+        .face:nth-child(6) { transform: rotateX(-90deg) translateZ(75px); }
+        @keyframes gira { from { transform: rotateX(-18deg) rotateY(0); } to { transform: rotateX(-18deg) rotateY(360deg); } }
+        .float-note {
+            position: absolute; z-index: 2; font-size: .76rem; font-weight: 600;
+            padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+            background: var(--bg-soft); color: var(--text-soft); box-shadow: var(--shadow);
+        }
+        .float-note.one { top: 34px; left: 26px; }
+        .float-note.two { bottom: 34px; right: 26px; }
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+            .hero-visual { min-height: 260px; }
+        }
+
+        /* ---------- Línea de tiempo ---------- */
+        .timeline {
+            list-style: none; margin: 0; padding: 0;
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
+            counter-reset: paso;
+        }
+        .timeline li {
+            position: relative; padding: 46px 16px 20px; border-radius: var(--radius);
+            border: 1px solid var(--border); background: var(--surface); min-height: 190px;
+        }
+        .timeline li::before {
+            counter-increment: paso; content: '0' counter(paso);
+            position: absolute; top: 14px; left: 16px;
+            font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .78rem;
+            color: var(--accent-bright); letter-spacing: .06em;
+        }
+        .timeline li::after {
+            content: ''; position: absolute; top: 22px; right: -14px; width: 14px; height: 1px;
+            background: var(--border-strong);
+        }
+        .timeline li:last-child::after { display: none; }
+        .timeline .icon { font-size: 1.2rem; margin-bottom: 8px; }
+        .timeline p { font-size: .84rem; margin: 0; }
+        @media (max-width: 980px) { .timeline { grid-template-columns: repeat(3, 1fr); } .timeline li:nth-child(3)::after { display: none; } }
+        @media (max-width: 620px) {
+            .timeline { grid-template-columns: 1fr; }
+            .timeline li { min-height: 0; }
+            .timeline li::after { display: none !important; }
+        }
+
+        /* ---------- Catálogo ---------- */
+        .grid-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        .card {
+            border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--surface); padding: 24px; display: flex; flex-direction: column;
+            transition: transform .2s, border-color .2s, background .2s;
+        }
+        .card:hover { transform: translateY(-4px); border-color: var(--border-strong); background: var(--surface-strong); }
+        .card-icon {
+            width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+            background: var(--surface-sunken); border: 1px solid var(--border); font-size: 1.2rem; margin-bottom: 18px;
+        }
+        .card p { font-size: .88rem; flex: 1; }
+        .card a { font-size: .86rem; color: var(--accent-bright); font-weight: 700; }
+        .card a:hover { text-decoration: underline; }
+        @media (max-width: 900px) { .grid-cards { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .grid-cards { grid-template-columns: 1fr; } }
+
+        /* ---------- Galería ---------- */
+        .galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        .trabajo {
+            margin: 0; border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--surface); overflow: hidden;
+        }
+        .media-frame {
+            aspect-ratio: 4 / 3; display: grid; place-items: center; text-align: center;
+            background: var(--surface-sunken); border-bottom: 1px solid var(--border);
+            color: var(--muted); font-size: .84rem; padding: 20px;
+        }
+        .media-frame img, .media-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .media-frame .placeholder-mark { font-size: 1.6rem; display: block; margin-bottom: 8px; color: var(--accent); }
+        .trabajo figcaption { padding: 16px 18px 20px; }
+        .trabajo figcaption p { font-size: .82rem; margin: 0; }
+        .nota-galeria {
+            margin-top: 18px; font-size: .8rem; color: var(--muted);
+            padding: 12px 16px; border: 1px dashed var(--border-strong); border-radius: 12px;
+        }
+        @media (max-width: 900px) { .galeria { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .galeria { grid-template-columns: 1fr; } }
+
+        /* ---------- Maps y reseñas ---------- */
+        .maps-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; align-items: stretch; }
+        .mapa-frame {
+            border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+            min-height: 360px; background: var(--surface-sunken);
+        }
+        .mapa-frame iframe { width: 100%; height: 100%; min-height: 360px; border: 0; display: block; }
+        .maps-info {
+            border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--surface); padding: 28px; display: flex; flex-direction: column;
+        }
+        .maps-info .btn { margin-top: auto; align-self: flex-start; }
+        .aviso-config {
+            font-size: .8rem; color: var(--muted); margin: 14px 0 0;
+            padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface-sunken);
+            border-radius: 0 8px 8px 0;
+        }
+        .aviso-config[hidden] { display: none; }
+        @media (max-width: 900px) { .maps-grid { grid-template-columns: 1fr; } }
+
+        /* ---------- Cierre y footer ---------- */
+        .cta-final {
+            border: 1px solid var(--border-strong); border-radius: 26px;
+            background: linear-gradient(135deg, var(--surface-strong), var(--surface));
+            padding: 54px 40px; text-align: center; box-shadow: var(--shadow);
+        }
+        .cta-final p { max-width: 58ch; margin-inline: auto; }
+        .cta-final .hero-actions { justify-content: center; margin-bottom: 0; }
+        footer { border-top: 1px solid var(--border); padding: 34px 0 46px; }
+        .footer-inner { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+        footer p { font-size: .82rem; margin: 0; }
+        footer a { color: var(--accent-bright); }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
         }
     </style>
 </head>
 <body>
 
-<header>
-    <div class="brand">
-        <h1>KAWA<span>PROYECTS3D</span></h1>
-        <span class="tagline">Manufactura Digital &amp; Neón Flex • Barinas, Venezuela</span>
-    </div>
-    <div class="nav-links" id="nav-user-area">
-        <button class="btn-outline" onclick="abrirModalAuth()">Iniciar Sesión</button>
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="brand" href="#inicio" aria-label="KawaProyects3D, ir al inicio">
+            <span class="brand-mark" aria-hidden="true">K3</span>
+            <span class="brand-name">KAWA<span>PROYECTS3D</span></span>
+        </a>
+        <nav class="nav" aria-label="Navegación principal">
+            <a href="#proceso">Cómo funciona</a>
+            <a href="#catalogo">Catálogo</a>
+            <a href="#trabajos">Trabajos</a>
+            <a href="#resenas">Reseñas y ubicación</a>
+        </nav>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar entre modo oscuro y claro" aria-pressed="false" title="Cambiar tema">☾</button>
+        <a class="btn btn-primary" href="cotizar.html">Hacer mi pedido</a>
     </div>
 </header>
 
-<div class="container">
-    <!-- Módulo 1: Cotizador -->
-    <div class="glass-card">
-        <h2><i>⚙️</i> Cotizador Inteligente</h2>
-
-        <label>Tipo de Producto</label>
-        <select id="tipo-producto">
-            <option value="letrero_neon">Letrero Neón Flex LED (Base 3D con canaletas)</option>
-            <option value="letrero_pvc">Letrero PVC / Vinil con Luz Indirecta</option>
-            <option value="letrero_3d">Letras 3D en Relieve (PLA / PETG)</option>
-            <option value="llavero">Llaveros Personalizados en Relieve (4-5 cm)</option>
-            <option value="reconocimiento_3d">Reconocimiento / Trofeo 100% 3D</option>
-            <option value="reconocimiento_2d">Reconocimiento Extruido Plano 2D</option>
-            <option value="figura">Figura Técnica / Diseño Compuesto 3D</option>
-        </select>
-
-        <div class="grid-3" id="grupo-medidas">
-            <div class="campo-dim">
-                <label>Ancho (cm)</label>
-                <input type="number" id="dim-ancho" value="50" min="5">
-            </div>
-            <div class="campo-dim">
-                <label>Alto (cm)</label>
-                <input type="number" id="dim-alto" value="25" min="5">
-            </div>
+<main>
+    <section class="hero wrap" id="inicio">
+        <div class="hero-grid">
             <div>
-                <label>Cantidad</label>
-                <input type="number" id="input-cantidad" value="1" min="1">
-            </div>
-        </div>
-        <div id="nota-precio" class="nota-precio"></div>
-
-        <label>Especificaciones Técnicas / Colores</label>
-        <textarea id="parametros-extra" rows="3" placeholder="Ej: Texto 'Belleza Eterna', neón rosado y blanco cálido, base blanca..."></textarea>
-
-        <div class="precio-box">
-            <div class="total-row">
-                <span style="font-weight: 500; color: var(--text-muted);">Inversión Estimada:</span>
-                <span class="total" id="precio-total">$0.00 USD</span>
-            </div>
-            <div class="anticipo">Anticipo para iniciar producción (50%): <strong id="precio-anticipo">$0.00 USD</strong></div>
-        </div>
-
-        <div class="acciones-pedido">
-            <button id="btn-guardar-borrador" class="btn-secondary">💾 Guardar para después</button>
-            <button id="btn-enviar-orden" class="btn-primary">Confirmar Pedido</button>
-        </div>
-    </div>
-
-    <!-- Módulo 2: Estudio Creativo y Pedidos -->
-    <div class="glass-card">
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('ai')">✨ Estudio Creativo IA</button>
-            <button class="tab-btn" onclick="switchTab('pedidos')" id="tab-pedidos-btn">📦 Mis Pedidos</button>
-        </div>
-
-        <!-- Pestaña IA -->
-        <div id="tab-ai" class="tab-content active">
-            <div class="visor-box" id="visor-contenedor">
-                <div class="visor-loader" id="visor-loader">
-                    <div class="scan-line"></div>
-                    <div class="spinner-kawa"></div>
-                    <span id="loader-texto" style="font-size: 0.85rem; color: var(--accent-glow);">Procesando en el taller digital...</span>
+                <span class="eyebrow">Manufactura digital · Barinas</span>
+                <h1>Tú lo imaginas,<br><span>nosotros lo creamos.</span></h1>
+                <p class="lead">Convertimos tus ideas, bocetos o repuestos rotos en piezas 3D reales. Escribes lo que quieres, ves el resultado y recibes tu trabajo sin saber diseño CAD.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="cotizar.html">Empezar mi pedido →</a>
+                    <a class="btn btn-outline" href="#proceso">Ver cómo funciona</a>
                 </div>
-                <div id="placeholder-2d" style="color:var(--text-muted); text-align:center; padding:24px; font-size: 0.9rem;">
-                    Sube tu logo o describe tu idea para visualizar cómo quedaría fabricado en KawaProyects3D.
-                </div>
-                <img id="preview-2d" alt="Previsualización 2D">
-                <model-viewer id="visor-3d" src="" auto-rotate camera-controls style="display: none; width: 100%; height: 100%;"></model-viewer>
-            </div>
-
-            <!-- Barra de Progreso Visual -->
-            <div class="progreso-wrap" id="barra-progreso-wrap">
-                <div class="progreso-header">
-                    <span id="progreso-porcentaje">0%</span>
-                    <span id="progreso-tiempo">Tiempo: 0s / ~15s</span>
-                </div>
-                <div class="progreso-track">
-                    <div class="progreso-fill" id="barra-progreso-fill"></div>
+                <div class="chips" aria-label="Beneficios">
+                    <span class="chip">Cotización al instante</span>
+                    <span class="chip">Previsualización 360°</span>
+                    <span class="chip">Pago 50% / 50%</span>
+                    <span class="chip">Trazabilidad en vivo</span>
                 </div>
             </div>
-            <div id="status-ia" class="status-ia"></div>
-
-            <label style="margin-top: 12px;">Describe tu diseño o indica cómo adaptar tu logo:</label>
-            <textarea id="prompt-ia" rows="2" placeholder="Ej: Letrero neón que diga Liz Nails en rosado con bordes blancos..."></textarea>
-
-            <div class="upload-row">
-                <input type="file" id="input-imagen-cliente" accept="image/*" style="padding: 10px; cursor: pointer;">
-                <button type="button" id="btn-limpiar-img" class="btn-icon" title="Quitar imagen subida">✕ Quitar</button>
-            </div>
-
-            <div class="grid-2" style="margin-top: 14px;">
-                <button id="btn-generar-2d" class="btn-primary" style="background: rgba(255,255,255,0.92); color: var(--bg-base);">✨ Preparar Diseño 2D</button>
-                <button id="btn-generar-3d" class="btn-primary" style="display: none;">🧊 Convertir a 3D</button>
+            <div class="hero-visual" aria-hidden="true">
+                <span class="float-note one">Diseño 3D</span>
+                <div class="scene">
+                    <div class="cube">
+                        <div class="face">K</div><div class="face">3</div><div class="face">D</div>
+                        <div class="face">✦</div><div class="face">◈</div><div class="face">K3</div>
+                    </div>
+                </div>
+                <span class="float-note two">Hecho en Barinas</span>
             </div>
         </div>
+    </section>
 
-        <!-- Pestaña Pedidos -->
-        <div id="tab-pedidos" class="tab-content">
-            <div id="lista-mis-pedidos" class="pedidos-scroll">
-                <p style="color: var(--text-muted); text-align: center; margin-top: 40px;">Inicia sesión con tu cédula para ver tus cotizaciones guardadas y el avance de tus pedidos.</p>
+    <section class="section" id="proceso">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">Seis pasos</span>
+                <h2>De la idea a tus manos, sin complicarte</h2>
+                <p>Nosotros llevamos la parte técnica. Tú solo describes, apruebas y recibes.</p>
+            </div>
+            <ol class="timeline">
+                <li><span class="icon" aria-hidden="true">✍️</span><h3>Exploración IA</h3><p>Escribes tu idea o subes un boceto 2D.</p></li>
+                <li><span class="icon" aria-hidden="true">🎨</span><h3>Personalización</h3><p>Eliges material, color y acabado en lenguaje sencillo.</p></li>
+                <li><span class="icon" aria-hidden="true">🧮</span><h3>Presupuesto</h3><p>Ves el desglose y el tiempo estimado al instante.</p></li>
+                <li><span class="icon" aria-hidden="true">💳</span><h3>Pago flexible</h3><p>Abonas el 50% de anticipo en Bs. o USD.</p></li>
+                <li><span class="icon" aria-hidden="true">🖨️</span><h3>Impresión</h3><p>Sigues cada etapa desde tu panel en vivo.</p></li>
+                <li><span class="icon" aria-hidden="true">📦</span><h3>Calidad y entrega</h3><p>Inspeccionamos, liquidas el resto y recibes.</p></li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="section" id="catalogo">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">Lo que fabricamos</span>
+                <h2>Catálogo</h2>
+                <p>Elige el tipo de pieza y entra directo al cotizador con todo listo.</p>
+            </div>
+            <div class="grid-cards">
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">💡</div>
+                    <h3>Letrero neón flex LED</h3>
+                    <p>Tubos de neón sobre base 3D con canaletas y bordes impresos. Ideal para locales y branded.</p>
+                    <a href="cotizar.html?tipo=letrero_neon">Cotizar este producto →</a>
+                </article>
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">🪧</div>
+                    <h3>Letrero PVC / vinil</h3>
+                    <p>Letrero plano con vinil impreso y halo de luz indirecta alrededor del borde.</p>
+                    <a href="cotizar.html?tipo=letrero_pvc">Cotizar este producto →</a>
+                </article>
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">🔠</div>
+                    <h3>Letras 3D en relieve</h3>
+                    <p>Letras extruidas en PLA/PETG, unidas como una sola pieza con profundidad real.</p>
+                    <a href="cotizar.html?tipo=letrero_3d">Cotizar este producto →</a>
+                </article>
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">🔑</div>
+                    <h3>Llaveros personalizados</h3>
+                    <p>Base lisa de 4-5 cm con relieve a color y argolla metálica. Precio por docena.</p>
+                    <a href="cotizar.html?tipo=llavero">Cotizar este producto →</a>
+                </article>
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">🏆</div>
+                    <h3>Reconocimientos y trofeos</h3>
+                    <p>Piezas 100% 3D o extruidas planas, con base y grabado del nombre del evento.</p>
+                    <a href="cotizar.html?tipo=reconocimiento_3d">Cotizar este producto →</a>
+                </article>
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">🧩</div>
+                    <h3>Figuras y diseño compuesto</h3>
+                    <p>Repuestos, maquetas, soportes y figuras técnicas con varios colores y relieves.</p>
+                    <a href="cotizar.html?tipo=figura">Cotizar este producto →</a>
+                </article>
             </div>
         </div>
-    </div>
-</div>
+    </section>
+
+    <section class="section" id="trabajos">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">Portafolio</span>
+                <h2>Trabajos ya listos</h2>
+                <p>Aquí van las fotos y videos de las piezas que salieron del taller.</p>
+            </div>
+            <div class="galeria" id="galeria"></div>
+            <p class="nota-galeria">Las tarjetas de abajo son espacios reservados. Coloca tus archivos en <code>assets/trabajos/</code> con los nombres indicados en <code>assets/README.md</code> y aparecen solos, sin editar este HTML.</p>
+        </div>
+    </section>
+
+    <section class="section" id="resenas">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">Ubicación y reseñas</span>
+                <h2>Encuéntranos en Google</h2>
+                <p>La dirección y las reseñas reales viven en Google Maps. Las traemos aquí con el estilo del portal.</p>
+            </div>
+            <div class="maps-grid">
+                <div class="mapa-frame">
+                    <iframe id="mapa-google" title="Mapa de KawaProyects3D en Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <div class="maps-info">
+                    <span class="eyebrow">Atención en Barinas</span>
+                    <h3>¿Quieres ver dónde estamos y lo que dicen nuestros clientes?</h3>
+                    <p>Al abrir el perfil en Google Maps puedes ver la dirección exacta, las reseñas de quienes ya recibieron su pedido y trazas para llegar.</p>
+                    <p class="aviso-config" id="aviso-maps">Falta configurar la dirección real: abre <code>index.html</code> y cambia <code>MAPS_QUERY</code> en el script del final.</p>
+                    <a class="btn btn-primary" id="btn-maps" href="https://www.google.com/maps/search/?api=1&query=KawaProyects3D%20Barinas" target="_blank" rel="noopener">Ver ubicación y reseñas en Google ↗</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="wrap">
+            <div class="cta-final">
+                <span class="eyebrow">Siguiente paso</span>
+                <h2>¿Ya tienes la idea en mente?</h2>
+                <p>Cuéntanos qué quieres hacer y sal con tu cotización en la mano. Si prefieres hablar primero, también puedes agendar por WhatsApp.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="cotizar.html">Cotizar mi pieza →</a>
+                    <a class="btn btn-outline" href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20agendar%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener">Agendar por WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
 
 <footer>
-    <span>© 2026 KawaProyects3D — Tú lo imaginas, nosotros lo creamos.</span>
-    <span>Barinas, Venezuela • Pagos: Pago Móvil, Zelle, USDT, Efectivo</span>
+    <div class="wrap footer-inner">
+        <p>© 2026 KawaProyects3D · <strong>Tú lo imaginas, nosotros lo creamos.</strong></p>
+        <p>Barinas, Venezuela · Pago Móvil, Zelle, USDT y efectivo · <a href="cotizar.html">Ir al cotizador</a></p>
+    </div>
 </footer>
 
-<!-- Modal de Autenticación (Cédula + Clave) -->
-<div class="modal-overlay" id="modal-auth">
-    <div class="modal-content">
-        <h2 id="modal-title" style="margin-bottom: 16px;">Iniciar Sesión</h2>
+<script type="module">
+    // ============================================================
+    // CONFIGURACIÓN QUE HAY QUE LLENAR CON DATOS REALES
+    // Pega aquí el enlace de Google Maps o la dirección exacta del local.
+    // ============================================================
+    const MAPS_QUERY = 'KawaProyects3D, Barinas, Venezuela'; // ← CAMBIAR
+    const MAPS_CONFIGURADO = false;                          // ← poner true al pegar la dirección
 
-        <div id="form-register-fields" style="display: none;">
-            <label>Nombre Completo</label>
-            <input type="text" id="auth-nombre" placeholder="Ej: Carlos Andrade">
-            <label>Teléfono (WhatsApp)</label>
-            <input type="text" id="auth-telefono" placeholder="Ej: 0424-1234567">
-        </div>
+    const enlaceMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(MAPS_QUERY);
+    document.getElementById('btn-maps').href = enlaceMaps;
+    document.getElementById('mapa-google').src =
+        'https://maps.google.com/maps?q=' + encodeURIComponent(MAPS_QUERY) + '&z=15&ie=UTF8&iwloc=&output=embed';
+    if (MAPS_CONFIGURADO) {
+        document.getElementById('aviso-maps').hidden = true;
+    }
 
-        <label>Cédula de Identidad</label>
-        <input type="number" id="auth-cedula" placeholder="Ej: 30099859">
+    // Tema claro / oscuro
+    const botonTema = document.getElementById('theme-toggle');
+    function sincronizarBoton() {
+        const claro = document.documentElement.getAttribute('data-theme') === 'light';
+        botonTema.textContent = claro ? '☾' : '☀';
+        botonTema.setAttribute('aria-pressed', String(claro));
+        botonTema.setAttribute('title', claro ? 'Activar modo oscuro' : 'Activar modo claro');
+    }
+    sincronizarBoton();
+    botonTema.addEventListener('click', () => {
+        const actual = document.documentElement.getAttribute('data-theme');
+        const nuevo = actual === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', nuevo);
+        localStorage.setItem('kawa_theme', nuevo);
+        sincronizarBoton();
+    });
 
-        <label>Clave</label>
-        <input type="password" id="auth-clave" placeholder="******">
-
-        <button id="btn-auth-action" class="btn-primary" style="margin-top: 20px;">Entrar</button>
-
-        <p style="text-align: center; margin-top: 15px; font-size: 0.85rem; color: var(--text-muted);">
-            <span id="auth-toggle-text">¿No tienes cuenta?</span>
-            <a href="#" id="auth-toggle-link" style="color: var(--accent-glow); font-weight: 600;">Regístrate</a>
-        </p>
-    </div>
-</div>
-
-<script type="module" src="app.js"></script>
+    // Galería: los archivos se definen en galeria.js
+    import('./galeria.js').then(({ TRABAJOS, montarGaleria }) => {
+        montarGaleria(document.getElementById('galeria'), TRABAJOS);
+    });
+</script>
 </body>
 </html>

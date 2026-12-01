@@ -279,6 +279,16 @@ function calcularCotizacion() {
 });
 calcularCotizacion();
 
+// La portada enlaza aquí con ?tipo=..., para llegar con el producto ya elegido.
+const tipoDesdePortada = new URLSearchParams(window.location.search).get('tipo');
+if (tipoDesdePortada && document.getElementById('tipo-producto')) {
+    const selector = document.getElementById('tipo-producto');
+    if ([...selector.options].some(op => op.value === tipoDesdePortada)) {
+        selector.value = tipoDesdePortada;
+        calcularCotizacion();
+    }
+}
+
 function mostrarPreview2D(url) {
     const placeholder = document.getElementById('placeholder-2d');
     const img = document.getElementById('preview-2d');

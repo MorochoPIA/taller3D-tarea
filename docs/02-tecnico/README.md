@@ -23,11 +23,17 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 
 | Archivo | Responsabilidad |
 |---|---|
-| `index.html` | Portal comercial: cotizador, estudio IA, pedidos, modal de login |
+| `index.html` | **Portada comercial**: hero, línea de tiempo, catálogo, portafolio, Maps y CTA |
+| `cotizar.html` | Cotizador, estudio IA, pedidos, modal de login (antes era `index.html`) |
 | `app.js` | Estado global, cotizador, progreso, auth, CRUD de órdenes |
 | `ai-3d.js` | Prompt, imagen 2D, imagen→imagen, modelo 3D, lectura de tokens |
+| `galeria.js` | Configuración y render del portafolio (archivos en `assets/trabajos/`) |
 | `supa.js` | Cliente Supabase (URL + publishable key) |
 | `taller.html` | Dashboard admin — **hoy no carga ningún script** |
+
+La portada usa CSS variables con dos temas (`dark` = paleta del proyecto, `light` =
+paleta del cartel infográfico) y guarda la preferencia en `localStorage.kawa_theme`.
+El enlace `cotizar.html?tipo=<producto>` deja el select del cotizador preseleccionado.
 
 ## Qué debe quedar documentado aquí
 

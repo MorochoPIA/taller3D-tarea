@@ -93,3 +93,19 @@ Formato:
      estados del SRS para producción.
 - Consecuencias: afecta directamente KW-002, KW-012, KW-032, KW-033, KW-040 y KW-042.
   El punto 4 define si se conserva o se recorta la integración con Hunyuan3D.
+
+## ADR-006 — Portada nueva en `index.html`, cotizador en `cotizar.html`
+- Fecha: 2026-12-01
+- Estado: aceptada
+- Contexto: hacía falta una página de entrada que convenza al cliente antes de mandarlo
+  al cotizador. El `index.html` heredado era directamente la aplicación.
+- Decisión: `index.html` pasa a ser la portada comercial y el contenido original se
+  muda a `cotizar.html` con `git mv`. Los enlaces del catálogo usan `?tipo=...` y `app.js`
+  lee ese parámetro para preseleccionar el producto.
+- Consecuencias:
+  - Se conserva el historial del archivo original: `git mv` no rompe el blame.
+  - El contenido de la portada sale del cartel y del SRS (6 pasos, RF1-RF8, 50/50).
+  - Modo oscuro = paleta del proyecto; modo claro = paleta mint del cartel.
+  - Fotos, videos, dirección y reseñas **no se inventan**: hay marcadores y una
+    configuración explícita en `index.html` y `galeria.js`.
+  - Falta pegar la dirección real de Google Maps (`MAPS_QUERY` / `MAPS_CONFIGURADO`).

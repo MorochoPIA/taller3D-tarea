@@ -170,3 +170,23 @@ romper los IDs ya asignados.
   el SRS pide un modelo 3D manipulable; el código genera `.glb` con Hunyuan3D y usa
   `@gradio/client`.
 - Depende de ADR-005. Si manda el cartel, la tubería Hunyuan3D se puede recortar.
+
+---
+
+## Portada (ADR-006)
+
+### KW-043 — Portada comercial con dos temas, línea de tiempo y catálogo
+- Prioridad: **P1**
+- Estado: hecho en `ver-2`.
+- `index.html` es ahora la portada; el cotizador quedó en `cotizar.html`.
+- Sin frameworks (cumple RNF1). Temas oscuro/claro con `localStorage`.
+
+### KW-044 — Completar datos reales de la portada
+- Prioridad: **P0**
+- Pendiente: dirección/enlace de Google Maps (`MAPS_QUERY` y `MAPS_CONFIGURADO` en
+  `index.html`), fotos y videos en `assets/trabajos/` y sus rutas en `galeria.js`.
+- Las reseñas se dejan en Google Maps; no se copian ni se inventan.
+
+### KW-045 — Medir la portada en móvil y con ambos temas
+- Prioridad: **P2**
+- Verificar navegación, contraste, timeline vertical y el iframe de Maps en pantalla pequeña.
