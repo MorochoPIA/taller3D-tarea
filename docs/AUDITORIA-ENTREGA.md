@@ -53,6 +53,28 @@ anticipo y saldo ($25.00 → $12.50 / $12.50); `node --check` pasa en `app.js`, 
 
 ---
 
+## Modo demostración local (2026-12-02, ADR-008)
+
+Como el proyecto de Supabase está muerto, la entrega inmediata corre con `datos.js`
+(`localStorage`) y `sesion.js` (`sessionStorage`). Verificado en headless con dos pestañas:
+
+| Flujo | Resultado |
+|---|---|
+| Invitado cotiza y confirma pedido | Se crea el pedido, se abre el registro sin perder lo escrito |
+| Registro después del pedido | Se vincula el pedido al cliente nuevo y aparece en "Mis Pedidos" |
+| Cliente escribe en el chat | El mensaje se guarda y se ve en el panel del admin |
+| Admin responde | El cliente lo ve sin recargar (evento `storage`) |
+| Operador avanza producción | `Pendiente de Pago → En Cola → Imprimiendo → Control de Calidad → Listo para Entrega` |
+| Despachador despacha | `Listo para Entrega → Enviado → Entregado` |
+| Admin | Ve todos los pedidos, salta a cualquier estado, crea usuarios y cambia roles |
+| Cliente en `taller.html` | Redirige al cotizador; la pestaña de usuarios se oculta a quien no es admin |
+
+Límites que no se deben ocultar: los datos viven en **un solo navegador**, no hay RLS,
+precio en servidor, rate limit de IA, Storage ni Realtime; y las escrituras son "el último
+que guarda gana". Es una demostración, no el sistema en producción.
+
+---
+
 ## Lo que falta
 
 | Motivo | IDs | Qué se necesita |

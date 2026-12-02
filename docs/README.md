@@ -38,6 +38,10 @@ no basta.
   El remoto `origin/main` queda como respaldo del estado heredado.
 - El proyecto viene del repo de un compañero: `https://github.com/KP3D23/kawaproyect3d`.
 - Origen del código revisado: commit `a8d2b` de `main`.
+- **Demo local (ADR-008):** con Supabase caído, `datos.js` guarda todo en el navegador.
+  Cuentas (`@kawa.local`): `admin` / `admin123`, `operador` / `operador123`,
+  `despachador` / `despacho123`, `cliente` / `cliente123`. Cada pestaña mantiene su
+  sesión, así que se puede abrir cliente y admin a la vez en el mismo navegador.
 
 ## Contenido pendiente de llenar por el dueño
 

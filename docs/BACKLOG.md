@@ -230,3 +230,43 @@ romper los IDs ya asignados.
 ### KW-045 — Medir la portada en móvil y con ambos temas
 - Prioridad: **P2**
 - Verificar navegación, contraste, timeline vertical y el iframe de Maps en pantalla pequeña.
+
+---
+
+## Modo demostración y roles (ADR-008)
+
+### KW-047 — Capa de datos local para presentar sin backend
+- Prioridad: **P0**
+- Estado: hecho (provisional). `datos.js` guarda usuarios, pedidos, historial y mensajes en
+  `localStorage`; `sesion.js` imita la interfaz de `auth.js`. Se elimina al conectar Supabase.
+- Límite: un solo navegador, sin RLS ni concurrencia real.
+
+### KW-048 — Roles operador, despachador y admin en el panel
+- Prioridad: **P0**
+- Estado: hecho. Cada rol ve los pedidos que le tocan y solo puede aplicar los estados
+  permitidos (`PERMISOS_ESTADO`). El admin además cambia roles y crea usuarios.
+- Verificado en headless: operador `Pendiente de Pago → … → Listo para Entrega`,
+  despachador `Enviado → Entregado`, admin con selector libre y pestaña de usuarios.
+
+### KW-049 — Chat cliente ↔ taller por pedido
+- Prioridad: **P0**
+- Estado: hecho. Mensajes con autor, rol y fecha, en el cotizador y en el panel.
+  Se refresca por intervalo y por el evento `storage`; se conserva lo que se está
+  escribiendo al refrescar.
+- Verificado con dos pestañas: el mensaje del admin llega al cliente y viceversa sin recargar.
+
+### KW-050 — Invitado que formaliza su pedido al registrarse
+- Prioridad: **P0**
+- Estado: hecho. El invitado pide sin cuenta, ve su pedido y el registro le vincula los
+  pedidos de ese navegador (`vincularInvitado`). Corregido el id de perfil (`id_cliente`).
+
+### KW-051 — Sesión por pestaña para simular dos usuarios
+- Prioridad: **P1**
+- Estado: hecho (solo demostración). `sessionStorage` por pestaña + datos compartidos en
+  `localStorage`, para abrir cliente y admin a la vez en el mismo navegador.
+
+### KW-052 — Migrar el modo demostración a Supabase y quitar la doble fuente
+- Prioridad: **P0**
+- Pendiente, bloqueado por ADR-007. Reemplazar `datos.js` por consultas reales, volver a
+  `auth.js`, correr RLS y agregar Realtime. Mientras tanto, no presentar la demo como
+  sistema en producción.

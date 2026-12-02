@@ -1,5 +1,12 @@
-import { supabase } from './supa.js';
-import { entrar, registrar, salir, perfilDe, sesionActual } from './auth.js';
+import { entrar, registrar, salir, perfilDe, sesionActual } from './sesion.js';
+import {
+    listarOrdenes,
+    crearOrden,
+    vincularInvitado,
+    agregarMensaje,
+    obtenerOrden,
+    sincronizar
+} from './datos.js';
 import {
     optimizarPromptConGemini,
     generarImagen2D,
@@ -19,18 +26,30 @@ let blobImagenSubida = null;
 let blobImagenPreparada = null;
 let urlModeloGenerado = null;
 
-// La sesión la manda Supabase Auth: si el token no es válido, no hay usuario.
+// La sesión es local (modo demostración) o de Supabase Auth, según `sesion.js`.
 // No se guarda ningún perfil ni clave a mano en localStorage.
 let usuarioActual = null;
 let accionPendiente = null; // Se retoma después de iniciar sesión, sin recargar la página.
+let chatAbierto = null;    // Orden cuyo chat queda desplegado tras enviar un mensaje.
 try {
     const sesion = await sesionActual();
-    if (sesion) usuarioActual = await perfilDe(sesion.user);
+    if (sesion) usuarioActual = perfilDe(sesion.user);
 } catch (error) {
     console.warn('No se pudo restaurar la sesión:', error.message);
 }
-// Limpia la sesión vieja (cédula + rol en texto plano) de versiones anteriores.
-localStorage.removeItem('kawa_user');
+
+// Un invitado puede pedir sin cuenta; al registrarse, sus pedidos se le asocian.
+const TOKEN_INVITADO = 'kawa_invitado_token';
+function tokenInvitado() {
+    let token = localStorage.getItem(TOKEN_INVITADO);
+    if (!token) {
+        token = globalThis.crypto?.randomUUID
+            ? crypto.randomUUID()
+            : 'inv-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        localStorage.setItem(TOKEN_INVITADO, token);
+    }
+    return token;
+}
 
 // Solo se aceptan URL https de los dominios que devuelve el motor 3D.
 function urlModeloSegura(url) {
@@ -53,7 +72,8 @@ const ESTADOS_ORDEN = Object.freeze({
     IMPRIMIENDO: 'Imprimiendo',
     CONTROL_CALIDAD: 'Control de Calidad',
     LISTO_ENTREGA: 'Listo para Entrega',
-    ENVIADO: 'Enviado'
+    ENVIADO: 'Enviado',
+    ENTREGADO: 'Entregado' // Confirmación del despachador (o del admin)
 });
 
 // Reparte el total en dos mitades exactas, sin perder centavos:
@@ -177,18 +197,9 @@ function detenerIntervalo() {
 }
 
 // ==========================================
-// 3. SISTEMA DE AUTENTICACIÓN (SUPABASE AUTH)
+// 3. SESIÓN Y NAVEGACIÓN
 // ==========================================
-if (window.location.pathname.includes('taller.html')) {
-    if (!usuarioActual || usuarioActual.rol !== 'admin') {
-        window.location.replace('index.html');
-    } else {
-        const adminName = document.getElementById('admin-name');
-        if (adminName) adminName.textContent = `Admin: ${usuarioActual.nombre || ''}`;
-        cargarDashboardTaller();
-    }
-}
-
+// El panel del taller ya no carga este módulo: usa `panel.js`.
 const areaUsuario = document.getElementById('nav-user-area');
 
 function actualizarNavUsuario() {
@@ -206,15 +217,26 @@ function actualizarNavUsuario() {
 
     const saludo = document.createElement('span');
     saludo.style.cssText = 'color: var(--text-muted); font-size: 0.88rem;';
-    saludo.textContent = `Hola, ${String(usuarioActual.nombre || 'Cliente').split(' ')[0]}`;
+    saludo.textContent = `Hola, ${String(usuarioActual.nombre || 'Cliente').split(' ')[0]} (${usuarioActual.rol})`;
+
+    const nodos = [saludo];
+
+    if (['admin', 'operador', 'despachador'].includes(usuarioActual.rol)) {
+        const enlacePanel = document.createElement('a');
+        enlacePanel.className = 'btn-outline';
+        enlacePanel.href = 'taller.html';
+        enlacePanel.textContent = 'Panel del taller';
+        nodos.push(enlacePanel);
+    }
 
     const botonSalir = document.createElement('button');
     botonSalir.className = 'btn-outline';
     botonSalir.type = 'button';
     botonSalir.textContent = 'Salir';
     botonSalir.addEventListener('click', () => window.cerrarSesion());
+    nodos.push(botonSalir);
 
-    areaUsuario.replaceChildren(saludo, botonSalir);
+    areaUsuario.replaceChildren(...nodos);
 }
 
 actualizarNavUsuario();
@@ -230,9 +252,35 @@ window.cerrarSesion = async function () {
 };
 
 let modoAuth = 'login';
-window.abrirModalAuth = function () {
+
+function pintarModoAuth() {
+    document.getElementById('modal-title').textContent = modoAuth === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta';
+    document.getElementById('btn-auth-action').textContent = modoAuth === 'login' ? 'Entrar' : 'Registrarse';
+    document.getElementById('auth-toggle-text').textContent = modoAuth === 'login' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?';
+    document.getElementById('auth-toggle-link').textContent = modoAuth === 'login' ? 'Regístrate' : 'Inicia Sesión';
+    document.getElementById('form-register-fields').style.display = modoAuth === 'login' ? 'none' : 'block';
+}
+
+window.abrirModalAuth = function (modo = 'login', aviso = '') {
+    modoAuth = modo;
+    pintarModoAuth();
+    const nota = document.getElementById('auth-aviso');
+    if (nota) {
+        nota.textContent = aviso;
+        nota.hidden = !aviso;
+    }
     document.getElementById('modal-auth')?.classList.add('active');
 };
+
+// Atajo de demostración: llena las credenciales del rol elegido.
+document.getElementById('demo-cuentas')?.addEventListener('click', (e) => {
+    const boton = e.target.closest('button[data-email]');
+    if (!boton) return;
+    modoAuth = 'login';
+    pintarModoAuth();
+    document.getElementById('auth-email').value = boton.dataset.email;
+    document.getElementById('auth-clave').value = boton.dataset.clave;
+});
 
 document.getElementById('modal-auth')?.addEventListener('click', (e) => {
     if (e.target.id === 'modal-auth') document.getElementById('modal-auth').classList.remove('active');
@@ -241,11 +289,7 @@ document.getElementById('modal-auth')?.addEventListener('click', (e) => {
 document.getElementById('auth-toggle-link')?.addEventListener('click', (e) => {
     e.preventDefault();
     modoAuth = modoAuth === 'login' ? 'register' : 'login';
-    document.getElementById('modal-title').textContent = modoAuth === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta';
-    document.getElementById('btn-auth-action').textContent = modoAuth === 'login' ? 'Entrar' : 'Registrarse';
-    document.getElementById('auth-toggle-text').textContent = modoAuth === 'login' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?';
-    document.getElementById('auth-toggle-link').textContent = modoAuth === 'login' ? 'Regístrate' : 'Inicia Sesión';
-    document.getElementById('form-register-fields').style.display = modoAuth === 'login' ? 'none' : 'block';
+    pintarModoAuth();
 });
 
 document.getElementById('btn-auth-action')?.addEventListener('click', async () => {
@@ -288,7 +332,13 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
                 btn.disabled = false;
                 return;
             }
+
+            // Formaliza los pedidos que hizo como invitado en este navegador.
+            const vinculadas = vincularInvitado(tokenInvitado(), resultado.perfil);
             aplicarSesion(resultado.perfil);
+            if (vinculadas > 0) {
+                alert(`✅ Cuenta creada. Se formalizaron ${vinculadas} pedido(s) que tenías como invitado.`);
+            }
         }
     } catch (error) {
         alert('❌ ' + error.message);
@@ -299,12 +349,6 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
 
 function aplicarSesion(perfil) {
     usuarioActual = perfil;
-
-    if (perfil.rol === 'admin') {
-        window.location.href = 'taller.html';
-        return;
-    }
-
     document.getElementById('modal-auth')?.classList.remove('active');
     actualizarNavUsuario();
     cargarMisPedidos();
@@ -325,6 +369,8 @@ window.switchTab = function (tabName) {
     if (tabName === 'pedidos') {
         document.querySelectorAll('.tab-btn')[1]?.classList.add('active');
         document.getElementById('tab-pedidos')?.classList.add('active');
+        sincronizar();
+        cargarMisPedidos();
     } else {
         document.querySelectorAll('.tab-btn')[0]?.classList.add('active');
         document.getElementById('tab-ai')?.classList.add('active');
@@ -601,10 +647,10 @@ document.getElementById('btn-generar-3d')?.addEventListener('click', async () =>
 // 6. GUARDAR BORRADOR / CONFIRMAR PEDIDO
 // ==========================================
 async function registrarOrden(estadoInicial) {
-    if (!usuarioActual) {
-        // Flujo invitado: se guarda la intención y se pide login sin borrar el formulario.
+    // El borrador necesita cuenta: un invitado no podría recuperarlo.
+    if (!usuarioActual && estadoInicial === ESTADOS_ORDEN.BORRADOR) {
         accionPendiente = () => registrarOrden(estadoInicial);
-        abrirModalAuth();
+        window.abrirModalAuth('login', 'Entra o regístrate para guardar una cotización.');
         return;
     }
 
@@ -623,28 +669,36 @@ async function registrarOrden(estadoInicial) {
         const notasCliente = document.getElementById('parametros-extra')?.value.trim() || '';
         const resumenTecnico = `Cant: ${cantidad} | Medidas: ${ancho}x${alto}cm | ${notasCliente}`;
 
-        const { data: orden, error } = await supabase.from('ordenes_trabajo')
-            .insert([{
-                id_cliente: usuarioActual.id_cliente,
-                tipo_producto: tipo,
-                parametros_ia: resumenTecnico,
-                url_modelo_glb: urlModeloGenerado,
-                precio_total_usd: total,
-                estado: estadoInicial // ##### ADR-005: estados definitivos pendientes
-            }]).select().single();
+        const orden = crearOrden({
+            cliente: usuarioActual,
+            invitadoToken: usuarioActual ? null : tokenInvitado(),
+            tipo,
+            detalle: resumenTecnico,
+            urlModelo: urlModeloGenerado,
+            total,
+            estado: estadoInicial
+        });
 
-        if (error) throw error;
-
+        const pago = dividirPago(total);
         const msg = estadoInicial === ESTADOS_ORDEN.BORRADOR
-            ? `💾 Cotización #${orden.id_orden} guardada en "Mis Pedidos" para cuando decidas concretarla.`
-            : `✅ Pedido #${orden.id_orden} registrado como "Pendiente de Pago".\n\n` +
+            ? `💾 Cotización #${orden.id} guardada en "Mis Pedidos" para cuando decidas concretarla.`
+            : `✅ Pedido #${orden.id} registrado como "Pendiente de Pago".\n\n` +
               `Total: $${total.toFixed(2)} USD\n` +
-              `Anticipo para arrancar (50%): $${dividirPago(total).anticipo} USD\n` +
-              `Saldo al entregar (50%): $${dividirPago(total).saldo} USD\n\n` +
+              `Anticipo para arrancar (50%): $${pago.anticipo} USD\n` +
+              `Saldo al entregar (50%): $${pago.saldo} USD\n\n` +
               `El pedido entra a producción cuando se confirme el anticipo por WhatsApp.`;
-
         alert(msg);
-        await cargarMisPedidos();
+
+        if (!usuarioActual) {
+            // Ve su pedido y recién ahí se le ofrece formalizarlo con una cuenta.
+            window.abrirModalAuth(
+                'register',
+                `Pedido #${orden.id} guardado como invitado. Regístrate para formalizarlo, ver su estado y hablar con el taller.`
+            );
+            return;
+        }
+
+        cargarMisPedidos();
         switchTab('pedidos');
     } catch (error) {
         alert('❌ Error al guardar: ' + error.message);
@@ -657,23 +711,94 @@ async function registrarOrden(estadoInicial) {
 document.getElementById('btn-enviar-orden')?.addEventListener('click', () => registrarOrden(ESTADOS_ORDEN.PENDIENTE_PAGO));
 document.getElementById('btn-guardar-borrador')?.addEventListener('click', () => registrarOrden(ESTADOS_ORDEN.BORRADOR));
 
-async function cargarMisPedidos() {
+function claseEstado(estado) {
+    if (estado === 'Entregado') return 'badge-entregado';
+    if (['Listo para Entrega', 'Enviado'].includes(estado)) return 'badge-listo';
+    if (['En Cola', 'Imprimiendo', 'Control de Calidad'].includes(estado)) return 'badge-proceso';
+    return 'badge-pendiente';
+}
+
+function formatoFecha(iso) {
+    try {
+        return new Date(iso).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' });
+    } catch (error) {
+        return '';
+    }
+}
+
+function bloqueChat(orden) {
+    const caja = document.createElement('div');
+    caja.className = 'chat-caja';
+
+    const titulo = document.createElement('strong');
+    titulo.textContent = `Mensajes con el taller (${orden.mensajes.length})`;
+    caja.appendChild(titulo);
+
+    if (orden.mensajes.length === 0) {
+        const vacio = document.createElement('p');
+        vacio.className = 'chat-vacio';
+        vacio.textContent = 'Todavía no hay mensajes. Escribe para coordinar tu pedido.';
+        caja.appendChild(vacio);
+    } else {
+        orden.mensajes.forEach(m => {
+            const linea = document.createElement('div');
+            linea.className = 'chat-mensaje' + (m.rol === 'cliente' ? ' propio' : '');
+            const quien = document.createElement('span');
+            quien.className = 'chat-autor';
+            quien.textContent = `${m.autor} · ${m.rol} · ${formatoFecha(m.fecha)}`;
+            const texto = document.createElement('p');
+            texto.textContent = m.texto;
+            linea.append(quien, texto);
+            caja.appendChild(linea);
+        });
+    }
+
+    const fila = document.createElement('div');
+    fila.className = 'chat-envio';
+    const entrada = document.createElement('input');
+    entrada.type = 'text';
+    entrada.maxLength = 600;
+    entrada.placeholder = 'Escribe al taller...';
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'btn-secondary';
+    boton.textContent = 'Enviar';
+    boton.addEventListener('click', () => {
+        try {
+            agregarMensaje(orden.id, usuarioActual, entrada.value);
+            chatAbierto = orden.id;
+            cargarMisPedidos();
+        } catch (error) {
+            alert('❌ ' + error.message);
+        }
+    });
+    entrada.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') boton.click();
+    });
+
+    fila.append(entrada, boton);
+    caja.appendChild(fila);
+    return caja;
+}
+
+function cargarMisPedidos() {
     const contenedor = document.getElementById('lista-mis-pedidos');
-    if (!contenedor || !usuarioActual) return;
+    if (!contenedor) return;
 
-    const { data, error } = await supabase.from('ordenes_trabajo')
-        .select('id_orden, estado, tipo_producto, parametros_ia, precio_total_usd')
-        .eq('id_cliente', usuarioActual.id_cliente).order('id_orden', { ascending: false });
+    // Si el cliente está escribiendo en el chat, se conserva el texto al refrescar.
+    const pendiente = capturarChatPendiente();
 
-    if (error) {
-        const fallo = document.createElement('p');
-        fallo.style.cssText = 'color:var(--text-muted); text-align:center; margin-top:30px;';
-        fallo.textContent = 'No se pudieron cargar tus pedidos: no hay conexión con la base de datos.';
-        contenedor.replaceChildren(fallo);
+    if (!usuarioActual) {
+        const aviso = document.createElement('p');
+        aviso.style.cssText = 'color:var(--text-muted); text-align:center; margin-top:30px;';
+        aviso.textContent = 'Inicia sesión para ver tus pedidos y hablar con el taller.';
+        contenedor.replaceChildren(aviso);
         return;
     }
 
-    if (!data || data.length === 0) {
+    const ordenes = listarOrdenes({ clienteId: usuarioActual.id_cliente });
+
+    if (!ordenes.length) {
         const vacio = document.createElement('p');
         vacio.style.cssText = 'color:var(--text-muted); text-align:center; margin-top:30px;';
         vacio.textContent = 'No tienes pedidos ni cotizaciones guardadas aún.';
@@ -683,16 +808,16 @@ async function cargarMisPedidos() {
 
     const fragmento = document.createDocumentFragment();
 
-    data.forEach(o => {
+    ordenes.forEach(o => {
         const item = document.createElement('div');
         item.className = 'pedido-item';
 
         const cabecera = document.createElement('div');
         cabecera.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
         const titulo = document.createElement('strong');
-        titulo.textContent = `Orden #${o.id_orden}`;
+        titulo.textContent = `Orden #${o.id}`;
         const badge = document.createElement('span');
-        badge.className = 'badge' + (o.estado === 'Borrador' ? ' badge-borrador' : '');
+        badge.className = 'badge ' + claseEstado(o.estado);
         badge.textContent = String(o.estado ?? 'Sin estado');
         cabecera.append(titulo, badge);
 
@@ -700,117 +825,99 @@ async function cargarMisPedidos() {
         detalle.style.cssText = 'font-size:0.84rem; color:var(--text-muted); line-height:1.5;';
         const producto = document.createElement('strong');
         producto.style.color = '#fff';
-        producto.textContent = String(o.tipo_producto || '').replaceAll('_', ' ').toUpperCase();
+        producto.textContent = String(o.tipo || '').replaceAll('_', ' ').toUpperCase();
         detalle.append('Producto: ', producto, document.createElement('br'));
-        if (o.parametros_ia) {
-            detalle.append('Detalle: ', document.createTextNode(String(o.parametros_ia)), document.createElement('br'));
+        if (o.detalle) {
+            detalle.append('Detalle: ', document.createTextNode(String(o.detalle)), document.createElement('br'));
         }
-        const total = Number(o.precio_total_usd) || 0;
+        const total = Number(o.total) || 0;
+        const pago = dividirPago(total);
         const totalFuerte = document.createElement('strong');
         totalFuerte.style.color = 'var(--accent-glow)';
         totalFuerte.textContent = `$${total.toFixed(2)} USD`;
-        detalle.append('Total: ', totalFuerte, ` (Anticipo 50%: $${dividirPago(total).anticipo})`);
+        detalle.append(
+            'Total: ', totalFuerte,
+            ` (Anticipo 50%: $${pago.anticipo} · Saldo: $${pago.saldo})`
+        );
+
+        const acciones = document.createElement('div');
+        acciones.className = 'pedido-acciones';
+
+        const botonChat = document.createElement('button');
+        botonChat.type = 'button';
+        botonChat.className = 'btn-secondary';
+        botonChat.textContent = `💬 Mensajes (${o.mensajes.length})`;
+        botonChat.addEventListener('click', () => {
+            chatAbierto = chatAbierto === o.id ? null : o.id;
+            cargarMisPedidos();
+        });
+        acciones.appendChild(botonChat);
 
         const textoWa = encodeURIComponent(
-            `Hola KawaProyects3D, soy ${usuarioActual.nombre}. Quiero coordinar mi Orden #${o.id_orden} (${o.tipo_producto}) por $${total.toFixed(2)} USD. Detalles: ${o.parametros_ia || 'N/A'}`
+            `Hola KawaProyects3D, soy ${usuarioActual.nombre}. Quiero coordinar mi Orden #${o.id} (${o.tipo}) por $${total.toFixed(2)} USD. Detalles: ${o.detalle || 'N/A'}`
         );
         const enlace = document.createElement('a');
         enlace.className = 'btn-wa';
         enlace.href = `https://wa.me/${WHATSAPP_TALLER}?text=${textoWa}`;
         enlace.target = '_blank';
         enlace.rel = 'noopener';
-        enlace.textContent = '💬 Enviar por WhatsApp';
+        enlace.textContent = 'Enviar por WhatsApp';
+        acciones.appendChild(enlace);
 
-        item.append(cabecera, detalle, enlace);
+        item.append(cabecera, detalle, acciones);
+
+        if (chatAbierto === o.id) {
+            item.appendChild(bloqueChat(obtenerOrden(o.id) || o));
+        }
+
         fragmento.appendChild(item);
     });
 
     contenedor.replaceChildren(fragmento);
+    restaurarChatPendiente(pendiente);
 }
 
 // ==========================================
-// 7. DASHBOARD DE TALLER (Admin)
+// 7. REFRESCO EN VIVO CLIENTE ↔ TALLER
 // ==========================================
-async function cargarDashboardTaller() {
-    let ordenes = [];
-    let error = null;
-    try {
-        const respuesta = await supabase.from('ordenes_trabajo')
-            .select('id_orden, estado, tipo_producto, parametros_ia, precio_total_usd, clientes(nombre, telefono)')
-            .order('id_orden', { ascending: false });
-        ordenes = respuesta.data;
-        error = respuesta.error;
-    } catch (fallo) {
-        error = fallo;
-    }
-
-    const cuerpoTabla = document.getElementById('tabla-ordenes-taller');
-    if (cuerpoTabla) {
-        cuerpoTabla.replaceChildren();
-
-        if (error || !ordenes || ordenes.length === 0) {
-            const fila = document.createElement('tr');
-            const celda = document.createElement('td');
-            celda.colSpan = 5;
-            celda.style.cssText = 'text-align:center; color:var(--text-muted); padding:24px;';
-            celda.textContent = error ? 'No se pudieron cargar las órdenes.' : 'No hay órdenes registradas todavía.';
-            fila.appendChild(celda);
-            cuerpoTabla.appendChild(fila);
-        } else {
-            ordenes.forEach(o => {
-                const fila = document.createElement('tr');
-
-                const id = document.createElement('td');
-                const idFuerte = document.createElement('strong');
-                idFuerte.textContent = `#${o.id_orden}`;
-                id.appendChild(idFuerte);
-
-                const cliente = document.createElement('td');
-                cliente.textContent = o.clientes?.nombre || 'N/A';
-                if (o.clientes?.telefono) {
-                    cliente.appendChild(document.createElement('br'));
-                    const telefono = document.createElement('span');
-                    telefono.style.cssText = 'font-size:0.8rem;color:var(--text-muted)';
-                    telefono.textContent = String(o.clientes.telefono);
-                    cliente.appendChild(telefono);
-                }
-
-                const detalle = document.createElement('td');
-                detalle.textContent = String(o.tipo_producto || '');
-                if (o.parametros_ia) {
-                    detalle.appendChild(document.createElement('br'));
-                    const nota = document.createElement('span');
-                    nota.style.cssText = 'font-size:0.8rem;color:var(--text-muted)';
-                    nota.textContent = String(o.parametros_ia);
-                    detalle.appendChild(nota);
-                }
-
-                const estado = document.createElement('td');
-                const badge = document.createElement('span');
-                badge.className = 'badge';
-                badge.textContent = String(o.estado ?? 'Sin estado');
-                estado.appendChild(badge);
-
-                const finanzas = document.createElement('td');
-                finanzas.textContent = `$${(Number(o.precio_total_usd) || 0).toFixed(2)}`;
-
-                fila.append(id, cliente, detalle, estado, finanzas);
-                cuerpoTabla.appendChild(fila);
-            });
-        }
-    }
-
-    // Antes aquí había estados de máquina y stock escritos a mano. Se quitan:
-    // presentarlos como datos vivos sería inventar información del taller.
-    const mostrarPendiente = (id, mensaje) => {
-        const contenedor = document.getElementById(id);
-        if (!contenedor) return;
-        const aviso = document.createElement('p');
-        aviso.className = 'sin-datos';
-        aviso.textContent = mensaje;
-        contenedor.replaceChildren(aviso);
+// El estado y los mensajes cambian desde el panel del taller (otra pestaña o
+// equipo). Sin backend no hay Realtime: se refresca por intervalo y por el
+// evento `storage` cuando el cambio ocurre en otra pestaña del mismo navegador.
+function capturarChatPendiente() {
+    const activo = document.activeElement;
+    if (!activo?.closest?.('.chat-envio')) return null;
+    return {
+        texto: activo.value,
+        inicio: activo.selectionStart,
+        fin: activo.selectionEnd
     };
-    mostrarPendiente('lista-maquinas', 'Sin estado en tiempo real. Falta conectar el registro de máquinas (RF5).');
-    mostrarPendiente('lista-filamento', 'Pendiente de conectar con el inventario real (RF6/RF7).');
-    mostrarPendiente('lista-neones', 'Pendiente de conectar con el inventario real (RF6/RF7).');
 }
+
+function restaurarChatPendiente(pendiente) {
+    if (!pendiente) return;
+    const entrada = document.querySelector('.chat-caja .chat-envio input');
+    if (!entrada) return;
+    entrada.value = pendiente.texto;
+    entrada.focus();
+    try {
+        entrada.setSelectionRange(pendiente.inicio, pendiente.fin);
+    } catch (error) {
+        // Algunos tipos de input no exponen selectionStart; se ignora.
+    }
+}
+
+function refrescarPedidosSiAplica() {
+    if (document.hidden || !usuarioActual) return;
+    if (!document.getElementById('tab-pedidos')?.classList.contains('active')) return;
+    sincronizar();
+    cargarMisPedidos();
+}
+
+window.addEventListener('storage', (evento) => {
+    if (evento.key === 'kawa_demo_v1') refrescarPedidosSiAplica();
+});
+
+document.addEventListener('visibilitychange', refrescarPedidosSiAplica);
+
+setInterval(refrescarPedidosSiAplica, 5000);
+

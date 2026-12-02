@@ -139,3 +139,31 @@ Formato:
   - El "panel de presentación" (`#presentacion`) es un resumen tipo dashboard con seis
     tarjetas (diseño, fabricación, rotulación, precio, pago y entrega). No muestra cifras
     ni datos inventados: es la presentación comercial, no el panel de producción.
+
+## ADR-008 — Modo demostración local, roles de taller y chat por pedido
+- Fecha: 2026-12-02
+- Estado: **aceptada (provisional, hasta que Supabase reviva)**
+- Contexto: hay que presentar el cotizador y el panel mañana y el proyecto de Supabase
+  está muerto (ADR-007). No se puede depender de la red ni de un backend que no existe.
+- Decisión:
+  - `datos.js` guarda usuarios, pedidos, historial y mensajes en `localStorage`
+    (`kawa_demo_v1`). `sesion.js` mantiene la misma interfaz que `auth.js`.
+  - La sesión va en `sessionStorage`: cada pestaña tiene su propio usuario. Así se abre el
+    cotizador como cliente en una pestaña y el panel como admin en otra, compartiendo los
+    pedidos. `sincronizar()` relee `localStorage` en cada cambio y en el evento `storage`.
+  - Roles: `cliente`, `operador`, `despachador`, `admin`. El admin lo puede todo; el
+    operador mueve producción hasta `Listo para Entrega`; el despachador confirma
+    `Enviado` y `Entregado`. El cliente no entra al panel.
+  - Estado `Entregado` agregado a `ESTADOS` y a `ESTADOS_ORDEN`.
+  - Invitado: puede pedir sin cuenta; al registrarse, `vincularInvitado()` le asocia sus
+    pedidos y el sistema lo avisa.
+  - Chat cliente ↔ taller por pedido, con autor, rol y fecha.
+- Consecuencias:
+  - Los datos viven en un solo navegador: no se comparten entre equipos ni entre perfiles
+    distintos, y se pierden al borrar los datos del sitio. No hay RLS, ni precio en
+    servidor, ni rate limit de IA, ni Storage.
+  - Las escrituras son "el último que guarda gana": no hay control de concurrencia real.
+  - Para volver a Supabase: cambiar el import de `sesion.js` a `auth.js` en `app.js` y
+    `panel.js`, correr `docs/02-tecnico/supabase-auth-rls.sql` y sustituir el cuerpo de
+    `datos.js` por consultas a Supabase. Las pantallas no cambian.
+  - **No** se puede afirmar que el sistema esté listo para producción: es una demostración.

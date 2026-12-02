@@ -3,110 +3,254 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kawa Taller | Dashboard</title>
+    <title>Kawa Taller | Panel</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
-        
+
         :root {
             --bg-base: #0a1110;
             --accent-kawa: #769789;
-            --glass-bg: rgba(255, 255, 255, 0.03); 
-            --glass-border: rgba(118, 151, 137, 0.15);
-            --text-main: #f8fafc; 
+            --accent-glow: #95baaa;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(118, 151, 137, 0.18);
+            --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
-        
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-        
-        body { 
-            background-color: #0a1110; color: var(--text-main); 
-            padding: 30px; min-height: 100vh;
+
+        body {
+            background-color: var(--bg-base); color: var(--text-main);
+            padding: 28px 20px 60px; min-height: 100vh;
             background-image: radial-gradient(circle at 50% 0%, rgba(118, 151, 137, 0.1) 0%, transparent 50%);
         }
-        
-        .container { max-width: 1300px; margin: 0 auto; }
-        
-        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; margin-bottom: 30px; }
-        h1 { font-size: 1.5rem; color: #fff; display: flex; align-items: center; gap: 10px; }
-        h1 i { color: var(--accent-kawa); font-style: normal; }
-        a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; border: 1px solid var(--glass-border); padding: 8px 16px; border-radius: 8px; transition: 0.3s; }
-        a:hover { background: rgba(118, 151, 137, 0.2); color: #fff; border-color: var(--accent-kawa); }
-        
-        .glass-card {
-            background: var(--glass-bg); backdrop-filter: blur(16px); 
-            border: 1px solid var(--glass-border); border-radius: 20px; 
-            padding: 30px; margin-bottom: 30px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-        }
-        
-        h2 { font-size: 1.1rem; color: #fff; margin-bottom: 20px; font-weight: 500; }
-        
-        table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; }
-        th { text-align: left; padding: 15px; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--glass-border); }
-        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.02); vertical-align: middle; }
-        tbody tr:hover { background: rgba(255,255,255,0.02); }
-        
-        .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
-        .badge.pendiente { background: rgba(255, 255, 255, 0.05); color: #94a3b8; border: 1px solid rgba(255, 255, 255, 0.2); }
-        .badge.proceso { background: rgba(118, 151, 137, 0.15); color: var(--accent-kawa); border: 1px solid var(--accent-kawa); }
-        .badge.lista { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
 
-        .btn-action { 
-            background: rgba(118, 151, 137, 0.1); border: 1px solid var(--accent-kawa); 
-            color: var(--accent-kawa); padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: 0.3s; 
+        .container { max-width: 1300px; margin: 0 auto; }
+
+        header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--glass-border); padding-bottom: 18px; margin-bottom: 18px; }
+        h1 { font-size: 1.45rem; color: #fff; display: flex; align-items: center; gap: 10px; }
+        .sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+        .header-acciones { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        #panel-usuario { color: var(--text-muted); font-size: 0.85rem; }
+
+        .btn-outline, .btn-action, .btn-chat {
+            background: rgba(118, 151, 137, 0.1); border: 1px solid var(--glass-border);
+            color: var(--accent-glow); padding: 8px 14px; border-radius: 8px;
+            cursor: pointer; font-size: 0.84rem; font-family: inherit; transition: 0.25s;
+            text-decoration: none; display: inline-block;
         }
-        .btn-action:hover { background: var(--accent-kawa); color: #0a1110; font-weight: 600; }
-        
-        .printer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-        .printer-card { border: 1px solid var(--glass-border); padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); }
-        .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-kawa); box-shadow: 0 0 10px var(--accent-kawa); }
-        .sin-datos { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; }
+        .btn-outline:hover, .btn-action:hover, .btn-chat:hover { background: var(--accent-kawa); color: #0a1110; border-color: var(--accent-kawa); }
+        .btn-action { border-color: var(--accent-kawa); white-space: nowrap; }
+
+        .aviso-demo {
+            font-size: 0.78rem; color: #fde68a; background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px;
+            padding: 10px 14px; margin-bottom: 20px; line-height: 1.5;
+        }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab {
+            background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted);
+            padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 0.86rem; font-family: inherit;
+        }
+        .tab.active { background: rgba(118, 151, 137, 0.18); color: var(--accent-glow); border-color: var(--accent-kawa); }
+
+        .glass-card {
+            background: var(--glass-bg); backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border); border-radius: 18px;
+            padding: 24px; margin-bottom: 22px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        h2 { font-size: 1.02rem; color: #fff; margin-bottom: 16px; font-weight: 500; }
+
+        .resumen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+        .resumen-card {
+            border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 14px;
+            background: rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 2px;
+        }
+        .resumen-card strong { font-size: 1.5rem; color: var(--accent-glow); }
+        .resumen-card span { font-size: 0.74rem; color: var(--text-muted); }
+
+        .tabla-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; min-width: 760px; }
+        th { text-align: left; padding: 12px; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--glass-border); white-space: nowrap; }
+        td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: top; }
+        tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+        .badge { padding: 5px 11px; border-radius: 20px; font-size: 0.74rem; font-weight: 600; white-space: nowrap; display: inline-block; }
+        .badge-pendiente { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.4); }
+        .badge-proceso { background: rgba(118, 151, 137, 0.18); color: var(--accent-glow); border: 1px solid var(--accent-kawa); }
+        .badge-listo { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .badge-entregado { background: rgba(4, 120, 87, 0.25); color: #a7f3d0; border: 1px solid #047857; }
+
+        .detalle-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+        .etiqueta-invitado { font-size: 0.7rem; color: #fbbf24; margin-top: 3px; }
+        .celda-acciones { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+
+        .select-estado {
+            background: #0d1715; color: var(--text-main); border: 1px solid var(--glass-border);
+            border-radius: 8px; padding: 7px 9px; font-size: 0.78rem; font-family: inherit; cursor: pointer;
+        }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+        .form-grid label { display: block; font-size: 0.76rem; color: var(--text-muted); margin-bottom: 5px; }
+        .form-grid input, .form-grid select {
+            width: 100%; padding: 10px 12px; border-radius: 9px; font-family: inherit; font-size: 0.85rem;
+            background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border); color: var(--text-main);
+        }
+        .form-grid .ancho-completo { grid-column: 1 / -1; }
+
+        .sin-datos { color: var(--text-muted); font-size: 0.86rem; line-height: 1.5; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+        .modal.active { display: flex; }
+        .modal-contenido { width: 100%; max-width: 560px; background: #0d1715; border: 1px solid var(--accent-kawa); border-radius: 18px; padding: 22px; }
+        .modal-contenido h3 { font-size: 0.95rem; margin-bottom: 14px; color: #fff; font-weight: 500; }
+        .chat-mensajes { max-height: 340px; overflow-y: auto; margin-bottom: 14px; display: flex; flex-direction: column; gap: 7px; }
+        .chat-mensaje { padding: 8px 11px; border-radius: 10px; background: rgba(255,255,255,0.04); font-size: 0.84rem; }
+        .chat-mensaje.propio { background: rgba(118, 151, 137, 0.18); }
+        .chat-autor { display: block; font-size: 0.68rem; color: var(--text-muted); margin-bottom: 3px; }
+        .chat-mensaje p { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+        .chat-vacio { color: var(--text-muted); font-size: 0.82rem; }
+        .chat-envio { display: flex; gap: 8px; }
+        .chat-envio input {
+            flex: 1; padding: 10px 12px; border-radius: 9px; font-family: inherit; font-size: 0.85rem;
+            background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border); color: var(--text-main);
+        }
+        @media (max-width: 560px) {
+            body { padding: 18px 12px 40px; }
+            .glass-card { padding: 18px; }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <header>
-        <h1><i>⚙️</i> PANEL DE PRODUCCIÓN (TALLER)</h1>
-        <span id="admin-name" style="color: var(--text-muted); font-size: 0.88rem;"></span>
-        <a href="index.html">← Volver al Portal Comercial</a>
+        <div>
+            <h1><i>⚙️</i> Panel del taller</h1>
+            <p class="sub" id="panel-rol">Rol: —</p>
+        </div>
+        <div class="header-acciones">
+            <span id="panel-usuario">—</span>
+            <a class="btn-outline" href="cotizar.html">Cotizador</a>
+            <button id="btn-salir" class="btn-outline" type="button">Salir</button>
+        </div>
     </header>
 
-    <div class="glass-card">
-        <h2>Estado de Máquinas</h2>
-        <div id="lista-maquinas"><p class="sin-datos">Sin estado en tiempo real. Falta conectar el registro de máquinas (RF5).</p></div>
-    </div>
+    <p class="aviso-demo">
+        <strong>Modo demostración local.</strong> Los datos se guardan en este navegador, no en un
+        servidor. Para simular cliente y taller a la vez, abre el cotizador en una pestaña y este
+        panel en otra: cada pestaña mantiene su propia sesión. ##### Conectar Supabase para
+        compartir la información entre equipos.
+    </p>
 
-    <div class="glass-card">
-        <h2>Órdenes Activas</h2>
-        <div style="overflow-x: auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th># Orden</th>
-                        <th>Cliente / Contacto</th>
-                        <th>Detalle de Fabricación</th>
-                        <th>Estado</th>
-                        <th>Finanzas (USD)</th>
-                    </tr>
-                </thead>
-                <tbody id="tabla-ordenes-taller">
-                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">No hay órdenes registradas todavía.</td></tr>
-                </tbody>
-            </table>
+    <nav class="tabs">
+        <button class="tab active" type="button" data-tab="pedidos">Pedidos</button>
+        <button class="tab" type="button" data-tab="usuarios" data-solo-admin="1">Usuarios y roles</button>
+    </nav>
+
+    <section class="tab-panel" id="panel-pedidos">
+        <div class="glass-card">
+            <h2>Resumen por estado</h2>
+            <div id="resumen-estados" class="resumen-grid"></div>
         </div>
-    </div>
 
-    <div class="glass-card">
-        <h2>Filamento</h2>
-        <div id="lista-filamento"><p class="sin-datos">Pendiente de conectar con el inventario real (RF6/RF7).</p></div>
-    </div>
+        <div class="glass-card">
+            <h2>Pedidos</h2>
+            <div class="tabla-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Cliente</th>
+                            <th>Producto</th>
+                            <th>Estado</th>
+                            <th>Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-pedidos">
+                        <tr><td colspan="6" class="sin-datos" style="text-align:center;">Cargando…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 
-    <div class="glass-card">
-        <h2>Neón y consumibles</h2>
-        <div id="lista-neones"><p class="sin-datos">Pendiente de conectar con el inventario real (RF6/RF7).</p></div>
+    <section class="tab-panel" id="panel-usuarios" hidden>
+        <div class="glass-card">
+            <h2>Usuarios y roles</h2>
+            <div class="tabla-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Contacto</th>
+                            <th>Pedidos</th>
+                            <th>Rol</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-usuarios"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2>Crear usuario</h2>
+            <form id="form-nuevo-usuario" class="form-grid">
+                <div>
+                    <label for="nuevo-nombre">Nombre completo</label>
+                    <input id="nuevo-nombre" type="text" maxlength="80" required>
+                </div>
+                <div>
+                    <label for="nuevo-email">Correo</label>
+                    <input id="nuevo-email" type="email" maxlength="120" required>
+                </div>
+                <div>
+                    <label for="nuevo-telefono">Teléfono</label>
+                    <input id="nuevo-telefono" type="tel" placeholder="0424-1234567" required>
+                </div>
+                <div>
+                    <label for="nuevo-cedula">Cédula</label>
+                    <input id="nuevo-cedula" type="text" inputmode="numeric" maxlength="9" required>
+                </div>
+                <div>
+                    <label for="nuevo-clave">Clave</label>
+                    <input id="nuevo-clave" type="password" minlength="6" maxlength="64" required>
+                </div>
+                <div>
+                    <label for="nuevo-rol">Rol</label>
+                    <select id="nuevo-rol">
+                        <option value="cliente">cliente</option>
+                        <option value="operador">operador</option>
+                        <option value="despachador">despachador</option>
+                        <option value="admin">admin</option>
+                    </select>
+                </div>
+                <div class="ancho-completo">
+                    <button class="btn-outline" type="submit">Crear usuario</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="modal" id="modal-chat">
+        <div class="modal-contenido">
+            <h3 id="chat-titulo">Mensajes</h3>
+            <div class="chat-mensajes" id="chat-mensajes"></div>
+            <div class="chat-envio">
+                <input id="chat-entrada" type="text" maxlength="600" placeholder="Responder al cliente…">
+                <button class="btn-outline" type="button" id="btn-enviar-chat">Enviar</button>
+            </div>
+            <div style="text-align: right; margin-top: 12px;">
+                <button class="btn-outline" type="button" id="btn-cerrar-chat">Cerrar</button>
+            </div>
+        </div>
     </div>
 </div>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="panel.js"></script>
 </body>
 </html>
