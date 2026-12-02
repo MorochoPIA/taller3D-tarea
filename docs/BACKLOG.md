@@ -267,6 +267,39 @@ romper los IDs ya asignados.
 
 ### KW-052 — Migrar el modo demostración a Supabase y quitar la doble fuente
 - Prioridad: **P0**
-- Pendiente, bloqueado por ADR-007. Reemplazar `datos.js` por consultas reales, volver a
-  `auth.js`, correr RLS y agregar Realtime. Mientras tanto, no presentar la demo como
-  sistema en producción.
+- Estado: reemplazado por KW-053. Supabase quedó descartado (ADR-007) y la base
+  definitiva es PostgreSQL propio (ADR-009). No volver a Supabase salvo que el dueño lo
+  pida.
+
+### KW-053 — Conectar el frontend a la API de PostgreSQL
+- Prioridad: **P0**
+- Pendiente. El backend ya está probado (`server/test-api.sh`, 24 comprobaciones).
+  Falta cambiar `datos.js` por `fetch` y `sesion.js` por el login con token. La demo de
+  `localStorage` se queda hasta después de la presentación; no mezclar ambas fuentes.
+- Criterio de aceptación: dos pestañas (cliente y admin) ven los mismos pedidos, el chat
+  funciona sin recargar y el total que se guarda es el del servidor.
+
+### KW-054 — Mover la IA al servidor: Gemini directo y sin filtrar claves
+- Prioridad: **P0**
+- Pendiente. `ai-3d.js` sigue llamando a OpenRouter y leyendo `GEMINI_API_KEY`/`HF_TOKEN`
+  desde la tabla `configuracion_api` en el navegador. Pasarlo a `/api/ia/...`, con la
+  clave solo en el servidor, tope por sesión/día, timeout y mensaje claro si no hay saldo.
+- Cambiar el modelo de imagen a `gemini-3.1-flash-lite-image` (el 2.5 se apaga el
+  2027-03-15).
+
+### KW-055 — Almacenamiento para los `.GLB` e imágenes generadas
+- Prioridad: **P1**
+- Pendiente. El disco de Render es efímero; los archivos se pierden al reiniciar. Hace
+  falta un bucket (S3, Cloudflare R2, Supabase Storage) o guardar solo la URL externa.
+- Sin esto, no prometer que el modelo 3D queda disponible para siempre.
+
+### KW-056 — Verificación de correo y recuperación de clave
+- Prioridad: **P1**
+- Pendiente. El registro crea la cuenta sin confirmar el correo y no hay "olvidé mi
+  clave". Con `scrypt` y Postgres propio hay que resolver el envío de correos (SMTP).
+
+### KW-057 — Respaldo y expiración de Render Free
+- Prioridad: **P1**
+- Pendiente. Render Postgres Free expira a los 30 días y no tiene backups. Antes de
+  entregar: hacer `pg_dump`, guardarlo fuera de Render y decidir si se paga el plan o se
+  migra la base a otro proveedor.

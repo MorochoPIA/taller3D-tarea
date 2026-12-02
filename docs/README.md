@@ -42,14 +42,19 @@ no basta.
   Cuentas (`@kawa.local`): `admin` / `admin123`, `operador` / `operador123`,
   `despachador` / `despacho123`, `cliente` / `cliente123`. Cada pestaña mantiene su
   sesión, así que se puede abrir cliente y admin a la vez en el mismo navegador.
+- **Base definitiva (ADR-009):** PostgreSQL propio + API Node/Express en `server/`.
+  Ya está probada en local (`npm run test:api`, 24 comprobaciones) y lista para Render
+  (`render.yaml`). El frontend todavía no la consume: eso es KW-053 y se hace después de
+  la presentación. Guía: `02-tecnico/POSTGRES-RENDER.md`.
+- **IA:** texto gratis, imágenes de pago y 3D limitado a ~5 modelos/día en Hugging Face
+  gratis. Detalle y claves en `02-tecnico/IA-GEMINI.md`.
 
 ## Contenido pendiente de llenar por el dueño
 
 - [x] `04-referencias/`: 3 PDFs + cartel infográfico HTML, con resumen, OCR y texto limpio
 - [x] Integrantes: Luigi Arismendi, Carlos Andrade y José Basto (según los PDFs y el cartel)
 - [ ] `01-producto/`: tarifas definitivas y condiciones de pago y entrega
-- [ ] `02-tecnico/`: esquema **real** de Supabase y políticas RLS actuales (el ER de los
-      PDFs es una propuesta, no necesariamente lo que está desplegado)
+- [x] `02-tecnico/`: esquema de la base definitiva en `db/schema.sql` (PostgreSQL)
 - [ ] `03-calidad/`: criterios de aceptación por módulo
 - [ ] Fecha de entrega del proyecto
 - [ ] Resolver los 4 conflictos de especificación (ver ADR-005)

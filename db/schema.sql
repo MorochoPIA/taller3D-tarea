@@ -1,0 +1,99 @@
+-- =====================================================================
+-- KawaProyects3D — Esquema PostgreSQL (ADR-009)
+-- =====================================================================
+-- Pensado para Render Postgres, pero corre en cualquier PostgreSQL >= 14.
+-- Es idempotente: se puede correr varias veces sin romper nada.
+--
+--   psql "$DATABASE_URL" -f db/schema.sql
+--
+-- Las claves NO se guardan en texto plano: se guarda scrypt (ver server/auth.js).
+-- Los precios NO se confían del navegador: se recalculan en el servidor.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 1. USUARIOS (clientes, operadores, despachadores y admin)
+-- ---------------------------------------------------------------------
+create table if not exists usuarios (
+    id          serial primary key,
+    nombre      text        not null check (length(trim(nombre)) > 2),
+    email       text        not null,
+    telefono    text        not null default '',
+    cedula      text        not null default '',
+    rol         text        not null default 'cliente'
+                            check (rol in ('cliente', 'operador', 'despachador', 'admin')),
+    clave_hash  text        not null,
+    creado      timestamptz not null default now()
+);
+
+-- Un correo = un usuario, sin importar mayúsculas.
+create unique index if not exists usuarios_email_key on usuarios (lower(email));
+
+-- ---------------------------------------------------------------------
+-- 2. ÓRDENES DE TRABAJO
+-- ---------------------------------------------------------------------
+create table if not exists ordenes (
+    id             serial primary key,
+    cliente_id     integer references usuarios (id) on delete set null,
+    invitado_token text,                    -- pedido sin registrar; se vincula al registrarse
+    cliente_nombre text        not null default 'Invitado',
+    tipo           text        not null,
+    detalle        text        not null default '',
+    ancho_cm       numeric(8,2),
+    alto_cm        numeric(8,2),
+    cantidad       integer     not null default 1 check (cantidad between 1 and 1000),
+    url_modelo     text,
+    total_usd      numeric(10,2) not null check (total_usd > 0),
+    estado         text        not null default 'Pendiente de Pago'
+                               check (estado in (
+                                   'Borrador', 'Pendiente de Pago', 'En Cola',
+                                   'Imprimiendo', 'Control de Calidad',
+                                   'Listo para Entrega', 'Enviado', 'Entregado'
+                               )),
+    creado         timestamptz not null default now(),
+    actualizado    timestamptz not null default now()
+);
+
+create index if not exists ordenes_cliente_idx on ordenes (cliente_id);
+create index if not exists ordenes_estado_idx on ordenes (estado);
+create index if not exists ordenes_invitado_idx on ordenes (invitado_token)
+    where invitado_token is not null;
+
+-- ---------------------------------------------------------------------
+-- 3. HISTORIAL DE ESTADOS (quién movió el pedido y cuándo)
+-- ---------------------------------------------------------------------
+create table if not exists historial_estados (
+    id       serial primary key,
+    orden_id integer     not null references ordenes (id) on delete cascade,
+    estado   text        not null,
+    por      text        not null default 'Sistema',
+    fecha    timestamptz not null default now()
+);
+
+create index if not exists historial_orden_idx on historial_estados (orden_id, fecha);
+
+-- ---------------------------------------------------------------------
+-- 4. MENSAJES (chat cliente <-> taller, por pedido)
+-- ---------------------------------------------------------------------
+create table if not exists mensajes (
+    id       serial primary key,
+    orden_id integer     not null references ordenes (id) on delete cascade,
+    autor    text        not null,
+    rol      text        not null check (rol in ('cliente', 'operador', 'despachador', 'admin')),
+    texto    text        not null check (length(trim(texto)) > 0),
+    fecha    timestamptz not null default now()
+);
+
+create index if not exists mensajes_orden_idx on mensajes (orden_id, fecha);
+
+-- ---------------------------------------------------------------------
+-- 5. SESIONES (token opaco; la clave nunca viaja al navegador)
+-- ---------------------------------------------------------------------
+create table if not exists sesiones (
+    token      text        primary key,
+    usuario_id integer     not null references usuarios (id) on delete cascade,
+    creado     timestamptz not null default now(),
+    expira     timestamptz not null
+);
+
+create index if not exists sesiones_usuario_idx on sesiones (usuario_id);
+create index if not exists sesiones_expira_idx on sesiones (expira);

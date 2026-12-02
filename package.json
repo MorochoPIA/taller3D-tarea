@@ -1,0 +1,21 @@
+{
+  "name": "kawaproyect3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KawaProyects3D - cotizador y panel del taller con API y PostgreSQL",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "db:schema": "psql \"$DATABASE_URL\" -f db/schema.sql",
+    "db:seed": "node --env-file-if-exists=.env db/seed.js",
+    "test:api": "bash server/test-api.sh"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  }
+}

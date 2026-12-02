@@ -167,3 +167,36 @@ Formato:
     `panel.js`, correr `docs/02-tecnico/supabase-auth-rls.sql` y sustituir el cuerpo de
     `datos.js` por consultas a Supabase. Las pantallas no cambian.
   - **No** se puede afirmar que el sistema esté listo para producción: es una demostración.
+
+## ADR-009 — Base definitiva PostgreSQL y despliegue en Render
+- Fecha: 2026-12-02
+- Estado: aceptada
+- Contexto: Supabase está muerto (ADR-007) y la demo vive en `localStorage` (ADR-008).
+  El proyecto necesita una base compartida entre equipos, con precios calculados en el
+  servidor y con un despliegue que el dueño pueda pagar. La idea es publicarlo en Render.
+- Decisión:
+  - **PostgreSQL** como base definitiva. Sin Supabase Auth: las cuentas y los roles viven
+    en la tabla `usuarios`; las claves se guardan con `scrypt` (sal por usuario).
+  - **Node + Express + `pg`** en `server/`, con el mismo frontend estático servido desde
+    la raíz. Un solo servicio web en Render.
+  - La API replica las reglas de la demo: roles `cliente`, `operador`, `despachador`,
+    `admin`; los estados y sus permisos; el invitado; el chat por pedido; el pago 50/50.
+  - **El precio se recalcula en el servidor** (`server/pricing.js`), nunca se confía en el
+    `total` que manda el navegador.
+  - Sesión con token opaco (`Authorization: Bearer`) guardado en la tabla `sesiones`, no
+    en el navegador como JWT sin firma.
+  - `db/schema.sql` es idempotente y se aplica al arrancar (`AUTO_MIGRAR=1`). La semilla
+    (`npm run db:seed`) crea las cuatro cuentas demo y tres pedidos.
+  - `render.yaml` define el servicio web y el Postgres gratuito con `DATABASE_URL`
+    conectada sola.
+- Consecuencias:
+  - La demo de `localStorage` **se queda como está** para la presentación: la migración
+    del frontend a la API (`datos.js` → `fetch`) es un paso aparte (KW-053).
+  - Render Free Postgres **expira a los 30 días** (14 de gracia) y no tiene backups.
+    Render Free Web se duerme a los 15 min y tarda ~1 min en despertar.
+  - Las claves de IA (`GEMINI_API_KEY`, `HF_TOKEN`) pasan a variables de entorno del
+    servidor. Ya no se leen de `configuracion_api` en el navegador.
+  - Sin rate limit distribuido ni Storage: el límite de login es en memoria, suficiente
+    para una demo, insuficiente para producción con varias instancias.
+  - No hay verificación de correo ni recuperación de clave. Queda en el backlog.
+

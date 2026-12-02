@@ -73,6 +73,26 @@ Límites que no se deben ocultar: los datos viven en **un solo navegador**, no h
 precio en servidor, rate limit de IA, Storage ni Realtime; y las escrituras son "el último
 que guarda gana". Es una demostración, no el sistema en producción.
 
+## Backend PostgreSQL (2026-12-02, ADR-009)
+
+Aparte de la demo, ya existe la base definitiva: PostgreSQL + API Node/Express en
+`server/`, con el esquema en `db/schema.sql` y la semilla en `db/seed.js`. Se levantó en
+Docker (PostgreSQL 16, puerto 5433) y se probó con `npm run test:api`: **24 comprobaciones
+en verde**, incluyendo login, roles, precio en servidor, pedido de invitado, vinculación
+al registrarse, chat y cierre de sesión.
+
+Lo que el backend **sí** corrige frente a la demo:
+
+- El total se recalcula en el servidor (`server/pricing.js`); no se acepta el del navegador.
+- Las claves se guardan con `scrypt` y la sesión es un token opaco, revocable.
+- Un cliente no ve pedidos ajenos; el operador no lista usuarios ni despacha.
+- Los cambios de estado quedan con autor y fecha en `historial_estados`.
+
+Lo que **todavía no** está: el frontend no consume esta API (KW-053), las claves de IA
+siguen leyéndose desde el navegador (KW-054) y los `.GLB` no tienen almacenamiento estable
+(KW-055). La demo de la presentación **no** está conectada a Postgres: son dos mundos
+separados a propósito.
+
 ---
 
 ## Lo que falta

@@ -13,13 +13,15 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 ## Stack actual
 
 - HTML + CSS + JS vanilla, sin build ni dependencias locales.
-- Módulos ESM cargados desde CDN: `@supabase/supabase-js@2`, `@gradio/client`,
-  `model-viewer/3.4.0`.
-- Backend: Supabase (Postgres + PostgREST). **El proyecto actual está muerto** (ADR-007):
-  hay que crear uno nuevo y pegar URL/clave en `supa.js`.
-
+- Módulos ESM cargados desde CDN: `@gradio/client`, `model-viewer/3.4.0`.
+- **Backend nuevo: Node + Express + PostgreSQL** (`server/`, `db/`), servido junto al
+  frontend. Probado en local; el frontend todavía usa la demo de `localStorage` (ADR-008)
+  y la conexión es KW-053. Ver `POSTGRES-RENDER.md`.
+- Supabase quedó descartado (ADR-007): su proyecto está muerto y no se va a recrear.
 - IA: OpenRouter (Gemini 2.5 Flash / Flash Image) y HuggingFace Space `tencent/Hunyuan3D-2.1`.
-- Despliegue: GitHub Pages (`https://kp3d23.github.io/kawaproyect3d/`).
+  El plan es pasar a Gemini directo con claves solo en el servidor (KW-054). Ver
+  `IA-GEMINI.md`.
+- Despliegue previsto: Render (`render.yaml`), no GitHub Pages para la parte con API.
 
 ## Mapa de archivos
 
@@ -28,13 +30,22 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 | `index.html` | **Portada comercial**: hero, línea de tiempo, catálogo, portafolio, Maps y CTA |
 | `cotizar.html` | Cotizador, estudio IA, pedidos, modal de login (antes era `index.html`) |
 | `app.js` | Estado global, cotizador, progreso, pedidos y arranque de la sesión |
-| `auth.js` | Supabase Auth: registro, login, perfil en `clientes` y cierre de sesión |
+| `auth.js` | Supabase Auth (legado): registro, login, perfil en `clientes` y cierre de sesión |
+| `datos.js` | Capa de datos de la demo en `localStorage` (usuarios, pedidos, chat) |
+| `sesion.js` | Login/registro local con la misma interfaz que `auth.js` |
+| `panel.js` | Panel del taller por roles: pedidos, usuarios, estados y chat |
 | `ai-3d.js` | Prompt, imagen 2D, imagen→imagen, modelo 3D, lectura de tokens |
 | `galeria.js` | Configuración y render del portafolio (archivos en `assets/trabajos/`) |
-| `supa.js` | Cliente Supabase (URL + publishable key) y corte de 8 s si el backend no responde |
-| `taller.html` | Dashboard admin — carga `app.js`, valida la sesión y muestra órdenes reales o un aviso de error; máquinas e inventario siguen pendientes (KW-033/KW-034) |
-| `docs/02-tecnico/supabase-auth-rls.sql` | Políticas RLS de `clientes` y `ordenes_trabajo` listas para pegar |
-| `docs/02-tecnico/SUPABASE-SETUP.md` | Montaje del proyecto nuevo y migración del login |
+| `supa.js` | Cliente Supabase (legado) y corte de 8 s si el backend no responde |
+| `taller.html` | Dashboard por roles; carga `panel.js` |
+| `server/` | API Express, sesiones, precios y conexión a PostgreSQL |
+| `db/schema.sql` | Esquema PostgreSQL idempotente |
+| `db/seed.js` | Cuentas demo y pedidos de ejemplo |
+| `render.yaml` | Blueprint de Render: servicio web + Postgres free |
+| `docs/02-tecnico/POSTGRES-RENDER.md` | Cómo levantar, probar y desplegar la base |
+| `docs/02-tecnico/IA-GEMINI.md` | Cuotas, precios y claves de Gemini y Hugging Face |
+| `docs/02-tecnico/supabase-auth-rls.sql` | RLS de referencia (legado, no usar) |
+| `docs/02-tecnico/SUPABASE-SETUP.md` | Montaje de Supabase (legado, no usar) |
 
 La portada usa CSS variables con dos temas (`dark` = paleta del proyecto, `light` =
 paleta del cartel infográfico) y guarda la preferencia en `localStorage.kawa_theme`.
@@ -42,11 +53,12 @@ El enlace `cotizar.html?tipo=<producto>` deja el select del cotizador preselecci
 
 ## Qué debe quedar documentado aquí
 
-- [ ] Esquema real de tablas de Supabase con tipos, PK, FK e índices.
-- [ ] Dónde viven los tokens de IA y por qué el cliente puede leerlos.
+- [x] Esquema de la base definitiva (`db/schema.sql`) con PK, FK e índices.
+- [x] Dónde viven los tokens de IA: variables de entorno del servidor (`IA-GEMINI.md`).
 - [ ] Contratos de cada función exportada de `ai-3d.js` (entrada, salida, errores).
-- [ ] Límites: tamaños de imagen, timeouts, cuotas de API.
-- [ ] Estrategia de despliegue y versionado de la rama `ver-2`.
+- [x] Límites: timeouts, cuotas de API y precios (`IA-GEMINI.md`).
+- [x] Estrategia de despliegue (`POSTGRES-RENDER.md`, `render.yaml`).
+- [ ] Contratos de la API (`POSTGRES-RENDER.md` los resume; falta OpenAPI si se publica).
 
 ## Esquema propuesto en los PDFs (no verificado en la BD real)
 
@@ -61,9 +73,12 @@ solo toca `clientes`, `ordenes_trabajo` y `configuracion_api`.
 
 ## Deuda técnica conocida
 
-- `taller.html` sin script y con IDs distintos a los que espera `app.js`.
-- Sin uso de Supabase Storage: el modelo 3D queda como URL externa de HuggingFace (RNF2).
-- Sin Supabase Realtime, aunque RNF3 exige < 500 ms en cambios de estado.
-- Sin entorno local reproducible: todo depende de CDNs y de la red.
-- Cotizador, precios y textos de IA mezclados dentro de `app.js` (RNF6).
+- El frontend sigue en modo demo (`localStorage`); falta conectarlo a la API (KW-053).
+- Sin almacenamiento externo: el modelo 3D queda como URL externa de HuggingFace y el
+  disco de Render es efímero (KW-055).
+- Sin Realtime: los cambios de estado se ven al refrescar o por sondeo, no en < 500 ms.
+- Las claves de IA todavía se leen desde el navegador (`configuracion_api`), lo cual
+  filtra secretos (KW-054).
+- Cotizador, precios y textos de IA mezclados dentro de `app.js` (RNF6); el precio ya
+  está duplicado a propósito en `server/pricing.js` y hay que mantener ambos.
 - `.gitignore` inexistente en `main` (ya corregido en `ver-2`).
