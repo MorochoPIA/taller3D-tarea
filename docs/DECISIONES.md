@@ -200,3 +200,43 @@ Formato:
     para una demo, insuficiente para producción con varias instancias.
   - No hay verificación de correo ni recuperación de clave. Queda en el backlog.
 
+## ADR-010 — Endurecimiento de la API (auditoría del 2026-12-02)
+- Fecha: 2026-12-02
+- Estado: aceptada
+- Contexto: con el backend ya funcionando, se revisó como si fuera a producción. La
+  primera versión tenía fallas reales: tokens de sesión en claro, límite de intentos
+  aplicado a la IP del proxy en Render, transiciones de estado sin orden, ids sin validar
+  y token de invitado viajando en la URL.
+- Decisión:
+  - **Sesiones hasheadas:** en `sesiones` se guarda el SHA-256 del token, no el token.
+    `schema.sql` migra la columna vieja `token` a `token_hash` sin perder la tabla.
+  - **Límite por IP real:** `trust proxy` se activa en Render (`RENDER`) o con
+    `TRUST_PROXY=1`; sin eso, todo el tráfico comparte un solo contador.
+  - **Transiciones con orden:** el operador y el despachador solo avanzan; no devuelven
+    un pedido a un estado anterior. `Enviado` exige `Listo para Entrega` y `Entregado`
+    exige `Enviado`. El admin puede corregir cualquier estado.
+  - **Validaciones:** ids numéricos, cantidad entera de 1 a 1000, URL de modelo solo
+    `http(s)`, correo con tope de 160 caracteres, clave de 8 a 200, total máximo
+    $100.000 (también como `check` en la base).
+  - **Token de invitado por cabecera** (`X-Invitado-Token`), no por URL: evita que quede
+    en logs, historial o `Referer`. Tras vincular el pedido, el token deja de servir.
+  - **Último admin:** la degradación bloquea las filas de todos los admin, así que dos
+    cambios simultáneos no pueden dejar el sistema sin administrador.
+  - **Login sin pistas:** mismo mensaje para correo inexistente y clave mala, y se
+    verifica contra un hash de relleno para igualar el tiempo de respuesta.
+  - **Cabeceras:** `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
+    `Permissions-Policy` y `Cache-Control: no-store` en `/api`.
+  - **Estáticos:** se bloquean `/server`, `/db`, `/docs`, `/node_modules` y `/.git`,
+    también con la ruta codificada (`%73erver`).
+  - **Límites de uso:** login 15/min, registro 10/min, cotizar 60/min, crear pedido
+    10/min, mensajes 20/min. Son en memoria: sirven para una instancia, no para varias.
+  - La semilla ya no usa un token de invitado fijo.
+- Consecuencias:
+  - **55 comprobaciones** en `server/test-api.sh`, todas en verde.
+  - Sigue faltando: CSP (hay scripts inline y CDNs), rate limit distribuido, verificación
+    de correo, recuperación de clave y almacenamiento de los `.GLB`.
+  - El frontend **no está conectado** a esta API todavía (KW-053). Cuando se conecte, todo
+    texto que venga del servidor debe insertarse con `textContent`, no `innerHTML`
+    (KW-059).
+
+

@@ -42,7 +42,7 @@ create table if not exists ordenes (
     alto_cm        numeric(8,2),
     cantidad       integer     not null default 1 check (cantidad between 1 and 1000),
     url_modelo     text,
-    total_usd      numeric(10,2) not null check (total_usd > 0),
+    total_usd      numeric(10,2) not null check (total_usd > 0 and total_usd <= 1000000),
     estado         text        not null default 'Pendiente de Pago'
                                check (estado in (
                                    'Borrador', 'Pendiente de Pago', 'En Cola',
@@ -86,14 +86,27 @@ create table if not exists mensajes (
 create index if not exists mensajes_orden_idx on mensajes (orden_id, fecha);
 
 -- ---------------------------------------------------------------------
--- 5. SESIONES (token opaco; la clave nunca viaja al navegador)
+-- 5. SESIONES (se guarda el HASH del token, no el token)
 -- ---------------------------------------------------------------------
+-- El navegador recibe un token aleatorio; en la base solo queda su SHA-256.
+-- Así, si alguien lee la tabla, no puede suplantar sesiones.
 create table if not exists sesiones (
-    token      text        primary key,
+    token_hash text        primary key,
     usuario_id integer     not null references usuarios (id) on delete cascade,
     creado     timestamptz not null default now(),
     expira     timestamptz not null
 );
+
+-- Migración desde la primera versión, que guardaba el token en claro.
+do $$
+begin
+    if exists (
+        select 1 from information_schema.columns
+         where table_schema = 'public' and table_name = 'sesiones' and column_name = 'token'
+    ) then
+        alter table sesiones rename column token to token_hash;
+    end if;
+end $$;
 
 create index if not exists sesiones_usuario_idx on sesiones (usuario_id);
 create index if not exists sesiones_expira_idx on sesiones (expira);

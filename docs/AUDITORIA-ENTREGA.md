@@ -77,16 +77,20 @@ que guarda gana". Es una demostración, no el sistema en producción.
 
 Aparte de la demo, ya existe la base definitiva: PostgreSQL + API Node/Express en
 `server/`, con el esquema en `db/schema.sql` y la semilla en `db/seed.js`. Se levantó en
-Docker (PostgreSQL 16, puerto 5433) y se probó con `npm run test:api`: **24 comprobaciones
-en verde**, incluyendo login, roles, precio en servidor, pedido de invitado, vinculación
-al registrarse, chat y cierre de sesión.
+Docker (PostgreSQL 16, puerto 5433) y se probó con `npm run test:api`: **55 comprobaciones
+en verde**, incluyendo login, aislamiento entre clientes, roles, precio en servidor,
+pedido de invitado, vinculación al registrarse, transiciones de estado, chat y cierre de
+sesión.
 
 Lo que el backend **sí** corrige frente a la demo:
 
 - El total se recalcula en el servidor (`server/pricing.js`); no se acepta el del navegador.
-- Las claves se guardan con `scrypt` y la sesión es un token opaco, revocable.
-- Un cliente no ve pedidos ajenos; el operador no lista usuarios ni despacha.
+- Las claves se guardan con `scrypt` y las sesiones solo como hash SHA-256, revocables.
+- Un cliente no ve pedidos ajenos; el operador no lista usuarios ni despacha; los estados
+  no retroceden para operador y despachador.
 - Los cambios de estado quedan con autor y fecha en `historial_estados`.
+- Token de invitado por cabecera (no en la URL), límites de intentos por IP y cabeceras
+  de seguridad (`ADR-010`).
 
 Lo que **todavía no** está: el frontend no consume esta API (KW-053), las claves de IA
 siguen leyéndose desde el navegador (KW-054) y los `.GLB` no tienen almacenamiento estable

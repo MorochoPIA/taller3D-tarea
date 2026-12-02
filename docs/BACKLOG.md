@@ -303,3 +303,16 @@ romper los IDs ya asignados.
 - Pendiente. Render Postgres Free expira a los 30 días y no tiene backups. Antes de
   entregar: hacer `pg_dump`, guardarlo fuera de Render y decidir si se paga el plan o se
   migra la base a otro proveedor.
+
+### KW-058 — CSP y límite de peticiones distribuido
+- Prioridad: **P2**
+- Pendiente. La API tiene cabeceras básicas, pero no Content-Security-Policy porque las
+  páginas usan scripts inline y CDNs; hay que mover scripts a archivos y declarar los
+  orígenes permitidos. El rate limit es en memoria: con más de una instancia hace falta
+  Redis o una tabla de contadores.
+
+### KW-059 — Escapar HTML al conectar el frontend
+- Prioridad: **P0** (cuando se haga KW-053)
+- Pendiente. Todo texto que venga de la API (`detalle`, mensajes, nombres) debe pintarse
+  con `textContent` o un escapador. El backend guarda el texto tal cual, así que un
+  `innerHTML` descuidado reabre el XSS que se corrigió en la demo.

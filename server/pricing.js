@@ -20,8 +20,16 @@ export const TIPOS = [...Object.keys(TARIFAS), 'llavero'];
 export const MINIMO_LETRERO = 15;
 export const LLAVERO_UNITARIO = 3.0;
 export const LLAVERO_DOCENA = 2.2;
+export const MAX_TOTAL = 100_000;
 
 const redondear = n => Math.round(n * 100) / 100;
+
+function conTope(resultado) {
+    if (resultado.total > MAX_TOTAL) {
+        throw new Error(`El total supera el máximo permitido ($${MAX_TOTAL.toLocaleString('en-US')}).`);
+    }
+    return resultado;
+}
 
 /**
  * Calcula el precio de un pedido. No confía en nada del navegador.
@@ -45,26 +53,26 @@ export function calcularPrecio({ tipo, cantidad = 1, ancho, alto } = {}) {
 
     if (tipo === 'llavero') {
         const unitario = cant >= 12 ? LLAVERO_DOCENA : LLAVERO_UNITARIO;
-        return {
+        return conTope({
             total: redondear(unitario * cant),
             unitario,
             cantidad: cant,
             nota: cant >= 12
                 ? 'Precio por docena aplicado ($2.20 c/u, 4-5 cm).'
                 : 'Tamaño estándar 4-5 cm ($3.00 c/u).'
-        };
+        });
     }
 
     if (tipo === 'reconocimiento_3d' || tipo === 'reconocimiento_2d') {
         const unitario = TARIFAS[tipo];
-        return {
+        return conTope({
             total: redondear(unitario * cant),
             unitario,
             cantidad: cant,
             nota: tipo === 'reconocimiento_3d'
                 ? 'Estándar 20 cm 100% 3D ($25.00 c/u).'
                 : 'Estándar plano 2D con base ($12.00 c/u).'
-        };
+        });
     }
 
     const w = Number(ancho);
@@ -77,12 +85,12 @@ export function calcularPrecio({ tipo, cantidad = 1, ancho, alto } = {}) {
     }
 
     const unitario = redondear(Math.max(MINIMO_LETRERO, w * h * TARIFAS[tipo]));
-    return {
+    return conTope({
         total: redondear(unitario * cant),
         unitario,
         cantidad: cant,
         nota: `Precio según área (${w}x${h} cm). Se confirma al aprobar el diseño.`
-    };
+    });
 }
 
 /** Pago 50/50 de la demo (RF3 sigue en ##### hasta que exista pasarela). */

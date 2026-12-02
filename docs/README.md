@@ -43,7 +43,7 @@ no basta.
   `despachador` / `despacho123`, `cliente` / `cliente123`. Cada pestaña mantiene su
   sesión, así que se puede abrir cliente y admin a la vez en el mismo navegador.
 - **Base definitiva (ADR-009):** PostgreSQL propio + API Node/Express en `server/`.
-  Ya está probada en local (`npm run test:api`, 24 comprobaciones) y lista para Render
+  Ya está probada en local (`npm run test:api`, 55 comprobaciones) y lista para Render
   (`render.yaml`). El frontend todavía no la consume: eso es KW-053 y se hace después de
   la presentación. Guía: `02-tecnico/POSTGRES-RENDER.md`.
 - **IA:** texto gratis, imágenes de pago y 3D limitado a ~5 modelos/día en Hugging Face

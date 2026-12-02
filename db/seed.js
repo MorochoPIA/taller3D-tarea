@@ -7,8 +7,9 @@
 // pedidos, tampoco vuelve a crearlos.
 // ============================================================
 
-import { pool, consultar, transaccion, cerrarPool } from '../server/db.js';
+import { consultar, transaccion, cerrarPool } from '../server/db.js';
 import { hashearClave } from '../server/auth.js';
+import { randomBytes } from 'node:crypto';
 
 const CUENTAS = [
     { nombre: 'Administrador Kawa', email: 'admin@kawa.local', telefono: '0424-0000001', cedula: '31012830', rol: 'admin', clave: 'admin123' },
@@ -96,7 +97,7 @@ async function sembrarOrdenes(ids) {
             alto: 25,
             total: 56.25,
             estado: 'Pendiente de Pago',
-            invitadoToken: 'demo-invitado',
+            invitadoToken: randomBytes(16).toString('hex'),
             historial: [['Pendiente de Pago', 'Invitado']],
             mensajes: []
         }

@@ -1,4 +1,4 @@
-import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
+import { randomBytes, scrypt as scryptCb, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { consultar } from './db.js';
 
@@ -33,19 +33,28 @@ export async function verificarClave(clave, almacenado) {
 
 // ---------------------------------------------------------------------
 // Sesiones: token opaco en la cabecera Authorization: Bearer <token>
+// En la base se guarda solo el SHA-256 del token.
 // ---------------------------------------------------------------------
+export function hashToken(token) {
+    return createHash('sha256').update(String(token)).digest('hex');
+}
+
 export function nuevoToken() {
     return randomBytes(32).toString('hex');
 }
 
 export async function crearSesion(usuarioId, cliente = null) {
     const token = nuevoToken();
+    const ejecutor = cliente ? cliente.query.bind(cliente) : consultar;
+
+    // Limpieza oportunista: no dejar crecer la tabla con sesiones vencidas.
+    await ejecutor('delete from sesiones where usuario_id = $1 and expira <= now()', [usuarioId]);
+
     const sql = `
-        insert into sesiones (token, usuario_id, expira)
+        insert into sesiones (token_hash, usuario_id, expira)
         values ($1, $2, now() + ($3 || ' days')::interval)
         returning expira`;
-    const ejecutor = cliente ? cliente.query.bind(cliente) : consultar;
-    const { rows } = await ejecutor(sql, [token, usuarioId, String(DIAS_SESION)]);
+    const { rows } = await ejecutor(sql, [hashToken(token), usuarioId, String(DIAS_SESION)]);
     return { token, expira: rows[0].expira };
 }
 
@@ -72,11 +81,11 @@ export async function requireAuth(req, res, next) {
 
         const { rows } = await consultar(
             `select u.id, u.nombre, u.email, u.telefono, u.cedula, u.rol, u.creado,
-                    s.token, s.expira
+                    s.token_hash, s.expira
                from sesiones s
                join usuarios u on u.id = s.usuario_id
-              where s.token = $1 and s.expira > now()`,
-            [token]
+              where s.token_hash = $1 and s.expira > now()`,
+            [hashToken(token)]
         );
 
         if (!rows.length) {

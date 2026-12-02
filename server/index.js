@@ -8,6 +8,7 @@ import {
     hashearClave,
     verificarClave,
     crearSesion,
+    hashToken,
     perfilPublico,
     requireAuth,
     requireAdmin,
@@ -30,8 +31,38 @@ const PERMISOS_ESTADO = {
     admin: ESTADOS
 };
 
+// Estados que exigen un estado anterior concreto (no se puede saltar).
+// El admin puede corregir cualquier cosa; el resto no.
+const ANTERIORES_POR_ESTADO = {
+    'Enviado': ['Listo para Entrega'],
+    'Entregado': ['Enviado']
+};
+
 const app = express();
 app.disable('x-powered-by');
+
+// En Render (y cualquier proxy) hace falta confiar en X-Forwarded-For para
+// que `req.ip` sea la IP del cliente y no la del proxy. Si no, el límite de
+// intentos se aplica a todos los usuarios juntos.
+const TRUST_PROXY = process.env.TRUST_PROXY
+    ?? (process.env.RENDER ? '1' : '0');
+if (TRUST_PROXY !== '0') app.set('trust proxy', Number(TRUST_PROXY) || 1);
+
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    next();
+});
+
+// Las respuestas de la API llevan datos privados: que no se guarden en caché.
+app.use('/api', (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+});
+
 app.use(express.json({ limit: '1mb' }));
 
 // ---------------------------------------------------------------------
@@ -39,6 +70,7 @@ app.use(express.json({ limit: '1mb' }));
 // ---------------------------------------------------------------------
 const emailValido = email => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
 const texto = (valor, max = 500) => String(valor ?? '').trim().slice(0, max);
+const emailDe = valor => String(valor ?? '').trim().toLowerCase();
 
 function errorHttp(status, mensaje) {
     const error = new Error(mensaje);
@@ -46,12 +78,29 @@ function errorHttp(status, mensaje) {
     return error;
 }
 
-/** Límite sencillo en memoria para login/registro/cotización. */
-function limitar({ max = 20, ventanaMs = 60_000 } = {}) {
+/** Entero positivo a partir de un parámetro de ruta. */
+function idValido(valor, nombre = 'identificador') {
+    const numero = Number(valor);
+    if (!Number.isInteger(numero) || numero <= 0) {
+        throw errorHttp(400, `El ${nombre} no es válido.`);
+    }
+    return numero;
+}
+
+/** Límite sencillo en memoria (por IP). Suficiente para una sola instancia. */
+function limitar({ max = 20, ventanaMs = 60_000, mensaje } = {}) {
     const golpes = new Map();
     return (req, res, next) => {
-        const clave = req.ip || 'desconocido';
         const ahora = Date.now();
+
+        // Poda para que el Map no crezca sin control.
+        if (golpes.size > 5000) {
+            for (const [clave, registro] of golpes) {
+                if (ahora - registro.desde > ventanaMs) golpes.delete(clave);
+            }
+        }
+
+        const clave = req.ip || 'desconocido';
         const registro = golpes.get(clave) || { cuenta: 0, desde: ahora };
         if (ahora - registro.desde > ventanaMs) {
             registro.cuenta = 0;
@@ -60,11 +109,18 @@ function limitar({ max = 20, ventanaMs = 60_000 } = {}) {
         registro.cuenta += 1;
         golpes.set(clave, registro);
         if (registro.cuenta > max) {
-            return res.status(429).json({ error: 'Demasiados intentos. Espera un minuto.' });
+            return res.status(429).json({ error: mensaje || 'Demasiados intentos. Espera un minuto.' });
         }
         next();
     };
 }
+
+/** Token de invitado: solo por cabecera, para no dejarlo en la URL ni en logs. */
+const invitadoTokenDe = req => texto(req.get('x-invitado-token'), 80) || null;
+
+// Hash de relleno: el login tarda lo mismo exista o no el correo, para no
+// delatar qué cuentas están registradas por el tiempo de respuesta.
+const HASH_RELLENO = hashearClave(randomBytes(16).toString('hex'));
 
 const SELECT_ORDEN = `
     select o.id, o.cliente_id, o.invitado_token, o.cliente_nombre, o.tipo,
@@ -146,14 +202,15 @@ app.post('/api/cotizar', limitar({ max: 60 }), (req, res, next) => {
 app.post('/api/auth/registro', limitar({ max: 10 }), async (req, res, next) => {
     try {
         const nombre = texto(req.body?.nombre, 120);
-        const email = texto(req.body?.email, 160).toLowerCase();
+        const email = emailDe(req.body?.email);
         const clave = String(req.body?.clave || '');
         const telefono = texto(req.body?.telefono, 40);
         const cedula = texto(req.body?.cedula, 20);
 
         if (nombre.length < 3) throw errorHttp(400, 'El nombre debe tener al menos 3 caracteres.');
-        if (!emailValido(email)) throw errorHttp(400, 'Correo inválido.');
-        if (clave.length < 6) throw errorHttp(400, 'La clave debe tener al menos 6 caracteres.');
+        if (email.length > 160 || !emailValido(email)) throw errorHttp(400, 'Correo inválido.');
+        if (clave.length < 8) throw errorHttp(400, 'La clave debe tener al menos 8 caracteres.');
+        if (clave.length > 200) throw errorHttp(400, 'La clave es demasiado larga.');
 
         const claveHash = await hashearClave(clave);
         let fila;
@@ -178,9 +235,12 @@ app.post('/api/auth/registro', limitar({ max: 10 }), async (req, res, next) => {
 
 app.post('/api/auth/login', limitar({ max: 15 }), async (req, res, next) => {
     try {
-        const email = texto(req.body?.email, 160).toLowerCase();
+        const email = emailDe(req.body?.email);
         const clave = String(req.body?.clave || '');
         if (!email || !clave) throw errorHttp(400, 'Correo y clave son obligatorios.');
+        if (email.length > 160 || clave.length > 200) {
+            throw errorHttp(401, 'Correo o clave incorrectos.');
+        }
 
         const { rows } = await consultar(
             `select id, nombre, email, telefono, cedula, rol, clave_hash, creado
@@ -189,7 +249,9 @@ app.post('/api/auth/login', limitar({ max: 15 }), async (req, res, next) => {
         );
         const usuario = rows[0];
         // Mismo mensaje para correo inexistente y clave mala (no filtrar cuentas).
-        if (!usuario || !(await verificarClave(clave, usuario.clave_hash))) {
+        // Se verifica igual contra un hash de relleno para no delatar por tiempo.
+        const claveOk = await verificarClave(clave, usuario?.clave_hash || await HASH_RELLENO);
+        if (!usuario || !claveOk) {
             throw errorHttp(401, 'Correo o clave incorrectos.');
         }
 
@@ -202,7 +264,7 @@ app.post('/api/auth/login', limitar({ max: 15 }), async (req, res, next) => {
 
 app.post('/api/auth/salir', requireAuth, async (req, res, next) => {
     try {
-        await consultar('delete from sesiones where token = $1', [req.token]);
+        await consultar('delete from sesiones where token_hash = $1', [hashToken(req.token)]);
         res.json({ ok: true });
     } catch (error) {
         next(error);
@@ -231,15 +293,16 @@ app.get('/api/usuarios', requireAuth, requireAdmin, async (req, res, next) => {
 app.post('/api/usuarios', requireAuth, requireAdmin, async (req, res, next) => {
     try {
         const nombre = texto(req.body?.nombre, 120);
-        const email = texto(req.body?.email, 160).toLowerCase();
+        const email = emailDe(req.body?.email);
         const clave = String(req.body?.clave || '');
         const rol = texto(req.body?.rol, 20) || 'operador';
         const telefono = texto(req.body?.telefono, 40);
         const cedula = texto(req.body?.cedula, 20);
 
         if (nombre.length < 3) throw errorHttp(400, 'Nombre inválido.');
-        if (!emailValido(email)) throw errorHttp(400, 'Correo inválido.');
-        if (clave.length < 6) throw errorHttp(400, 'La clave debe tener al menos 6 caracteres.');
+        if (email.length > 160 || !emailValido(email)) throw errorHttp(400, 'Correo inválido.');
+        if (clave.length < 8) throw errorHttp(400, 'La clave debe tener al menos 8 caracteres.');
+        if (clave.length > 200) throw errorHttp(400, 'La clave es demasiado larga.');
         if (!ROLES.includes(rol)) throw errorHttp(400, 'Rol inválido.');
 
         const claveHash = await hashearClave(clave);
@@ -262,7 +325,7 @@ app.post('/api/usuarios', requireAuth, requireAdmin, async (req, res, next) => {
 
 app.patch('/api/usuarios/:id/rol', requireAuth, requireAdmin, async (req, res, next) => {
     try {
-        const id = Number(req.params.id);
+        const id = idValido(req.params.id, 'usuario');
         const rol = texto(req.body?.rol, 20);
         if (!ROLES.includes(rol)) throw errorHttp(400, 'Rol inválido.');
 
@@ -275,10 +338,12 @@ app.patch('/api/usuarios/:id/rol', requireAuth, requireAdmin, async (req, res, n
             if (!actual) throw errorHttp(404, 'Usuario no encontrado.');
 
             if (actual.rol === 'admin' && rol !== 'admin') {
+                // Bloquea a todos los admin: dos degradaciones simultáneas no
+                // pueden dejar el sistema sin administrador.
                 const { rows: admins } = await cliente.query(
-                    "select count(*)::int as total from usuarios where rol = 'admin'"
+                    "select id from usuarios where rol = 'admin' for update"
                 );
-                if (admins[0].total <= 1) {
+                if (admins.length <= 1) {
                     throw errorHttp(400, 'Debe quedar al menos un administrador.');
                 }
             }
@@ -316,8 +381,16 @@ app.get('/api/ordenes', requireAuth, async (req, res, next) => {
         }
 
         const where = condiciones.length ? ` where ${condiciones.join(' and ')}` : '';
-        const { rows } = await consultar(`${SELECT_ORDEN}${where} order by o.id desc`, params);
-        res.json({ ordenes: rows.map(fila => formatearOrden(fila)) });
+        const limiteRaw = Number(req.query.limite);
+        const limite = Number.isInteger(limiteRaw) && limiteRaw > 0
+            ? Math.min(limiteRaw, 500)
+            : 200;
+
+        const { rows } = await consultar(
+            `${SELECT_ORDEN}${where} order by o.id desc limit ${limite}`,
+            params
+        );
+        res.json({ ordenes: rows.map(fila => formatearOrden(fila)), limite });
     } catch (error) {
         next(error);
     }
@@ -327,7 +400,7 @@ app.get('/api/ordenes/:id', async (req, res, next) => {
     try {
         const usuario = await usuarioOpcional(req);
         const { fila, esTaller: taller, esInvitado } = await ordenVisible(
-            usuario, req.params.id, req.query.invitadoToken
+            usuario, idValido(req.params.id, 'pedido'), invitadoTokenDe(req)
         );
         res.json({ orden: formatearOrden(fila, { incluirToken: taller || esInvitado }) });
     } catch (error) {
@@ -335,14 +408,14 @@ app.get('/api/ordenes/:id', async (req, res, next) => {
     }
 });
 
-app.post('/api/ordenes', async (req, res, next) => {
+app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguidos. Espera un minuto.' }), async (req, res, next) => {
     try {
         const usuario = await usuarioOpcional(req);
         // El invitado puede reutilizar su token para agrupar varios pedidos
         // y vincularlos todos al registrarse.
         const tokenInvitado = usuario ? null : texto(req.body?.invitadoToken, 80);
         const tipo = texto(req.body?.tipo, 40);
-        const cantidad = Number(req.body?.cantidad || 1);
+        const cantidad = req.body?.cantidad == null ? 1 : Number(req.body.cantidad);
         const ancho = req.body?.ancho == null ? undefined : Number(req.body.ancho);
         const alto = req.body?.alto == null ? undefined : Number(req.body.alto);
         const detalle = texto(req.body?.detalle, 600);
@@ -350,6 +423,12 @@ app.post('/api/ordenes', async (req, res, next) => {
 
         if (usuario && !['cliente', 'admin'].includes(usuario.rol)) {
             throw errorHttp(403, 'Solo el cliente o el administrador crean pedidos.');
+        }
+        if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 1000) {
+            throw errorHttp(400, 'La cantidad debe ser un entero entre 1 y 1000.');
+        }
+        if (urlModelo && !/^https?:\/\/[^\s]+$/i.test(urlModelo)) {
+            throw errorHttp(400, 'La URL del modelo debe empezar por http:// o https://.');
         }
         if (!detalle) throw errorHttp(400, 'Falta la descripción del pedido.');
 
@@ -401,6 +480,7 @@ app.post('/api/ordenes', async (req, res, next) => {
 
 app.patch('/api/ordenes/:id/estado', requireAuth, async (req, res, next) => {
     try {
+        const id = idValido(req.params.id, 'pedido');
         const nuevoEstado = texto(req.body?.estado, 40);
         if (!ESTADOS.includes(nuevoEstado)) throw errorHttp(400, 'Estado inválido.');
 
@@ -412,13 +492,28 @@ app.patch('/api/ordenes/:id/estado', requireAuth, async (req, res, next) => {
         const orden = await transaccion(async cliente => {
             const { rows } = await cliente.query(
                 'select id, estado, cliente_id from ordenes where id = $1 for update',
-                [Number(req.params.id)]
+                [id]
             );
             const actual = rows[0];
             if (!actual) throw errorHttp(404, 'Pedido no encontrado.');
 
             if (actual.estado === nuevoEstado) {
                 throw errorHttp(400, `El pedido ya está en "${nuevoEstado}".`);
+            }
+
+            if (req.usuario.rol !== 'admin') {
+                const indiceActual = ESTADOS.indexOf(actual.estado);
+                const indiceNuevo = ESTADOS.indexOf(nuevoEstado);
+                if (indiceNuevo < indiceActual) {
+                    throw errorHttp(409, 'No se puede devolver el pedido a un estado anterior.');
+                }
+                const anteriores = ANTERIORES_POR_ESTADO[nuevoEstado];
+                if (anteriores && !anteriores.includes(actual.estado)) {
+                    throw errorHttp(
+                        409,
+                        `Para pasar a "${nuevoEstado}" el pedido debe estar en "${anteriores.join('" o "')}".`
+                    );
+                }
             }
 
             await cliente.query(
@@ -469,18 +564,24 @@ app.post('/api/ordenes/vincular', requireAuth, async (req, res, next) => {
 app.get('/api/ordenes/:id/mensajes', async (req, res, next) => {
     try {
         const usuario = await usuarioOpcional(req);
-        const { fila } = await ordenVisible(usuario, req.params.id, req.query.invitadoToken);
+        const { fila } = await ordenVisible(
+            usuario, idValido(req.params.id, 'pedido'), invitadoTokenDe(req)
+        );
         res.json({ mensajes: fila.mensajes });
     } catch (error) {
         next(error);
     }
 });
 
-app.post('/api/ordenes/:id/mensajes', async (req, res, next) => {
+app.post('/api/ordenes/:id/mensajes',
+    limitar({ max: 20, mensaje: 'Demasiados mensajes seguidos. Espera un minuto.' }),
+    async (req, res, next) => {
     try {
         const usuario = await usuarioOpcional(req);
         const { fila, esTaller: taller, esInvitado } = await ordenVisible(
-            usuario, req.params.id, req.body?.invitadoToken
+            usuario,
+            idValido(req.params.id, 'pedido'),
+            texto(req.body?.invitadoToken, 80) || invitadoTokenDe(req)
         );
 
         const contenido = texto(req.body?.texto, 2000);
@@ -535,16 +636,22 @@ app.get('/api/resumen', requireAuth, async (req, res, next) => {
 // ---------------------------------------------------------------------
 async function usuarioOpcional(req) {
     const cabecera = req.get('authorization') || '';
-    if (!cabecera.startsWith('Bearer ')) return null;
+    if (!cabecera) return null;
+    if (!cabecera.startsWith('Bearer ')) {
+        throw errorHttp(401, 'Cabecera de autorización inválida.');
+    }
     const token = cabecera.slice(7).trim();
-    if (!token) return null;
+    if (!token) throw errorHttp(401, 'Falta el token de sesión.');
+
     const { rows } = await consultar(
         `select u.id, u.nombre, u.email, u.telefono, u.cedula, u.rol, u.creado
            from sesiones s join usuarios u on u.id = s.usuario_id
-          where s.token = $1 and s.expira > now()`,
-        [token]
+          where s.token_hash = $1 and s.expira > now()`,
+        [hashToken(token)]
     );
-    return rows[0] || null;
+    // Si mandaron token y no sirve, se avisa: no se degrada a invitado en silencio.
+    if (!rows.length) throw errorHttp(401, 'Sesión vencida o inválida. Vuelve a entrar.');
+    return rows[0];
 }
 
 // ---------------------------------------------------------------------
@@ -553,11 +660,19 @@ async function usuarioOpcional(req) {
 // Solo se publica el frontend: nada de código del servidor ni de la base.
 const PRIVADO = /^\/(server|db|docs|node_modules|\.git)(\/|$)/;
 app.use((req, res, next) => {
-    if (PRIVADO.test(req.path)) return res.status(404).send('No encontrado.');
+    let ruta = req.path;
+    try {
+        // Evita el bypass con %73erver o %2e%67it.
+        ruta = decodeURIComponent(req.path);
+    } catch {
+        return res.status(400).send('Ruta inválida.');
+    }
+    if (PRIVADO.test(ruta.toLowerCase())) return res.status(404).send('No encontrado.');
     next();
 });
 
 app.use(express.static(RAIZ, {
+    dotfiles: 'ignore',
     extensions: ['html'],
     setHeaders: (res, ruta) => {
         if (ruta.endsWith('.js') || ruta.endsWith('.html')) {
@@ -571,6 +686,12 @@ app.use('/api', (req, res) => {
 });
 
 app.use((error, req, res, next) => {
+    if (error.type === 'entity.parse.failed') {
+        return res.status(400).json({ error: 'JSON inválido en el cuerpo de la petición.' });
+    }
+    if (error.type === 'entity.too.large') {
+        return res.status(413).json({ error: 'El cuerpo de la petición es demasiado grande.' });
+    }
     const status = error.status || 500;
     if (status >= 500) console.error('[api]', error);
     res.status(status).json({ error: status >= 500 ? 'Error interno del servidor.' : error.message });
@@ -595,6 +716,9 @@ const servidor = (async () => {
             console.error('[api] Revisa DATABASE_URL o corre: npm run db:schema');
         }
     }
+
+    // Limpieza de sesiones vencidas al arrancar.
+    await consultar('delete from sesiones where expira <= now()').catch(() => {});
 
     return escuchar();
 })();

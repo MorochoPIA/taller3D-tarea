@@ -38,6 +38,12 @@ export const PERMISOS_ESTADO = {
 // Orden natural del proceso, para calcular el siguiente paso.
 const SECUENCIA = ESTADOS;
 
+// Estados que exigen un estado anterior concreto. El admin puede corregir.
+const ANTERIORES_POR_ESTADO = {
+    'Enviado': ['Listo para Entrega'],
+    'Entregado': ['Enviado']
+};
+
 let db = null;
 
 // Hash de demostración. Con backend real la clave la maneja Supabase Auth.
@@ -288,6 +294,19 @@ export function actualizarEstado(ordenId, nuevoEstado, usuario) {
         throw new Error(`El rol ${usuario.rol} no puede pasar una orden a "${nuevoEstado}".`);
     }
     if (nuevoEstado === orden.estado) return orden;
+
+    // Mismas reglas que el backend (server/index.js): sin retrocesos.
+    if (usuario.rol !== 'admin') {
+        const indiceActual = SECUENCIA.indexOf(orden.estado);
+        const indiceNuevo = SECUENCIA.indexOf(nuevoEstado);
+        if (indiceNuevo < indiceActual) {
+            throw new Error('No se puede devolver la orden a un estado anterior.');
+        }
+        const anteriores = ANTERIORES_POR_ESTADO[nuevoEstado];
+        if (anteriores && !anteriores.includes(orden.estado)) {
+            throw new Error(`Para pasar a "${nuevoEstado}" la orden debe estar en "${anteriores.join('" o "')}".`);
+        }
+    }
 
     orden.estado = nuevoEstado;
     orden.historial.push({ estado: nuevoEstado, por: usuario.nombre, fecha: ahora() });

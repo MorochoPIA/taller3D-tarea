@@ -64,11 +64,13 @@ npm run test:api                                   # contra localhost:3000
 BASE=http://127.0.0.1:3100 bash server/test-api.sh # contra otro puerto
 ```
 
-La prueba cubre: salud, cotización, rechazo de medidas inválidas, login bueno y malo,
-pedido de invitado, permiso para verlo, chat del invitado, vinculación al registrarse,
-listado del taller, roles (el operador no lista usuarios), cambio de estado con permisos,
-chat del operador, resumen y cierre de sesión. **24 comprobaciones, todas en verde** el
-2026-12-02 contra PostgreSQL 16 en Docker.
+La prueba cubre: salud, cabeceras, cotización, rechazo de medidas inválidas y de totales
+exagerados, login bueno y malo, usuario inexistente, clave corta, pedido de invitado,
+permisos para verlo, id inválido, token por URL rechazado, chat del invitado, vinculación
+al registrarse, aislamiento entre clientes, roles (el operador no lista usuarios ni crea
+usuarios), transiciones de estado (sin retrocesos, despachador no envía si no está listo),
+chat del operador, resumen, estáticos privados, cierre de sesión y token revocado.
+**55 comprobaciones, todas en verde** el 2026-12-02 contra PostgreSQL 16 en Docker.
 
 ## 4. Endpoints
 
@@ -98,10 +100,24 @@ Todas las respuestas son JSON. La sesión va en `Authorization: Bearer <token>`.
 Notas de seguridad ya aplicadas:
 
 - La clave nunca se guarda ni se devuelve; `scrypt` con sal por usuario.
+- En `sesiones` se guarda solo el **SHA-256** del token. Quien lea la tabla no puede
+  suplantar a nadie. Cerrar sesión borra la fila.
 - El total se recalcula en el servidor. Si mandan `total` en el cuerpo, se ignora.
-- Login y registro tienen límite de intentos en memoria.
-- Un cliente no puede leer ni escribir pedidos de otro; el invitado necesita su token.
+- Límite por IP real (`trust proxy` en Render): login 15/min, registro 10/min, cotizar
+  60/min, crear pedido 10/min, mensajes 20/min. Es en memoria: una sola instancia.
+- Un cliente no puede leer ni escribir pedidos de otro; el invitado necesita su token, y
+  ese token va por la cabecera `X-Invitado-Token`, no por la URL. Al vincular el pedido
+  el token queda anulado.
 - El operador no puede enviar pedidos ni tocar usuarios; el despachador no produce.
+- Los estados solo avanzan para operador y despachador: `Enviado` exige
+  `Listo para Entrega` y `Entregado` exige `Enviado`. El admin corrige cualquier cosa.
+- Ids, cantidades (1 a 1000), medidas (5 a 500 cm), URL del modelo (solo `http(s)`),
+  correo (máx. 160) y clave (8 a 200) se validan en el servidor.
+- Cabeceras `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` y
+  `Cache-Control: no-store` en `/api`. Los directorios `server/`, `db/`, `docs/` y
+  `node_modules/` no se publican.
+- Pendiente: CSP (hay scripts inline y CDNs), rate limit distribuido, verificación de
+  correo y recuperación de clave.
 
 ## 5. Desplegar en Render
 
