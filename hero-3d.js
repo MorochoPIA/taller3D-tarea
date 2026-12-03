@@ -1,10 +1,11 @@
 // ============================================================
 // VISOR 3D DEL HERO
 // ============================================================
-// Seis figuras con el sello KP3D (cubo, esfera, toro, cono, cilindro y
-// octaedro). Se giran con el ratón/dedo y se cambia de figura con los
-// botones de abajo. Three.js se sirve desde `assets/vendor/` para que la
-// portada siga funcionando sin CDN.
+// Seis figuras con el sello KP3D, cada una con forma de objeto cotidiano:
+// caja, balón, dona, pirámide, taza de café y diamante. El título muestra
+// el nombre geométrico y los botones el nombre del objeto. Se giran con el
+// ratón/dedo y se cambia de figura con los botones de abajo. Three.js se
+// sirve desde `assets/vendor/` para que la portada siga funcionando sin CDN.
 //
 // Si WebGL o el módulo fallan, el HTML deja el cubo CSS de respaldo y este
 // archivo simplemente no reemplaza nada.
@@ -12,12 +13,12 @@
 import * as THREE from './assets/vendor/three.module.min.js';
 
 const FIGURAS = [
-    { id: 'cubo', nombre: 'Cubo', repeticiones: [1, 1] },
-    { id: 'esfera', nombre: 'Esfera', repeticiones: [2, 1] },
-    { id: 'toro', nombre: 'Toro', repeticiones: [2, 1] },
-    { id: 'cono', nombre: 'Cono', repeticiones: [2, 1] },
-    { id: 'cilindro', nombre: 'Cilindro', repeticiones: [2, 1] },
-    { id: 'octaedro', nombre: 'Octaedro', repeticiones: [2, 1] }
+    { id: 'cubo', titulo: 'Cubo', objeto: 'Caja', repeticiones: [1, 1] },
+    { id: 'esfera', titulo: 'Esfera', objeto: 'Balón', repeticiones: [2, 1] },
+    { id: 'toro', titulo: 'Toro', objeto: 'Dona', repeticiones: [3, 1] },
+    { id: 'cono', titulo: 'Cono', objeto: 'Pirámide', repeticiones: [4, 1] },
+    { id: 'cilindro', titulo: 'Cilindro', objeto: 'Taza de café', repeticiones: [2, 1] },
+    { id: 'octaedro', titulo: 'Octaedro', objeto: 'Diamante', repeticiones: [4, 2] }
 ];
 
 function temaActual() {
@@ -44,9 +45,9 @@ function paleta(tema) {
         };
 }
 
-// Sello de la marca: marco, rombo y los textos KP3D / KAWA · 3D. Se usa en
-// todas las figuras (el cubo con una repetición por cara) y se redibuja al
-// cambiar de tema.
+// Sello de la marca: marco, rombo y los textos KP3D / KAWA · 3D. El bloque
+// va centrado en la cara para que no se salga en las figuras curvas. Se usa
+// en todas las figuras y se redibuja al cambiar de tema.
 function texturaMarca(pal, repeticiones = [1, 1]) {
     const lado = 512;
     const lienzo = document.createElement('canvas');
@@ -56,27 +57,29 @@ function texturaMarca(pal, repeticiones = [1, 1]) {
     ctx.fillStyle = pal.cara;
     ctx.fillRect(0, 0, lado, lado);
 
+    ctx.globalAlpha = .55;
     ctx.strokeStyle = pal.caraBorde;
-    ctx.lineWidth = 12;
-    ctx.strokeRect(26, 26, lado - 52, lado - 52);
+    ctx.lineWidth = 8;
+    ctx.strokeRect(20, 20, lado - 40, lado - 40);
+    ctx.globalAlpha = 1;
 
     ctx.save();
-    ctx.translate(lado / 2, 170);
+    ctx.translate(lado / 2, 180);
     ctx.rotate(Math.PI / 4);
     ctx.strokeStyle = pal.tinta;
     ctx.lineWidth = 12;
-    ctx.strokeRect(-68, -68, 136, 136);
+    ctx.strokeRect(-70, -70, 140, 140);
     ctx.restore();
 
     ctx.fillStyle = pal.tinta;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 108px "Space Grotesk", Inter, sans-serif';
-    ctx.fillText('KP3D', lado / 2, 356);
+    ctx.font = '700 96px "Space Grotesk", Inter, sans-serif';
+    ctx.fillText('KP3D', lado / 2, 330);
 
     ctx.globalAlpha = .78;
-    ctx.font = '600 30px Inter, sans-serif';
-    ctx.fillText('KAWA · 3D', lado / 2, 434);
+    ctx.font = '600 26px Inter, sans-serif';
+    ctx.fillText('KAWA · 3D', lado / 2, 392);
 
     const textura = new THREE.CanvasTexture(lienzo);
     textura.colorSpace = THREE.SRGBColorSpace;
@@ -90,43 +93,125 @@ function geometriaDe(id) {
     switch (id) {
         case 'esfera': return new THREE.SphereGeometry(1.05, 48, 32);
         case 'toro': return new THREE.TorusGeometry(0.86, 0.34, 24, 64);
-        case 'cono': return new THREE.ConeGeometry(0.98, 1.75, 48);
-        case 'cilindro': return new THREE.CylinderGeometry(0.78, 0.78, 1.65, 48);
-        case 'octaedro': return new THREE.OctahedronGeometry(1.18, 0);
-        default: return new THREE.BoxGeometry(1.65, 1.65, 1.65);
+        case 'cono': {
+            // Pirámide de base cuadrada: cuatro caras con el sello completo.
+            const geometria = new THREE.ConeGeometry(1.08, 1.72, 4);
+            geometria.rotateY(Math.PI / 4);
+            return geometria;
+        }
+        case 'cilindro': return new THREE.CylinderGeometry(0.78, 0.78, 1.6, 48);
+        case 'octaedro': {
+            const geometria = new THREE.OctahedronGeometry(1.18, 0);
+            geometria.scale(1, 1.08, 1);
+            return geometria;
+        }
+        default: return new THREE.BoxGeometry(1.72, 1.5, 1.62);
+    }
+}
+
+function materialMarca(pal, repeticiones) {
+    return new THREE.MeshStandardMaterial({
+        map: texturaMarca(pal, repeticiones),
+        roughness: .42,
+        metalness: .08
+    });
+}
+
+function materialColor(hex) {
+    return new THREE.MeshStandardMaterial({ color: hex, roughness: .38, metalness: .12 });
+}
+
+// Piezas extra que convierten la figura geométrica en el objeto cotidiano.
+function agregarDetalles(figura, malla, pal, geometria) {
+    switch (figura.id) {
+        case 'esfera': {
+            // Costuras de balón.
+            for (const [rx, ry] of [[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]]) {
+                const costura = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.056, 0.012, 6, 96),
+                    materialColor(pal.borde)
+                );
+                costura.rotation.set(rx, ry, 0);
+                costura.userData.tipoColor = 'borde';
+                malla.add(costura);
+            }
+            break;
+        }
+        case 'toro': {
+            // Chispas sobre la dona.
+            const tipos = ['verde', 'azul', 'borde'];
+            for (let i = 0; i < 16; i++) {
+                const ang = (i / 16) * Math.PI * 2;
+                const chispa = new THREE.Mesh(
+                    new THREE.CapsuleGeometry(0.02, 0.055, 4, 8),
+                    materialColor(pal.verde)
+                );
+                chispa.position.set(Math.cos(ang) * 0.86, Math.sin(ang) * 0.86, 0.345);
+                chispa.rotation.set(ang * 1.3, ang * 0.7, ang);
+                chispa.userData.tipoColor = tipos[i % tipos.length];
+                malla.add(chispa);
+            }
+            break;
+        }
+        case 'cilindro': {
+            // Asa, borde y café de la taza. El asa se coloca al lado derecho
+            // de la pose inicial para que la taza se reconozca de una.
+            // Compensa la pose inicial del grupo para que quede al lado derecho.
+            const anguloAsa = 0.62;
+            const asa = new THREE.Mesh(
+                new THREE.TorusGeometry(0.36, 0.08, 14, 40),
+                materialColor(pal.verde)
+            );
+            asa.position.set(Math.cos(anguloAsa) * 0.82, 0.02, Math.sin(anguloAsa) * 0.82);
+            asa.rotation.y = anguloAsa;
+            asa.userData.tipoColor = 'verde';
+            malla.userData.asa = asa;
+            malla.add(asa);
+
+            const borde = new THREE.Mesh(
+                new THREE.TorusGeometry(0.78, 0.035, 10, 64),
+                materialColor(pal.borde)
+            );
+            borde.rotation.x = Math.PI / 2;
+            borde.position.y = 0.8;
+            borde.userData.tipoColor = 'borde';
+            malla.add(borde);
+
+            const cafe = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.72, 0.72, 0.02, 48),
+                materialColor(pal.caraBorde)
+            );
+            cafe.position.y = 0.775;
+            cafe.userData.tipoColor = 'borde';
+            malla.add(cafe);
+            break;
+        }
+    }
+
+    // Contorno de la figura principal.
+    if (figura.id === 'toro') {
+        malla.add(new THREE.LineSegments(
+            new THREE.WireframeGeometry(new THREE.TorusGeometry(0.87, 0.35, 10, 24)),
+            new THREE.LineBasicMaterial({ color: pal.borde, transparent: true, opacity: .22 })
+        ));
+    } else if (figura.id === 'esfera') {
+        malla.add(new THREE.LineSegments(
+            new THREE.WireframeGeometry(new THREE.SphereGeometry(1.055, 18, 12)),
+            new THREE.LineBasicMaterial({ color: pal.borde, transparent: true, opacity: .16 })
+        ));
+    } else {
+        malla.add(new THREE.LineSegments(
+            new THREE.EdgesGeometry(geometria),
+            new THREE.LineBasicMaterial({ color: pal.borde, transparent: true, opacity: .5 })
+        ));
     }
 }
 
 function crearMalla(figura, pal) {
     const geometria = geometriaDe(figura.id);
-    const material = new THREE.MeshStandardMaterial({
-        map: texturaMarca(pal, figura.repeticiones),
-        roughness: .42,
-        metalness: .08
-    });
-
-    const malla = new THREE.Mesh(geometria, material);
+    const malla = new THREE.Mesh(geometria, materialMarca(pal, figura.repeticiones));
     malla.userData.repeticiones = figura.repeticiones;
-
-    let lineas;
-    if (figura.id === 'esfera') {
-        lineas = new THREE.LineSegments(
-            new THREE.WireframeGeometry(new THREE.SphereGeometry(1.055, 18, 12)),
-            new THREE.LineBasicMaterial({ color: pal.borde, transparent: true, opacity: .2 })
-        );
-    } else if (figura.id === 'toro') {
-        lineas = new THREE.LineSegments(
-            new THREE.WireframeGeometry(new THREE.TorusGeometry(0.87, 0.35, 10, 24)),
-            new THREE.LineBasicMaterial({ color: pal.borde, transparent: true, opacity: .22 })
-        );
-    } else {
-        lineas = new THREE.LineSegments(
-            new THREE.EdgesGeometry(geometria),
-            new THREE.LineBasicMaterial({ color: pal.borde, transparent: true, opacity: .5 })
-        );
-    }
-
-    malla.add(lineas);
+    agregarDetalles(figura, malla, pal, geometria);
     return malla;
 }
 
@@ -205,6 +290,15 @@ export function montarHero3D(contenedor) {
     const pista = contenedor.parentElement?.querySelector('.float-note.one');
     if (pista) pista.textContent = 'Arrastra para girar';
 
+    const titulo = contenedor.parentElement?.querySelector('.hero-3d-titulo');
+
+    function actualizarTitulo(figura) {
+        if (titulo) titulo.textContent = figura.titulo;
+        lienzo.setAttribute('aria-label',
+            `Vista 3D de ${figura.objeto}. Arrastra para girarla o usa las flechas del teclado.`);
+    }
+    actualizarTitulo(FIGURAS[0]);
+
     function ajustar() {
         const ancho = contenedor.clientWidth || 1;
         const alto = contenedor.clientHeight || 1;
@@ -221,13 +315,15 @@ export function montarHero3D(contenedor) {
     const controles = document.createElement('div');
     controles.className = 'hero-3d-controles';
     controles.setAttribute('role', 'group');
-    controles.setAttribute('aria-label', 'Elige la figura 3D');
+    controles.setAttribute('aria-label', 'Elige qué quieres crear');
 
     const botones = new Map();
     for (const figura of FIGURAS) {
         const boton = document.createElement('button');
         boton.type = 'button';
-        boton.textContent = figura.nombre;
+        boton.textContent = figura.objeto;
+        boton.title = `${figura.titulo} · ${figura.objeto}`;
+        boton.setAttribute('aria-label', `${figura.objeto} (${figura.titulo})`);
         boton.setAttribute('aria-pressed', String(figura.id === figuraActual));
         boton.addEventListener('click', () => seleccionar(figura.id));
         controles.appendChild(boton);
@@ -257,6 +353,7 @@ export function montarHero3D(contenedor) {
         velX = velY = 0;
         escala = .72;
         actualizarBotones();
+        actualizarTitulo(figura);
     }
 
     // --- Arrastre ---
@@ -317,6 +414,10 @@ export function montarHero3D(contenedor) {
                     material.map.dispose();
                     material.map = texturaMarca(pal, nodo.userData.repeticiones);
                     material.needsUpdate = true;
+                } else if (nodo.userData.tipoColor) {
+                    const tipo = nodo.userData.tipoColor;
+                    material.color.setHex(tipo === 'azul' ? pal.azul
+                        : tipo === 'borde' ? pal.borde : pal.verde);
                 }
             }
         });
@@ -358,6 +459,16 @@ export function montarHero3D(contenedor) {
         }
 
         grupo.rotation.x = Math.max(-1.2, Math.min(1.2, grupo.rotation.x));
+
+        // El asa de la taza se queda al lado derecho y de frente, para que la
+        // figura se reconozca como taza en cualquier momento del giro.
+        const asa = mallaActual?.userData.asa;
+        if (asa) {
+            const giro = grupo.rotation.y;
+            asa.position.set(Math.cos(giro) * 0.82, 0.02, Math.sin(giro) * 0.82);
+            asa.rotation.y = -giro;
+        }
+
         escala += (1 - escala) * .14;
         grupo.scale.setScalar(escala);
         renderer.render(escena, camara);

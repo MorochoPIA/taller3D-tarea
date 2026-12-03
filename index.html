@@ -37,6 +37,9 @@
             --muted: #94a3b8;
             --shadow: 0 12px 40px rgba(0, 0, 0, 0.38);
             --glow: rgba(118, 151, 137, 0.35);
+            --luz-1: rgba(111, 174, 143, 0.2);
+            --luz-2: rgba(127, 168, 201, 0.14);
+            --luz-3: rgba(255, 255, 255, 0.05);
             --fresh: #6fae8f;
             --fresh-bright: #9fd3b8;
             --ok-bg: rgba(74, 222, 128, 0.14);
@@ -63,6 +66,9 @@
             --muted: #445a70;
             --shadow: 0 12px 32px rgba(36, 74, 107, 0.14);
             --glow: rgba(74, 114, 153, 0.2);
+            --luz-1: rgba(47, 143, 99, 0.12);
+            --luz-2: rgba(74, 114, 153, 0.1);
+            --luz-3: rgba(255, 255, 255, 0.72);
             --fresh: #2f8f63;
             --fresh-bright: #1f7a55;
             --ok-bg: #d1eedd;
@@ -77,8 +83,10 @@
             margin: 0;
             background-color: var(--bg);
             background-image:
-                radial-gradient(circle at 12% 18%, var(--glow) 0%, transparent 38%),
-                radial-gradient(circle at 88% 78%, rgba(148, 163, 184, 0.08) 0%, transparent 40%);
+                radial-gradient(1050px 620px at 6% -8%, var(--luz-1), transparent 64%),
+                radial-gradient(920px 560px at 96% 10%, var(--luz-2), transparent 62%),
+                radial-gradient(800px 520px at 48% 110%, var(--luz-3), transparent 66%),
+                linear-gradient(180deg, color-mix(in srgb, var(--bg) 94%, var(--luz-1)), var(--bg) 42%, var(--bg-soft));
             background-attachment: fixed;
             color: var(--text);
             font-family: 'Inter', sans-serif;
@@ -95,7 +103,11 @@
         .section { padding: 88px 0; }
         .section + .section { border-top: 1px solid var(--border); }
         [data-theme="light"] .section + .section { border-top-color: var(--border-strong); }
-        [data-theme="light"] .section--alt { background: var(--bg-soft); }
+        [data-theme="light"] .section--alt {
+            background:
+                radial-gradient(900px 420px at 88% 2%, var(--luz-1), transparent 66%),
+                linear-gradient(180deg, #fbfdff, var(--bg-soft));
+        }
 
         .eyebrow {
             display: inline-flex; align-items: center; gap: 8px;
@@ -169,7 +181,10 @@
 
         .hero-visual {
             position: relative; min-height: 370px; border-radius: 26px;
-            border: 1px solid var(--border); background: var(--surface);
+            border: 1px solid var(--border);
+            background:
+                radial-gradient(120% 95% at 14% -4%, color-mix(in srgb, var(--fresh) 16%, transparent), transparent 58%),
+                linear-gradient(150deg, var(--surface-strong), var(--surface));
             box-shadow: var(--shadow); display: grid; place-items: center; overflow: hidden;
         }
         .hero-visual::before {
@@ -192,6 +207,15 @@
         }
         .hero-3d canvas:active { cursor: grabbing; }
         .hero-3d canvas:focus-visible { outline: 2px solid var(--fresh-bright); outline-offset: -4px; }
+        .hero-3d-titulo {
+            position: absolute; z-index: 3; top: 14px; left: 50%; transform: translateX(-50%);
+            margin: 0; padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+            font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700;
+            letter-spacing: .02em; color: var(--text);
+            background: color-mix(in srgb, var(--surface-strong) 82%, transparent);
+            border: 1px solid var(--border); backdrop-filter: blur(8px);
+            pointer-events: none;
+        }
         .scene { perspective: 700px; width: 150px; height: 150px; position: relative; z-index: 1; }
         .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: gira 18s linear infinite; }
         .face {
@@ -234,9 +258,13 @@
         .float-note.two { top: 16px; right: 18px; }
         @media (max-width: 600px) {
             .float-note.two { display: none; }
-            .hero-visual, .hero-3d { min-height: 330px; }
-            .hero-3d-controles { padding: 4px; gap: 2px; }
-            .hero-3d-controles button { font-size: .63rem; padding: 5px 7px; }
+            .hero-visual, .hero-3d { min-height: 360px; }
+            .hero-3d-titulo { left: auto; right: 14px; transform: none; top: 12px; font-size: .9rem; }
+            .hero-3d-controles {
+                padding: 4px; gap: 2px; flex-wrap: wrap; justify-content: center;
+                border-radius: 18px; overflow: visible;
+            }
+            .hero-3d-controles button { font-size: .62rem; padding: 5px 7px; }
         }
         @media (max-width: 900px) {
             .hero-grid { grid-template-columns: 1fr; gap: 34px; }
@@ -468,6 +496,7 @@
             </div>
             <div class="hero-visual">
                 <span class="float-note one">Diseño 3D</span>
+                <h2 class="hero-3d-titulo" id="hero-3d-titulo">Cubo</h2>
                 <div class="hero-3d" id="hero-3d">
                     <div class="scene" aria-hidden="true">
                         <div class="cube">
