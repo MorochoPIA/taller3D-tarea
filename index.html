@@ -339,32 +339,60 @@
 
         /* ---------- Línea de tiempo ---------- */
         .timeline {
-            list-style: none; margin: 0; padding: 0;
-            display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
-            counter-reset: paso;
+            list-style: none; margin: 0; padding: 0; position: relative;
+            display: grid; grid-template-columns: repeat(6, 1fr);
+        }
+        .timeline::before {
+            content: ''; position: absolute; z-index: 0; top: 43px;
+            left: 8.33%; right: 8.33%; height: 4px; border-radius: 999px;
+            background: linear-gradient(90deg,
+                color-mix(in srgb, var(--fresh) 8%, transparent),
+                var(--fresh) 14%, var(--fresh-bright) 50%, var(--fresh) 86%,
+                color-mix(in srgb, var(--fresh) 8%, transparent));
+            box-shadow: 0 0 18px color-mix(in srgb, var(--fresh) 45%, transparent);
         }
         .timeline li {
-            position: relative; padding: 46px 16px 20px; border-radius: var(--radius);
-            border: 1px solid var(--border); background: var(--surface); min-height: 190px;
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 16px; padding: 0 8px; text-align: center;
         }
-        .timeline li::before {
-            counter-increment: paso; content: '0' counter(paso);
-            position: absolute; top: 14px; left: 16px;
-            font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .78rem;
-            color: var(--fresh-bright); letter-spacing: .06em;
+        .timeline-node {
+            width: 88px; height: 88px; border-radius: 50%;
+            display: grid; place-items: center; color: var(--fresh-bright);
+            border: 2px solid var(--fresh);
+            background:
+                radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--fresh) 20%, transparent), transparent 68%),
+                var(--bg-soft);
+            box-shadow:
+                0 0 0 6px color-mix(in srgb, var(--fresh) 12%, transparent),
+                0 12px 26px color-mix(in srgb, var(--bg) 55%, transparent);
+            transition: transform .2s ease, box-shadow .2s ease;
         }
-        .timeline li::after {
-            content: ''; position: absolute; top: 22px; right: -14px; width: 14px; height: 1px;
-            background: var(--border-strong);
+        .timeline li:hover .timeline-node {
+            transform: translateY(-3px);
+            box-shadow:
+                0 0 0 8px color-mix(in srgb, var(--fresh) 18%, transparent),
+                0 16px 30px color-mix(in srgb, var(--bg) 60%, transparent);
         }
-        .timeline li:last-child::after { display: none; }
-        .timeline .icon { font-size: 1.2rem; margin-bottom: 8px; }
-        .timeline p { font-size: .84rem; margin: 0; }
-        @media (max-width: 980px) { .timeline { grid-template-columns: repeat(3, 1fr); } .timeline li:nth-child(3)::after { display: none; } }
-        @media (max-width: 620px) {
+        .timeline-node svg { width: 42px; height: 42px; }
+        .timeline h3 { font-size: .95rem; margin: 0; max-width: 13ch; }
+        @media (max-width: 900px) {
             .timeline { grid-template-columns: 1fr; }
-            .timeline li { min-height: 0; }
-            .timeline li::after { display: none !important; }
+            .timeline::before {
+                left: 32px; right: auto; top: 44px; bottom: 44px;
+                width: 4px; height: auto;
+                background: linear-gradient(180deg,
+                    color-mix(in srgb, var(--fresh) 8%, transparent),
+                    var(--fresh) 8%, var(--fresh-bright) 50%, var(--fresh) 92%,
+                    color-mix(in srgb, var(--fresh) 8%, transparent));
+            }
+            .timeline li {
+                flex-direction: row; text-align: left;
+                gap: 20px; padding: 10px 0;
+            }
+            .timeline-node { width: 68px; height: 68px; flex: 0 0 68px; }
+            .timeline-node svg { width: 32px; height: 32px; }
+            .timeline h3 { max-width: none; font-size: 1rem; }
         }
 
         /* ---------- Catálogo ---------- */
@@ -445,7 +473,6 @@
         [data-theme="light"] .hero-visual,
         [data-theme="light"] .dashboard-shell { border-color: var(--border-strong); }
         [data-theme="light"] .card,
-        [data-theme="light"] .timeline li,
         [data-theme="light"] .trabajo,
         [data-theme="light"] .dash-card,
         [data-theme="light"] .maps-info { box-shadow: 0 2px 10px rgba(36, 74, 107, 0.06); }
@@ -587,12 +614,74 @@
                 <p>Nosotros llevamos la parte técnica. Tú solo describes, apruebas y recibes.</p>
             </div>
             <ol class="timeline">
-                <li><span class="icon" aria-hidden="true">✍️</span><h3>Exploración IA</h3><p>Escribes tu idea o subes un boceto 2D.</p></li>
-                <li><span class="icon" aria-hidden="true">🎨</span><h3>Personalización</h3><p>Eliges material, color y acabado en lenguaje sencillo.</p></li>
-                <li><span class="icon" aria-hidden="true">🧮</span><h3>Presupuesto</h3><p>Ves el desglose y el tiempo estimado al instante.</p></li>
-                <li><span class="icon" aria-hidden="true">💳</span><h3>Pago flexible</h3><p>Abonas el 50% de anticipo en Bs. o USD.</p></li>
-                <li><span class="icon" aria-hidden="true">🖨️</span><h3>Impresión</h3><p>Sigues cada etapa desde tu panel en vivo.</p></li>
-                <li><span class="icon" aria-hidden="true">📦</span><h3>Calidad y entrega</h3><p>Inspeccionamos, liquidas el resto y recibes.</p></li>
+                <li>
+                    <span class="timeline-node" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M9 18h6"/>
+                            <path d="M10 21h4"/>
+                            <path d="M12 3a6 6 0 0 0-3.7 10.7c.5.4.7 1 .7 1.6V16h6v-.7c0-.6.2-1.2.7-1.6A6 6 0 0 0 12 3Z"/>
+                            <path d="M12 1.2v1.1"/>
+                            <path d="M5.4 4.6l.8.8"/>
+                            <path d="M18.6 4.6l-.8.8"/>
+                        </svg>
+                    </span>
+                    <h3>Exploración IA</h3>
+                </li>
+                <li>
+                    <span class="timeline-node" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M12 21a9 9 0 1 1 0-18c4.8 0 8.8 3.1 8.8 6.9 0 2.5-2 4.1-4.5 4.1h-2.2a1.9 1.9 0 0 0-1.5 3.1c.3.4.4.8.4 1.2 0 1.5-1.2 2.7-3 2.7Z"/>
+                            <circle cx="7.6" cy="10.2" r="1"/>
+                            <circle cx="10.4" cy="6.9" r="1"/>
+                            <circle cx="14.8" cy="6.6" r="1"/>
+                            <circle cx="17.6" cy="9.6" r="1"/>
+                        </svg>
+                    </span>
+                    <h3>Personalización</h3>
+                </li>
+                <li>
+                    <span class="timeline-node" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <rect x="5" y="2.5" width="14" height="19" rx="2.6"/>
+                            <rect x="8" y="5.4" width="8" height="3.2" rx="1"/>
+                            <path d="M8.7 12h.01M12 12h.01M15.3 12h.01M8.7 15.5h.01M12 15.5h.01M15.3 15.5h.01M8.7 19h.01M12 19h.01M15.3 19h.01"/>
+                        </svg>
+                    </span>
+                    <h3>Presupuesto</h3>
+                </li>
+                <li>
+                    <span class="timeline-node" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <rect x="2.5" y="5" width="19" height="14" rx="2.6"/>
+                            <path d="M2.5 10h19"/>
+                            <path d="M6 15h4"/>
+                        </svg>
+                    </span>
+                    <h3>Pago flexible</h3>
+                </li>
+                <li>
+                    <span class="timeline-node" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M5 20V6a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 6v6"/>
+                            <path d="M3 20h18"/>
+                            <path d="M9.4 8.2h5.2"/>
+                            <path d="M12 8.2v2.6"/>
+                            <path d="m9.6 15.4 2.4-2.4 2.4 2.4-2.4 2.4Z"/>
+                        </svg>
+                    </span>
+                    <h3>Impresión</h3>
+                </li>
+                <li>
+                    <span class="timeline-node" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M3.5 8.5 12 3.5l8.5 5v7L12 20.5 3.5 15.5v-7Z"/>
+                            <path d="m3.5 8.5 8.5 5 8.5-5"/>
+                            <path d="M12 13.5v7"/>
+                            <path d="m9.1 15.2 1.7 1.7 3.1-3"/>
+                        </svg>
+                    </span>
+                    <h3>Calidad y entrega</h3>
+                </li>
             </ol>
         </div>
     </section>
