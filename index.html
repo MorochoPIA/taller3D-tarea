@@ -37,6 +37,12 @@
             --muted: #94a3b8;
             --shadow: 0 12px 40px rgba(0, 0, 0, 0.38);
             --glow: rgba(118, 151, 137, 0.35);
+            --fresh: #6fae8f;
+            --fresh-bright: #9fd3b8;
+            --ok-bg: rgba(74, 222, 128, 0.1);
+            --ok-border: rgba(74, 222, 128, 0.34);
+            --ok-text: #a7e8c4;
+            --ok-mark: #4ade80;
             --radius: 18px;
         }
 
@@ -52,11 +58,17 @@
             --accent: #4a7299;
             --accent-bright: #355b7d;
             --accent-deep: #244a6b;
-            --text: #1b2a3a;
-            --text-soft: #40546a;
-            --muted: #5b6f84;
+            --text: #0e1a26;
+            --text-soft: #23364a;
+            --muted: #445a70;
             --shadow: 0 12px 32px rgba(36, 74, 107, 0.14);
             --glow: rgba(74, 114, 153, 0.2);
+            --fresh: #2f8f63;
+            --fresh-bright: #1f7a55;
+            --ok-bg: #e3f2e9;
+            --ok-border: #9ccfb5;
+            --ok-text: #1c5c41;
+            --ok-mark: #237a52;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -88,12 +100,12 @@
         .eyebrow {
             display: inline-flex; align-items: center; gap: 8px;
             font-size: .78rem; font-weight: 700; letter-spacing: .12em;
-            text-transform: uppercase; color: var(--accent-bright);
+            text-transform: uppercase; color: var(--fresh-bright);
             margin-bottom: 14px;
         }
-        .eyebrow::before { content: ''; width: 22px; height: 2px; background: var(--accent); }
+        .eyebrow::before { content: ''; width: 22px; height: 2px; background: var(--fresh); }
         h1 { font-size: clamp(2.3rem, 5.2vw, 4.1rem); letter-spacing: -1.5px; margin: 0 0 18px; }
-        h1 span { color: var(--accent-bright); }
+        h1 span { color: var(--fresh-bright); }
         h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); letter-spacing: -.6px; margin: 0 0 12px; }
         h3 { font-size: 1.05rem; margin: 0 0 8px; }
         p { color: var(--muted); margin: 0 0 16px; }
@@ -118,7 +130,7 @@
             background: var(--surface);
         }
         .brand-name { font-weight: 700; letter-spacing: -.4px; font-size: 1.02rem; white-space: nowrap; }
-        .brand-name span { color: var(--accent-bright); }
+        .brand-name span { color: var(--fresh-bright); }
         .nav { display: flex; gap: 20px; align-items: center; }
         .nav a { font-size: .88rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
         .nav a:hover { color: var(--accent-bright); }
@@ -149,13 +161,13 @@
         .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 30px; }
         .chips { display: flex; flex-wrap: wrap; gap: 10px; }
         .chip {
-            font-size: .8rem; padding: 7px 12px; border-radius: 999px;
-            border: 1px solid var(--border); background: var(--surface); color: var(--text-soft);
+            font-size: .8rem; font-weight: 600; padding: 8px 13px; border-radius: 999px;
+            border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-text);
         }
-        .chip::before { content: '✓'; color: var(--accent-bright); font-weight: 700; margin-right: 7px; }
+        .chip::before { content: '✓'; color: var(--ok-mark); font-weight: 800; margin-right: 7px; }
 
         .hero-visual {
-            position: relative; min-height: 330px; border-radius: 26px;
+            position: relative; min-height: 370px; border-radius: 26px;
             border: 1px solid var(--border); background: var(--surface);
             box-shadow: var(--shadow); display: grid; place-items: center; overflow: hidden;
         }
@@ -164,13 +176,28 @@
             background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
             background-size: 34px 34px; opacity: .28;
         }
+        .hero-visual::after {
+            content: ''; position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%;
+            background: radial-gradient(circle, color-mix(in srgb, var(--fresh) 16%, transparent), transparent 68%);
+            pointer-events: none;
+        }
+        .hero-3d {
+            position: relative; z-index: 1; width: 100%; height: 100%; min-height: 370px;
+            display: grid; place-items: center;
+        }
+        .hero-3d canvas {
+            position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+            cursor: grab; touch-action: none; outline: none;
+        }
+        .hero-3d canvas:active { cursor: grabbing; }
+        .hero-3d canvas:focus-visible { outline: 2px solid var(--fresh-bright); outline-offset: -4px; }
         .scene { perspective: 700px; width: 150px; height: 150px; position: relative; z-index: 1; }
         .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: gira 18s linear infinite; }
         .face {
             position: absolute; inset: 0; display: grid; place-items: center;
             border: 1px solid var(--border-strong); border-radius: 10px;
-            background: color-mix(in srgb, var(--accent) 22%, transparent);
-            color: var(--accent-bright); font-family: 'Space Grotesk', sans-serif; font-size: 2rem;
+            background: color-mix(in srgb, var(--fresh) 22%, transparent);
+            color: var(--fresh-bright); font-family: 'Space Grotesk', sans-serif; font-size: 2rem;
         }
         .face:nth-child(1) { transform: translateZ(75px); }
         .face:nth-child(2) { transform: rotateY(180deg) translateZ(75px); }
@@ -179,13 +206,37 @@
         .face:nth-child(5) { transform: rotateX(90deg) translateZ(75px); }
         .face:nth-child(6) { transform: rotateX(-90deg) translateZ(75px); }
         @keyframes gira { from { transform: rotateX(-18deg) rotateY(0); } to { transform: rotateX(-18deg) rotateY(360deg); } }
+        .hero-3d-controles {
+            position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%);
+            display: flex; gap: 4px; max-width: calc(100% - 24px); padding: 5px;
+            border: 1px solid var(--border-strong); border-radius: 999px;
+            background: color-mix(in srgb, var(--surface) 84%, transparent);
+            backdrop-filter: blur(10px); overflow-x: auto; scrollbar-width: none;
+        }
+        .hero-3d-controles::-webkit-scrollbar { display: none; }
+        .hero-3d-controles button {
+            flex: 0 0 auto; padding: 6px 10px; border: 1px solid transparent; border-radius: 999px;
+            background: transparent; color: var(--muted); font-size: .7rem; font-weight: 700;
+            cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, border-color .18s;
+        }
+        .hero-3d-controles button:hover { color: var(--text); background: var(--surface-strong); }
+        .hero-3d-controles button[aria-pressed="true"] {
+            color: var(--fresh-bright); background: var(--ok-bg);
+            border-color: var(--ok-border);
+        }
         .float-note {
             position: absolute; z-index: 2; font-size: .76rem; font-weight: 600;
             padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
             background: var(--bg-soft); color: var(--text-soft); box-shadow: var(--shadow);
         }
-        .float-note.one { top: 34px; left: 26px; }
-        .float-note.two { bottom: 34px; right: 26px; }
+        .float-note.one { top: 16px; left: 18px; }
+        .float-note.two { top: 16px; right: 18px; }
+        @media (max-width: 600px) {
+            .float-note.two { display: none; }
+            .hero-visual, .hero-3d { min-height: 330px; }
+            .hero-3d-controles { padding: 4px; gap: 2px; }
+            .hero-3d-controles button { font-size: .63rem; padding: 5px 7px; }
+        }
         @media (max-width: 900px) {
             .hero-grid { grid-template-columns: 1fr; gap: 34px; }
             .hero-visual { min-height: 260px; }
@@ -271,7 +322,7 @@
             counter-increment: paso; content: '0' counter(paso);
             position: absolute; top: 14px; left: 16px;
             font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .78rem;
-            color: var(--accent-bright); letter-spacing: .06em;
+            color: var(--fresh-bright); letter-spacing: .06em;
         }
         .timeline li::after {
             content: ''; position: absolute; top: 22px; right: -14px; width: 14px; height: 1px;
@@ -414,12 +465,14 @@
                     <span class="chip">Trazabilidad en vivo</span>
                 </div>
             </div>
-            <div class="hero-visual" aria-hidden="true">
+            <div class="hero-visual">
                 <span class="float-note one">Diseño 3D</span>
-                <div class="scene">
-                    <div class="cube">
-                        <div class="face">K</div><div class="face">3</div><div class="face">D</div>
-                        <div class="face">✦</div><div class="face">◈</div><div class="face">K3</div>
+                <div class="hero-3d" id="hero-3d">
+                    <div class="scene" aria-hidden="true">
+                        <div class="cube">
+                            <div class="face">K</div><div class="face">3</div><div class="face">D</div>
+                            <div class="face">✦</div><div class="face">◈</div><div class="face">K3</div>
+                        </div>
                     </div>
                 </div>
                 <span class="float-note two">Hecho en Barinas</span>
@@ -658,6 +711,11 @@
     import('./galeria.js').then(({ TRABAJOS, montarGaleria }) => {
         montarGaleria(document.getElementById('galeria'), TRABAJOS);
     });
+
+    // Visor 3D del hero. Si Three.js no carga, queda el cubo CSS de respaldo.
+    import('./hero-3d.js')
+        .then(({ montarHero3D }) => montarHero3D(document.getElementById('hero-3d')))
+        .catch((error) => console.warn('El visor 3D no cargó:', error.message));
 </script>
 </body>
 </html>
