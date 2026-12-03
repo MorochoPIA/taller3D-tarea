@@ -39,8 +39,8 @@
             --glow: rgba(118, 151, 137, 0.35);
             --fresh: #6fae8f;
             --fresh-bright: #9fd3b8;
-            --ok-bg: rgba(74, 222, 128, 0.1);
-            --ok-border: rgba(74, 222, 128, 0.34);
+            --ok-bg: rgba(74, 222, 128, 0.14);
+            --ok-border: rgba(74, 222, 128, 0.44);
             --ok-text: #a7e8c4;
             --ok-mark: #4ade80;
             --radius: 18px;
@@ -65,10 +65,10 @@
             --glow: rgba(74, 114, 153, 0.2);
             --fresh: #2f8f63;
             --fresh-bright: #1f7a55;
-            --ok-bg: #e3f2e9;
-            --ok-border: #9ccfb5;
-            --ok-text: #1c5c41;
-            --ok-mark: #237a52;
+            --ok-bg: #d1eedd;
+            --ok-border: #7cc5a2;
+            --ok-text: #0f4a33;
+            --ok-mark: #1c7a53;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -161,8 +161,9 @@
         .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 30px; }
         .chips { display: flex; flex-wrap: wrap; gap: 10px; }
         .chip {
-            font-size: .8rem; font-weight: 600; padding: 8px 13px; border-radius: 999px;
+            font-size: .82rem; font-weight: 600; padding: 8px 14px; border-radius: 999px;
             border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-text);
+            box-shadow: 0 2px 8px rgba(15, 74, 51, .1);
         }
         .chip::before { content: '✓'; color: var(--ok-mark); font-weight: 800; margin-right: 7px; }
 
@@ -483,7 +484,6 @@
     <section class="section section--alt" id="presentacion">
         <div class="wrap">
             <div class="section-head">
-                <span class="eyebrow">Presentación</span>
                 <h2>Un vistazo al taller, en un solo panel</h2>
                 <p>Lo que hacemos, cómo trabajamos y qué puedes esperar desde el primer clic.</p>
             </div>
@@ -554,7 +554,6 @@
     <section class="section" id="proceso">
         <div class="wrap">
             <div class="section-head">
-                <span class="eyebrow">Seis pasos</span>
                 <h2>De la idea a tus manos, sin complicarte</h2>
                 <p>Nosotros llevamos la parte técnica. Tú solo describes, apruebas y recibes.</p>
             </div>
@@ -572,7 +571,6 @@
     <section class="section section--alt" id="catalogo">
         <div class="wrap">
             <div class="section-head">
-                <span class="eyebrow">Lo que fabricamos</span>
                 <h2>Catálogo</h2>
                 <p>Elige el tipo de pieza y entra directo al cotizador con todo listo.</p>
             </div>
@@ -620,7 +618,6 @@
     <section class="section" id="trabajos">
         <div class="wrap">
             <div class="section-head">
-                <span class="eyebrow">Portafolio</span>
                 <h2>Trabajos ya listos</h2>
                 <p>Aquí van las fotos y videos de las piezas que salieron del taller.</p>
             </div>
@@ -632,7 +629,6 @@
     <section class="section section--alt" id="resenas">
         <div class="wrap">
             <div class="section-head">
-                <span class="eyebrow">Ubicación y reseñas</span>
                 <h2>Encuéntranos en Google</h2>
                 <p>La dirección y las reseñas reales viven en Google Maps. Las traemos aquí con el estilo del portal.</p>
             </div>
@@ -641,7 +637,6 @@
                     <iframe id="mapa-google" title="Mapa de KawaProyects3D en Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
                 <div class="maps-info">
-                    <span class="eyebrow">Atención en Barinas</span>
                     <h3>¿Quieres ver dónde estamos y lo que dicen nuestros clientes?</h3>
                     <p>Al abrir el perfil en Google Maps puedes ver la dirección exacta, las reseñas de quienes ya recibieron su pedido y trazas para llegar.</p>
                     <p class="aviso-config" id="aviso-maps">##### Falta la dirección real. Pégala en <code>MAPS_QUERY</code> al final de <code>index.html</code> y pon <code>MAPS_CONFIGURADO = true</code>.</p>
@@ -654,7 +649,6 @@
     <section class="section">
         <div class="wrap">
             <div class="cta-final">
-                <span class="eyebrow">Siguiente paso</span>
                 <h2>¿Ya tienes la idea en mente?</h2>
                 <p>Cuéntanos qué quieres hacer y sal con tu cotización en la mano. Si prefieres hablar primero, también puedes agendar por WhatsApp.</p>
                 <div class="hero-actions">

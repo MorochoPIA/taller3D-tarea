@@ -1,9 +1,10 @@
 // ============================================================
 // VISOR 3D DEL HERO
 // ============================================================
-// Cubo con el sello KP3D, esfera y cuatro figuras más. Se gira con el
-// ratón/dedo y se cambia de figura con los botones de abajo. Three.js se
-// sirve desde `assets/vendor/` para que la portada siga funcionando sin CDN.
+// Seis figuras con el sello KP3D (cubo, esfera, toro, cono, cilindro y
+// octaedro). Se giran con el ratón/dedo y se cambia de figura con los
+// botones de abajo. Three.js se sirve desde `assets/vendor/` para que la
+// portada siga funcionando sin CDN.
 //
 // Si WebGL o el módulo fallan, el HTML deja el cubo CSS de respaldo y este
 // archivo simplemente no reemplaza nada.
@@ -11,12 +12,12 @@
 import * as THREE from './assets/vendor/three.module.min.js';
 
 const FIGURAS = [
-    { id: 'cubo', nombre: 'Cubo', color: 'verde' },
-    { id: 'esfera', nombre: 'Esfera', color: 'verde' },
-    { id: 'toro', nombre: 'Toro', color: 'azul' },
-    { id: 'cono', nombre: 'Cono', color: 'verde' },
-    { id: 'cilindro', nombre: 'Cilindro', color: 'azul' },
-    { id: 'octaedro', nombre: 'Octaedro', color: 'verde' }
+    { id: 'cubo', nombre: 'Cubo', repeticiones: [1, 1] },
+    { id: 'esfera', nombre: 'Esfera', repeticiones: [2, 1] },
+    { id: 'toro', nombre: 'Toro', repeticiones: [2, 1] },
+    { id: 'cono', nombre: 'Cono', repeticiones: [2, 1] },
+    { id: 'cilindro', nombre: 'Cilindro', repeticiones: [2, 1] },
+    { id: 'octaedro', nombre: 'Octaedro', repeticiones: [2, 1] }
 ];
 
 function temaActual() {
@@ -43,8 +44,10 @@ function paleta(tema) {
         };
 }
 
-// Cara del cubo: marco, rombo y el texto KP3D. Se redibuja al cambiar de tema.
-function texturaKP3D(pal) {
+// Sello de la marca: marco, rombo y los textos KP3D / KAWA · 3D. Se usa en
+// todas las figuras (el cubo con una repetición por cara) y se redibuja al
+// cambiar de tema.
+function texturaMarca(pal, repeticiones = [1, 1]) {
     const lado = 512;
     const lienzo = document.createElement('canvas');
     lienzo.width = lienzo.height = lado;
@@ -78,6 +81,8 @@ function texturaKP3D(pal) {
     const textura = new THREE.CanvasTexture(lienzo);
     textura.colorSpace = THREE.SRGBColorSpace;
     textura.anisotropy = 4;
+    textura.wrapS = textura.wrapT = THREE.RepeatWrapping;
+    textura.repeat.set(repeticiones[0] || 1, repeticiones[1] || 1);
     return textura;
 }
 
@@ -94,23 +99,14 @@ function geometriaDe(id) {
 
 function crearMalla(figura, pal) {
     const geometria = geometriaDe(figura.id);
-    const esCubo = figura.id === 'cubo';
-
-    const material = esCubo
-        ? new THREE.MeshStandardMaterial({
-            map: texturaKP3D(pal),
-            roughness: .42,
-            metalness: .08
-        })
-        : new THREE.MeshStandardMaterial({
-            color: figura.color === 'azul' ? pal.azul : pal.verde,
-            roughness: .3,
-            metalness: .18
-        });
+    const material = new THREE.MeshStandardMaterial({
+        map: texturaMarca(pal, figura.repeticiones),
+        roughness: .42,
+        metalness: .08
+    });
 
     const malla = new THREE.Mesh(geometria, material);
-    malla.userData.esCubo = esCubo;
-    malla.userData.colorTipo = figura.color;
+    malla.userData.repeticiones = figura.repeticiones;
 
     let lineas;
     if (figura.id === 'esfera') {
@@ -317,12 +313,10 @@ export function montarHero3D(contenedor) {
             for (const material of materiales) {
                 if (nodo.isLineSegments) {
                     material.color.setHex(pal.borde);
-                } else if (nodo.userData.esCubo) {
-                    if (material.map) material.map.dispose();
-                    material.map = texturaKP3D(pal);
+                } else if (material.map) {
+                    material.map.dispose();
+                    material.map = texturaMarca(pal, nodo.userData.repeticiones);
                     material.needsUpdate = true;
-                } else {
-                    material.color.setHex(nodo.userData.colorTipo === 'azul' ? pal.azul : pal.verde);
                 }
             }
         });
