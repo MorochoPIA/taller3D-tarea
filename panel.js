@@ -6,8 +6,11 @@
 //   operador    → producción: En Cola → Listo para Entrega
 //   despachador → logística: Enviado y Entregado
 //   cliente     → no entra aquí; usa el cotizador
+//
+// Los datos vienen de la API/PostgreSQL o de localStorage, según `config.js`.
 
-import { sesionActual, perfilDe, salir } from './sesion.js';
+import { sesionActual, perfilDe, salir } from './sesion-fachada.js';
+import { detectarModo, mostrarModoDatos } from './config.js';
 import {
     listarOrdenes,
     obtenerOrden,
@@ -20,12 +23,14 @@ import {
     sincronizar,
     ROLES,
     ESTADOS
-} from './datos.js';
+} from './datos-fachada.js';
 
 let usuario = null;
 let sesionGuardada = null;
 let tabActiva = 'pedidos';
 let chatOrdenId = null;
+let ordenesCache = null; // null = error al cargar; [] = sin pedidos
+let cicloRefresco = 0;
 
 const ROLES_STAFF = ['admin', 'operador', 'despachador'];
 
@@ -52,30 +57,47 @@ function dinero(valor) {
 }
 
 function pedidosVisibles() {
-    const todas = listarOrdenes();
+    const todas = ordenesCache || [];
+    if (!usuario) return [];
     if (usuario.rol === 'admin') return todas;
     if (usuario.rol === 'operador') return todas.filter(o => ESTADOS_OPERADOR.includes(o.estado));
     if (usuario.rol === 'despachador') return todas.filter(o => ESTADOS_DESPACHO.includes(o.estado));
     return [];
 }
 
-// Si el admin cambia el rol de esta persona, el panel se entera al refrescar
-// y la saca si dejó de ser personal del taller.
+function irAlCotizador() {
+    window.location.replace('cotizar.html');
+}
+
+// Si el admin cambia el rol de esta persona, en la próxima revalidación se
+// entera y la saca. Lo mismo si la sesión vence.
 function revalidarUsuario() {
-    if (!sesionGuardada) return true;
-    const actualizado = perfilDe(sesionGuardada.user);
-    if (!actualizado || !ROLES_STAFF.includes(actualizado.rol)) {
-        window.location.replace('cotizar.html');
+    if (!usuario || !ROLES_STAFF.includes(usuario.rol)) {
+        irAlCotizador();
         return false;
     }
-    usuario = actualizado;
+    return true;
+}
+
+async function revalidarSesion() {
+    const sesion = await sesionActual();
+    if (!sesion) {
+        irAlCotizador();
+        return false;
+    }
+    sesionGuardada = sesion;
+    usuario = perfilDe(sesion.user);
+    if (!usuario || !ROLES_STAFF.includes(usuario.rol)) {
+        irAlCotizador();
+        return false;
+    }
     return true;
 }
 
 // ------------------------------------------------------------
 // Render principal
 // ------------------------------------------------------------
-function render() {
+async function render() {
     if (!revalidarUsuario()) return;
 
     document.getElementById('panel-usuario').textContent =
@@ -94,9 +116,20 @@ function render() {
         panel.hidden = panel.id !== 'panel-' + tabActiva;
     });
 
+    try {
+        ordenesCache = await listarOrdenes();
+    } catch (error) {
+        if (error.status === 401) {
+            irAlCotizador();
+            return;
+        }
+        ordenesCache = null;
+        console.warn('No se pudieron cargar los pedidos:', error.message);
+    }
+
     renderResumen();
     renderPedidos();
-    if (tabActiva === 'usuarios') renderUsuarios();
+    if (tabActiva === 'usuarios') await renderUsuarios();
 }
 
 function renderResumen() {
@@ -120,7 +153,9 @@ function renderResumen() {
     if (!fragmento.childNodes.length) {
         const vacio = document.createElement('p');
         vacio.className = 'sin-datos';
-        vacio.textContent = 'Sin pedidos visibles para tu rol.';
+        vacio.textContent = ordenesCache === null
+            ? 'No se pudo cargar el resumen. Revisa la conexión con el servidor.'
+            : 'Sin pedidos visibles para tu rol.';
         contenedor.replaceChildren(vacio);
         return;
     }
@@ -130,6 +165,18 @@ function renderResumen() {
 function renderPedidos() {
     const cuerpo = document.getElementById('tabla-pedidos');
     const ordenes = pedidosVisibles();
+
+    if (ordenesCache === null) {
+        const fila = document.createElement('tr');
+        const celda = document.createElement('td');
+        celda.colSpan = 6;
+        celda.className = 'sin-datos';
+        celda.style.textAlign = 'center';
+        celda.textContent = 'No se pudieron cargar los pedidos. Revisa la conexión con el servidor.';
+        fila.appendChild(celda);
+        cuerpo.replaceChildren(fila);
+        return;
+    }
 
     if (!ordenes.length) {
         const fila = document.createElement('tr');
@@ -234,13 +281,17 @@ function renderPedidos() {
     cuerpo.replaceChildren(fragmento);
 }
 
-function moverEstado(ordenId, nuevoEstado) {
+async function moverEstado(ordenId, nuevoEstado) {
     if (!confirm(`¿Pasar la orden #${ordenId} a "${nuevoEstado}"?`)) return;
     try {
         sincronizar();
-        actualizarEstado(ordenId, nuevoEstado, usuario);
-        render();
+        await actualizarEstado(ordenId, nuevoEstado, usuario);
+        await render();
     } catch (error) {
+        if (error.status === 401) {
+            irAlCotizador();
+            return;
+        }
         alert('❌ ' + error.message);
     }
 }
@@ -248,10 +299,28 @@ function moverEstado(ordenId, nuevoEstado) {
 // ------------------------------------------------------------
 // Usuarios (solo admin)
 // ------------------------------------------------------------
-function renderUsuarios() {
+async function renderUsuarios() {
     const cuerpo = document.getElementById('tabla-usuarios');
-    const usuarios = listarUsuarios();
-    const ordenes = listarOrdenes();
+    let usuarios;
+    try {
+        usuarios = await listarUsuarios();
+    } catch (error) {
+        if (error.status === 401) {
+            irAlCotizador();
+            return;
+        }
+        const fila = document.createElement('tr');
+        const celda = document.createElement('td');
+        celda.colSpan = 5;
+        celda.className = 'sin-datos';
+        celda.style.textAlign = 'center';
+        celda.textContent = `No se pudieron cargar los usuarios: ${error.message}`;
+        fila.appendChild(celda);
+        cuerpo.replaceChildren(fila);
+        return;
+    }
+
+    const ordenes = ordenesCache || [];
     const fragmento = document.createDocumentFragment();
 
     usuarios.forEach(u => {
@@ -290,11 +359,15 @@ function renderUsuarios() {
             if (r === u.rol) opt.selected = true;
             selector.appendChild(opt);
         });
-        selector.addEventListener('change', () => {
+        selector.addEventListener('change', async () => {
             try {
-                cambiarRol(u.id, selector.value);
-                render();
+                await cambiarRol(u.id, selector.value);
+                await render();
             } catch (error) {
+                if (error.status === 401) {
+                    irAlCotizador();
+                    return;
+                }
                 alert('❌ ' + error.message);
                 selector.value = u.rol;
             }
@@ -329,13 +402,14 @@ async function crearUsuarioDesdeFormulario(evento) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Error('Correo inválido.');
         if (!/^0\d{3}-?\d{7}$/.test(telefono)) throw new Error('Teléfono inválido. Ejemplo: 0424-1234567.');
         if (!/^\d{7,9}$/.test(cedula)) throw new Error('Cédula inválida: 7 a 9 dígitos.');
-        if (clave.length < 6) throw new Error('La clave debe tener al menos 6 caracteres.');
+        if (clave.length < 8) throw new Error('La clave debe tener al menos 8 caracteres.');
+        if (clave.length > 200) throw new Error('La clave es demasiado larga.');
         if (!ROLES.includes(rol)) throw new Error('Rol inválido.');
 
         await crearUsuario({ nombre, email, telefono, cedula, clave, rol });
         evento.target.reset();
         alert('✅ Usuario creado.');
-        render();
+        await render();
     } catch (error) {
         alert('❌ ' + error.message);
     }
@@ -344,14 +418,26 @@ async function crearUsuarioDesdeFormulario(evento) {
 // ------------------------------------------------------------
 // Chat
 // ------------------------------------------------------------
-function abrirChat(ordenId) {
+async function abrirChat(ordenId) {
     chatOrdenId = ordenId;
-    pintarChat();
+    await pintarChat();
     document.getElementById('modal-chat').classList.add('active');
 }
 
-function pintarChat() {
-    const orden = obtenerOrden(chatOrdenId);
+async function pintarChat() {
+    let orden = (ordenesCache || []).find(o => String(o.id) === String(chatOrdenId));
+    if (!orden) {
+        try {
+            orden = await obtenerOrden(chatOrdenId);
+        } catch (error) {
+            if (error.status === 401) {
+                irAlCotizador();
+                return;
+            }
+            console.warn('No se pudo abrir el chat:', error.message);
+            return;
+        }
+    }
     if (!orden) return;
 
     document.getElementById('chat-titulo').textContent =
@@ -383,15 +469,47 @@ function pintarChat() {
     caja.scrollTop = caja.scrollHeight;
 }
 
-function enviarMensaje() {
+async function enviarMensaje() {
     const entrada = document.getElementById('chat-entrada');
+    const boton = document.getElementById('btn-enviar-chat');
+    if (!entrada) return;
+    if (boton) boton.disabled = true;
     try {
-        agregarMensaje(chatOrdenId, usuario, entrada.value);
+        await agregarMensaje(chatOrdenId, usuario, entrada.value);
         entrada.value = '';
-        pintarChat();
-        render();
+        await render();
+        await pintarChat();
     } catch (error) {
+        if (error.status === 401) {
+            irAlCotizador();
+            return;
+        }
         alert('❌ ' + error.message);
+    } finally {
+        if (boton) boton.disabled = false;
+    }
+}
+
+// ------------------------------------------------------------
+// Refresco en vivo
+// ------------------------------------------------------------
+async function refrescar() {
+    cicloRefresco += 1;
+    try {
+        // Cada ~20 s se confirma la sesión y el rol por si el admin los cambió.
+        if (cicloRefresco % 5 === 0 && !(await revalidarSesion())) return;
+
+        const modal = document.getElementById('modal-chat');
+        if (!modal) return;
+        if (!modal.classList.contains('active')) {
+            sincronizar();
+            await render();
+        } else if (document.activeElement?.id !== 'chat-entrada') {
+            sincronizar();
+            await pintarChat();
+        }
+    } catch (error) {
+        console.warn('No se pudo refrescar el panel:', error.message);
     }
 }
 
@@ -404,12 +522,18 @@ async function iniciar() {
     usuario = sesion ? perfilDe(sesion.user) : null;
 
     if (!usuario || !ROLES_STAFF.includes(usuario.rol)) {
-        window.location.replace('cotizar.html');
+        irAlCotizador();
         return;
     }
 
     document.getElementById('panel-usuario').textContent = `${usuario.nombre} · ${usuario.rol}`;
     document.getElementById('panel-rol').textContent = `Rol: ${usuario.rol}`;
+
+    try {
+        mostrarModoDatos(await detectarModo());
+    } catch (error) {
+        console.warn('No se pudo detectar el modo de datos:', error.message);
+    }
 
     document.querySelectorAll('.tab').forEach(btn => {
         if (btn.dataset.soloAdmin && usuario.rol !== 'admin') {
@@ -440,27 +564,22 @@ async function iniciar() {
         if (e.key === 'Enter') enviarMensaje();
     });
 
-    document.getElementById('btn-salir')?.addEventListener('click', () => {
-        salir();
+    document.getElementById('btn-salir')?.addEventListener('click', async () => {
+        try {
+            await salir();
+        } catch (error) {
+            console.warn('No se pudo cerrar la sesión:', error.message);
+        }
         window.location.href = 'cotizar.html';
     });
 
-    render();
+    await render();
 
     // Refresco suave para ver los mensajes que llegan desde otra pestaña.
     // Con el chat abierto solo se repintan los mensajes, sin tocar lo que se escribe.
-    setInterval(() => {
-        const modal = document.getElementById('modal-chat');
-        if (!modal.classList.contains('active')) {
-            sincronizar();
-            render();
-        } else if (document.activeElement?.id !== 'chat-entrada') {
-            sincronizar();
-            pintarChat();
-        }
-    }, 4000);
+    setInterval(refrescar, 4000);
 
-    // Otra pestaña (el cliente o el admin) cambió datos: se refleja al instante.
+    // Otra pestaña (el cliente o el admin) cambió datos locales: se refleja al instante.
     window.addEventListener('storage', (evento) => {
         if (evento.key !== 'kawa_demo_v1') return;
         sincronizar();

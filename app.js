@@ -1,12 +1,12 @@
-import { entrar, registrar, salir, perfilDe, sesionActual } from './sesion.js';
+import { entrar, registrar, salir, perfilDe, sesionActual } from './sesion-fachada.js';
 import {
     listarOrdenes,
     crearOrden,
     vincularInvitado,
     agregarMensaje,
-    obtenerOrden,
     sincronizar
-} from './datos.js';
+} from './datos-fachada.js';
+import { detectarModo, mostrarModoDatos } from './config.js';
 import {
     optimizarPromptConGemini,
     generarImagen2D,
@@ -26,16 +26,23 @@ let blobImagenSubida = null;
 let blobImagenPreparada = null;
 let urlModeloGenerado = null;
 
-// La sesión es local (modo demostración) o de Supabase Auth, según `sesion.js`.
-// No se guarda ningún perfil ni clave a mano en localStorage.
+// La sesión puede ser local (modo demostración) o contra la API/PostgreSQL,
+// según `config.js`. No se guarda ningún perfil ni clave a mano en localStorage.
 let usuarioActual = null;
 let accionPendiente = null; // Se retoma después de iniciar sesión, sin recargar la página.
 let chatAbierto = null;    // Orden cuyo chat queda desplegado tras enviar un mensaje.
+let pedidosSeq = 0;        // Descarta respuestas viejas al refrescar "Mis Pedidos".
 try {
     const sesion = await sesionActual();
     if (sesion) usuarioActual = perfilDe(sesion.user);
 } catch (error) {
     console.warn('No se pudo restaurar la sesión:', error.message);
+}
+
+try {
+    mostrarModoDatos(await detectarModo());
+} catch (error) {
+    console.warn('No se pudo detectar el modo de datos:', error.message);
 }
 
 // Un invitado puede pedir sin cuenta; al registrarse, sus pedidos se le asocian.
@@ -299,7 +306,8 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         return alert('Correo inválido. Ejemplo: cliente@correo.com');
     }
-    if (clave.length < 6) return alert('La clave debe tener al menos 6 caracteres.');
+    if (clave.length < 8) return alert('La clave debe tener al menos 8 caracteres.');
+    if (clave.length > 200) return alert('La clave es demasiado larga.');
 
     const btn = document.getElementById('btn-auth-action');
     const textoOriginal = modoAuth === 'login' ? 'Entrar' : 'Registrarse';
@@ -334,7 +342,7 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
             }
 
             // Formaliza los pedidos que hizo como invitado en este navegador.
-            const vinculadas = vincularInvitado(tokenInvitado(), resultado.perfil);
+            const vinculadas = await vincularInvitado(tokenInvitado(), resultado.perfil);
             aplicarSesion(resultado.perfil);
             if (vinculadas > 0) {
                 alert(`✅ Cuenta creada. Se formalizaron ${vinculadas} pedido(s) que tenías como invitado.`);
@@ -663,20 +671,29 @@ async function registrarOrden(estadoInicial) {
         const total = calcularCotizacion();
         if (!(total > 0)) throw new Error('Corrige la cotización antes de guardar el pedido.');
         const tipo = document.getElementById('tipo-producto').value;
-        const cantidad = document.getElementById('input-cantidad')?.value || 1;
-        const ancho = document.getElementById('dim-ancho')?.value || '-';
-        const alto = document.getElementById('dim-alto')?.value || '-';
+        const cantidad = Math.min(1000, Math.max(1,
+            Math.trunc(Number(document.getElementById('input-cantidad')?.value) || 1)
+        ));
+        const anchoRaw = document.getElementById('dim-ancho')?.value || '';
+        const altoRaw = document.getElementById('dim-alto')?.value || '';
+        const anchoNum = anchoRaw === '' ? NaN : Number(anchoRaw);
+        const altoNum = altoRaw === '' ? NaN : Number(altoRaw);
+        const ancho = Number.isFinite(anchoNum) ? anchoNum : '-';
+        const alto = Number.isFinite(altoNum) ? altoNum : '-';
         const notasCliente = document.getElementById('parametros-extra')?.value.trim() || '';
         const resumenTecnico = `Cant: ${cantidad} | Medidas: ${ancho}x${alto}cm | ${notasCliente}`;
 
-        const orden = crearOrden({
+        const orden = await crearOrden({
             cliente: usuarioActual,
             invitadoToken: usuarioActual ? null : tokenInvitado(),
             tipo,
             detalle: resumenTecnico,
             urlModelo: urlModeloGenerado,
             total,
-            estado: estadoInicial
+            estado: estadoInicial,
+            cantidad,
+            ancho: Number.isFinite(anchoNum) ? anchoNum : undefined,
+            alto: Number.isFinite(altoNum) ? altoNum : undefined
         });
 
         const pago = dividirPago(total);
@@ -763,13 +780,16 @@ function bloqueChat(orden) {
     boton.type = 'button';
     boton.className = 'btn-secondary';
     boton.textContent = 'Enviar';
-    boton.addEventListener('click', () => {
+    boton.addEventListener('click', async () => {
+        boton.disabled = true;
         try {
-            agregarMensaje(orden.id, usuarioActual, entrada.value);
+            await agregarMensaje(orden.id, usuarioActual, entrada.value);
             chatAbierto = orden.id;
-            cargarMisPedidos();
+            await cargarMisPedidos();
         } catch (error) {
             alert('❌ ' + error.message);
+        } finally {
+            boton.disabled = false;
         }
     });
     entrada.addEventListener('keydown', (e) => {
@@ -781,9 +801,12 @@ function bloqueChat(orden) {
     return caja;
 }
 
-function cargarMisPedidos() {
+async function cargarMisPedidos() {
     const contenedor = document.getElementById('lista-mis-pedidos');
     if (!contenedor) return;
+
+    // Evita que una respuesta vieja pise a una más nueva.
+    const seq = ++pedidosSeq;
 
     // Si el cliente está escribiendo en el chat, se conserva el texto al refrescar.
     const pendiente = capturarChatPendiente();
@@ -796,7 +819,20 @@ function cargarMisPedidos() {
         return;
     }
 
-    const ordenes = listarOrdenes({ clienteId: usuarioActual.id_cliente });
+    let ordenes;
+    try {
+        ordenes = await listarOrdenes({ clienteId: usuarioActual.id_cliente });
+    } catch (error) {
+        if (seq !== pedidosSeq) return;
+        const fallo = document.createElement('p');
+        fallo.style.cssText = 'color:var(--text-muted); text-align:center; margin-top:30px;';
+        fallo.textContent = error.status === 401
+            ? 'Tu sesión venció. Vuelve a entrar para ver tus pedidos.'
+            : `No se pudieron cargar tus pedidos: ${error.message}`;
+        contenedor.replaceChildren(fallo);
+        return;
+    }
+    if (seq !== pedidosSeq) return;
 
     if (!ordenes.length) {
         const vacio = document.createElement('p');
@@ -867,7 +903,7 @@ function cargarMisPedidos() {
         item.append(cabecera, detalle, acciones);
 
         if (chatAbierto === o.id) {
-            item.appendChild(bloqueChat(obtenerOrden(o.id) || o));
+            item.appendChild(bloqueChat(o));
         }
 
         fragmento.appendChild(item);

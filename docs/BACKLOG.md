@@ -273,11 +273,22 @@ romper los IDs ya asignados.
 
 ### KW-053 — Conectar el frontend a la API de PostgreSQL
 - Prioridad: **P0**
-- Pendiente. El backend ya está probado (`server/test-api.sh`, 24 comprobaciones).
-  Falta cambiar `datos.js` por `fetch` y `sesion.js` por el login con token. La demo de
-  `localStorage` se queda hasta después de la presentación; no mezclar ambas fuentes.
-- Criterio de aceptación: dos pestañas (cliente y admin) ven los mismos pedidos, el chat
-  funciona sin recargar y el total que se guarda es el del servidor.
+- Estado: hecho (ADR-011). El frontend elige la fuente al arrancar:
+  - pregunta `GET /api/salud`; si responde `postgresql`, trabaja contra la API;
+  - si no responde, cae a `localStorage` sin romper la demo.
+  - Se puede forzar con la URL: `?datos=api`, `?datos=local` o
+    `?api=https://mi-servicio.onrender.com`.
+- Archivos nuevos: `config.js` (detección y píldora de modo), `api.js` (cliente HTTP,
+  token de sesión en `sessionStorage` y de invitado en `localStorage`),
+  `datos-fachada.js` y `sesion-fachada.js` (misma interfaz asíncrona para ambos modos).
+- `app.js` y `panel.js` ya consumen las fachadas: auth, cotizador, "Mis Pedidos", chat,
+  panel por roles, refresco periódico y manejo de 401.
+- Criterio de aceptación cumplido:
+  - modo API probado con navegador real (CDP): login, pedido de invitado, registro y
+    vinculación, panel admin, chat bidireccional y avance de estado;
+  - modo local probado con dos pestañas: chat y estados siguen sincronizando;
+  - el total guardado es el que calcula el servidor;
+  - `server/test-api.sh` en **59 comprobaciones**, todas en verde.
 
 ### KW-054 — Mover la IA al servidor: Gemini directo y sin filtrar claves
 - Prioridad: **P0**
@@ -313,6 +324,7 @@ romper los IDs ya asignados.
 
 ### KW-059 — Escapar HTML al conectar el frontend
 - Prioridad: **P0** (cuando se haga KW-053)
-- Pendiente. Todo texto que venga de la API (`detalle`, mensajes, nombres) debe pintarse
-  con `textContent` o un escapador. El backend guarda el texto tal cual, así que un
-  `innerHTML` descuidado reabre el XSS que se corrigió en la demo.
+- Estado: hecho con KW-053. Todo texto que viene de la API (`detalle`, mensajes,
+  nombres, estados) se pinta con `textContent` y `document.createElement`; no hay
+  `innerHTML` ni en `app.js` ni en `panel.js`. La búsqueda no encuentra
+  `innerHTML`/`insertAdjacentHTML` en los módulos del frontend.

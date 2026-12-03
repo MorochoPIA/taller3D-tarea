@@ -77,10 +77,10 @@ que guarda gana". Es una demostración, no el sistema en producción.
 
 Aparte de la demo, ya existe la base definitiva: PostgreSQL + API Node/Express en
 `server/`, con el esquema en `db/schema.sql` y la semilla en `db/seed.js`. Se levantó en
-Docker (PostgreSQL 16, puerto 5433) y se probó con `npm run test:api`: **55 comprobaciones
+Docker (PostgreSQL 16, puerto 5433) y se probó con `npm run test:api`: **59 comprobaciones
 en verde**, incluyendo login, aislamiento entre clientes, roles, precio en servidor,
-pedido de invitado, vinculación al registrarse, transiciones de estado, chat y cierre de
-sesión.
+pedido de invitado, vinculación al registrarse, transiciones de estado, borradores, chat y
+cierre de sesión.
 
 Lo que el backend **sí** corrige frente a la demo:
 
@@ -92,14 +92,21 @@ Lo que el backend **sí** corrige frente a la demo:
 - Token de invitado por cabecera (no en la URL), límites de intentos por IP y cabeceras
   de seguridad (`ADR-010`).
 
-Lo que **todavía no** está: el frontend no consume esta API (KW-053), las claves de IA
-siguen leyéndose desde el navegador (KW-054) y los `.GLB` no tienen almacenamiento estable
-(KW-055). La demo de la presentación **no** está conectada a Postgres: son dos mundos
-separados a propósito.
+El frontend **ya consume esta API** cuando está disponible: `config.js` pregunta
+`/api/salud` y `datos-fachada.js`/`sesion-fachada.js` eligen PostgreSQL o
+`localStorage` sin duplicar pantallas (ADR-011). La píldora de abajo a la derecha indica
+el modo. Lo que **todavía no** está: las claves de IA siguen leyéndose desde el navegador
+(KW-054) y los `.GLB` no tienen almacenamiento estable (KW-055). Los pedidos de la demo
+local no se migran a PostgreSQL: son dos fuentes separadas a propósito.
 
 ---
 
 ## Lo que falta
+
+> Nota: esta tabla es del 2026-12-01, cuando el plan era Supabase. El backend
+> PostgreSQL ya existe y está conectado (ADR-009 y ADR-011); las filas que hablan de
+> Supabase se conservan como historia, no como tarea vigente. Lo pendiente real está en
+> `BACKLOG.md` (KW-054 en adelante).
 
 | Motivo | IDs | Qué se necesita |
 |---|---|---|

@@ -232,11 +232,52 @@ Formato:
     10/min, mensajes 20/min. Son en memoria: sirven para una instancia, no para varias.
   - La semilla ya no usa un token de invitado fijo.
 - Consecuencias:
-  - **55 comprobaciones** en `server/test-api.sh`, todas en verde.
+  - **55 comprobaciones** en `server/test-api.sh`, todas en verde (hoy son 59 tras ADR-011).
   - Sigue faltando: CSP (hay scripts inline y CDNs), rate limit distribuido, verificación
     de correo, recuperación de clave y almacenamiento de los `.GLB`.
-  - El frontend **no está conectado** a esta API todavía (KW-053). Cuando se conecte, todo
-    texto que venga del servidor debe insertarse con `textContent`, no `innerHTML`
-    (KW-059).
+  - El frontend **no está conectado** a esta API todavía en el momento de este ADR;
+    eso lo resuelve ADR-011. Todo texto que venga del servidor debe insertarse con
+    `textContent`, no `innerHTML` (KW-059).
 
 
+## ADR-011 — Modo API o local en el mismo frontend
+- Fecha: 2026-12-03
+- Estado: aceptada
+- Contexto: la API con PostgreSQL ya está probada (ADR-009 y ADR-010), pero la
+  presentación no puede depender de que el backend esté encendido: Render Free se duerme
+  y cualquier falla de red dejaría el cotizador inservible. Al mismo tiempo, mantener dos
+  copias del frontend (una con `fetch` y otra con `localStorage`) garantiza que se
+  desincronicen.
+- Decisión:
+  - **Una sola interfaz, dos fuentes.** `datos-fachada.js` y `sesion-fachada.js` exponen
+    las mismas funciones asíncronas que ya usaban `app.js` y `panel.js`; por debajo
+    eligen `api.js` (PostgreSQL) o `datos.js`/`sesion.js` (localStorage).
+  - **Detección automática.** `config.js` pregunta `GET /api/salud` con un tope de 4 s.
+    Si la respuesta dice `base: 'postgresql'`, se usa la API; si no, se usa el modo local.
+    El resultado se cachea para no repetir la pregunta en cada pantalla.
+  - **Modo forzado por URL o por preferencia.** `?datos=api` y `?datos=local` fuerzan el
+    modo solo para esa carga; `?api=<origen>` apunta a otro despliegue (por ejemplo el de
+    Render). La preferencia opcional se guarda en `localStorage`, pero la URL manda.
+  - **Tokens.** El de sesión vive en `sessionStorage` (una sesión por pestaña, igual que
+    la demo) y se manda como `Authorization: Bearer`. El de invitado vive en
+    `localStorage` y viaja en `X-Invitado-Token`, nunca en la URL. Cerrar sesión borra el
+    token del servidor y del navegador.
+  - **Indicador visible.** Una píldora discreta abajo a la derecha muestra
+    "● PostgreSQL" o "● Local (demo)" y expone `document.documentElement.dataset.modoDatos`.
+    Sirve para demostrar en la presentación contra qué se está trabajando.
+  - **Borradores.** `POST /api/ordenes` acepta `estado: 'Borrador'` solo con sesión; el
+    invitado y cualquier otro estado inicial se rechazan. El resto de transiciones las
+    sigue poniendo el taller con `PATCH /api/ordenes/:id/estado`.
+  - **Sin mezcla de datos.** Los pedidos de `localStorage` no se migran a PostgreSQL ni
+    al revés. Cambiar de modo implica recargar la página; cada fuente conserva lo suyo.
+- Consecuencias:
+  - La demo sigue funcionando sin backend y la API se usa cuando está disponible, sin
+    duplicar pantallas.
+  - `server/test-api.sh` sube a **59 comprobaciones** (borrador con sesión, borrador de
+    invitado rechazado y estado inicial inválido).
+  - Probado en navegador real por CDP en los dos modos: login, pedido de invitado,
+    registro con vinculación, panel admin, chat bidireccional y avance de estado.
+  - El token en `sessionStorage` es legible por JavaScript: un XSS podría robarlo. Por eso
+    KW-059 (todo con `textContent`) es obligatorio y KW-058 (CSP) sigue pendiente.
+  - La IA sigue fuera de esta decisión: `ai-3d.js` continúa leyendo claves de Supabase y
+    falla en el navegador (KW-054).

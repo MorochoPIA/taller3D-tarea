@@ -15,8 +15,8 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 - HTML + CSS + JS vanilla, sin build ni dependencias locales.
 - Módulos ESM cargados desde CDN: `@gradio/client`, `model-viewer/3.4.0`.
 - **Backend nuevo: Node + Express + PostgreSQL** (`server/`, `db/`), servido junto al
-  frontend. Probado en local; el frontend todavía usa la demo de `localStorage` (ADR-008)
-  y la conexión es KW-053. Ver `POSTGRES-RENDER.md`.
+  frontend. **El frontend ya lo consume** si está disponible; si no, cae a la demo de
+  `localStorage` (ADR-011). Ver `POSTGRES-RENDER.md`.
 - Supabase quedó descartado (ADR-007): su proyecto está muerto y no se va a recrear.
 - IA: OpenRouter (Gemini 2.5 Flash / Flash Image) y HuggingFace Space `tencent/Hunyuan3D-2.1`.
   El plan es pasar a Gemini directo con claves solo en el servidor (KW-054). Ver
@@ -33,6 +33,10 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 | `auth.js` | Supabase Auth (legado): registro, login, perfil en `clientes` y cierre de sesión |
 | `datos.js` | Capa de datos de la demo en `localStorage` (usuarios, pedidos, chat) |
 | `sesion.js` | Login/registro local con la misma interfaz que `auth.js` |
+| `config.js` | Detección del modo de datos (API o local), `?datos=` / `?api=` y píldora de estado |
+| `api.js` | Cliente HTTP de la API, tokens de sesión e invitado y perfil normalizado |
+| `datos-fachada.js` | Fachada asíncrona: API si responde, `localStorage` si no |
+| `sesion-fachada.js` | Fachada de sesión: API o local con la misma interfaz |
 | `panel.js` | Panel del taller por roles: pedidos, usuarios, estados y chat |
 | `ai-3d.js` | Prompt, imagen 2D, imagen→imagen, modelo 3D, lectura de tokens |
 | `galeria.js` | Configuración y render del portafolio (archivos en `assets/trabajos/`) |
@@ -73,7 +77,8 @@ solo toca `clientes`, `ordenes_trabajo` y `configuracion_api`.
 
 ## Deuda técnica conocida
 
-- El frontend sigue en modo demo (`localStorage`); falta conectarlo a la API (KW-053).
+- El modo demo (`localStorage`) y la API conviven por diseño (ADR-011); no migran datos
+  entre sí. Para producción hay que decidir cuándo se apaga la demo.
 - Sin almacenamiento externo: el modelo 3D queda como URL externa de HuggingFace y el
   disco de Render es efímero (KW-055).
 - Sin Realtime: los cambios de estado se ven al refrescar o por sondeo, no en < 500 ms.

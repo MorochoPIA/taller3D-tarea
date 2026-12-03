@@ -420,9 +420,18 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
         const alto = req.body?.alto == null ? undefined : Number(req.body.alto);
         const detalle = texto(req.body?.detalle, 600);
         const urlModelo = texto(req.body?.urlModelo, 1000) || null;
+        const estado = texto(req.body?.estado, 40) || 'Pendiente de Pago';
 
         if (usuario && !['cliente', 'admin'].includes(usuario.rol)) {
             throw errorHttp(403, 'Solo el cliente o el administrador crean pedidos.');
+        }
+        // El cliente solo puede crear la orden en estos dos estados. Los demás
+        // los pone el taller con PATCH /estado.
+        if (!['Borrador', 'Pendiente de Pago'].includes(estado)) {
+            throw errorHttp(400, 'Estado inicial inválido.');
+        }
+        if (estado === 'Borrador' && !usuario) {
+            throw errorHttp(401, 'Para guardar un borrador necesitas iniciar sesión.');
         }
         if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 1000) {
             throw errorHttp(400, 'La cantidad debe ser un entero entre 1 y 1000.');
@@ -441,7 +450,7 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
                 `insert into ordenes
                     (cliente_id, invitado_token, cliente_nombre, tipo, detalle,
                      ancho_cm, alto_cm, cantidad, url_modelo, total_usd, estado)
-                 values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'Pendiente de Pago')
+                 values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                  returning id`,
                 [
                     usuario ? usuario.id : null,
@@ -453,14 +462,15 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
                     Number.isFinite(alto) ? alto : null,
                     precio.cantidad,
                     urlModelo,
-                    precio.total
+                    precio.total,
+                    estado
                 ]
             );
 
             await cliente.query(
                 `insert into historial_estados (orden_id, estado, por)
-                 values ($1, 'Pendiente de Pago', $2)`,
-                [fila.id, usuario ? usuario.nombre : 'Invitado']
+                 values ($1, $2, $3)`,
+                [fila.id, estado, usuario ? usuario.nombre : 'Invitado']
             );
 
             const { rows: [completa] } = await cliente.query(

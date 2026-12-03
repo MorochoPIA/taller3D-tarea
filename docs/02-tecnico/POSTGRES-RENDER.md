@@ -1,8 +1,8 @@
 # PostgreSQL + Render — cómo levantar y desplegar
 
-Estado: **el backend existe y está probado en local**; el frontend todavía usa
-`localStorage` (ADR-008) para no romper la presentación. La conexión del frontend a esta
-API es el paso siguiente (KW-053).
+Estado: **backend probado y frontend conectado** (ADR-011). El frontend detecta la API
+por `GET /api/salud`; si responde, usa PostgreSQL, y si no, cae a `localStorage` para que
+la demo de la presentación no se rompa.
 
 ## Qué hay
 
@@ -69,8 +69,9 @@ exagerados, login bueno y malo, usuario inexistente, clave corta, pedido de invi
 permisos para verlo, id inválido, token por URL rechazado, chat del invitado, vinculación
 al registrarse, aislamiento entre clientes, roles (el operador no lista usuarios ni crea
 usuarios), transiciones de estado (sin retrocesos, despachador no envía si no está listo),
-chat del operador, resumen, estáticos privados, cierre de sesión y token revocado.
-**55 comprobaciones, todas en verde** el 2026-12-02 contra PostgreSQL 16 en Docker.
+chat del operador, borrador con sesión, borrador de invitado rechazado, resumen, estáticos
+privados, cierre de sesión y token revocado.
+**59 comprobaciones, todas en verde** el 2026-12-03 contra PostgreSQL 16 en Docker.
 
 ## 4. Endpoints
 
@@ -90,7 +91,7 @@ Todas las respuestas son JSON. La sesión va en `Authorization: Bearer <token>`.
 | PATCH | `/api/usuarios/:id/rol` | admin | cambia rol (nunca deja el sistema sin admin) |
 | GET | `/api/ordenes` | sesión | cliente: las suyas; taller: todas |
 | GET | `/api/ordenes/:id` | dueño o taller | detalle con historial y chat |
-| POST | `/api/ordenes` | público (invitado) o cliente | crea pedido; el servidor calcula el total |
+| POST | `/api/ordenes` | público (invitado) o cliente | crea pedido; el servidor calcula el total; `Borrador` solo con sesión |
 | PATCH | `/api/ordenes/:id/estado` | según rol | mueve el pedido (permisos por rol) |
 | POST | `/api/ordenes/vincular` | cliente | adopta pedidos de invitado |
 | GET | `/api/ordenes/:id/mensajes` | dueño o taller | chat del pedido |
@@ -146,22 +147,38 @@ Notas de seguridad ya aplicadas:
 - El disco es efímero: nada de guardar archivos ahí. Los `.GLB` generados necesitan
   almacenamiento externo (pendiente, KW-055).
 
-## 6. Pasar el frontend a la API (pendiente, KW-053)
+## 6. Cómo consume el frontend la API (ADR-011)
 
-El contrato ya está probado. Lo que falta es cambiar `datos.js` por llamadas `fetch` y
-`sesion.js` por el login de la API:
+No hay dos frontends: hay uno solo con dos fuentes intercambiables.
 
-1. `sesion.js`: guardar el token en `localStorage` (o `sessionStorage` si se quiere seguir
-   simulando dos usuarios por pestaña) y mandarlo en `Authorization`.
-2. `datos.js`: sustituir cada función por su endpoint. La interfaz se mantiene:
-   `listarOrdenes`, `crearOrden`, `actualizarEstado`, `agregarMensaje`, etc.
-3. `app.js`: el botón de cotizar puede seguir llamando a `calcularCotizacion()` local para
-   mostrar, pero el total que vale es el que responde `POST /api/ordenes`.
-4. `panel.js`: usar `/api/resumen`, `/api/usuarios` y `/api/ordenes`.
-5. Probar con `npm run test:api` y luego con dos pestañas, igual que la demo.
+| Archivo | Qué hace |
+|---|---|
+| `config.js` | Pregunta `/api/salud` (tope 4 s), elige `api` o `local`, permite forzar por URL y pinta la píldora de modo |
+| `api.js` | Cliente `fetch` de la API; guarda el token de sesión en `sessionStorage` y el de invitado en `localStorage` |
+| `datos-fachada.js` | Misma interfaz que `datos.js`, pero asíncrona: API o local |
+| `sesion-fachada.js` | Misma interfaz que `sesion.js`, pero asíncrona: API o local |
+| `app.js` / `panel.js` | Consumen las fachadas; ya no importan `datos.js` ni `sesion.js` directamente |
 
-Mientras eso no esté hecho, la demo de la presentación sigue siendo `localStorage`.
-No mezclar las dos: un pedido en `localStorage` no aparece en la API ni al revés.
+Cómo alternar sin tocar código:
+
+- `cotizar.html` → automático (API si está arriba).
+- `cotizar.html?datos=local` → demo en `localStorage`, aunque la API esté arriba.
+- `cotizar.html?datos=api` → exige la API; si no responde, las pantallas muestran el
+  error en vez de caer a local.
+- `cotizar.html?api=https://mi-servicio.onrender.com` → apunta a otro origen.
+- La píldora de abajo a la derecha y `document.documentElement.dataset.modoDatos` dicen
+  cuál está activo.
+
+Lo que **no** hace: migrar pedidos entre fuentes. Un pedido creado en `localStorage` no
+aparece en PostgreSQL ni al revés. Cambiar de modo recarga la página y cada fuente
+conserva lo suyo.
+
+Orden recomendado para una instalación nueva:
+
+1. Levantar PostgreSQL y correr `npm run db:schema` + `npm run db:seed`.
+2. `npm start` y abrir `http://127.0.0.1:3000/cotizar.html` (la API sirve el frontend).
+3. Verificar la píldora "● PostgreSQL".
+4. Probar con dos pestañas, igual que la demo, y después `npm run test:api`.
 
 ## 7. Operación
 

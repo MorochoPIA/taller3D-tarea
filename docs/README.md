@@ -43,9 +43,13 @@ no basta.
   `despachador` / `despacho123`, `cliente` / `cliente123`. Cada pestaña mantiene su
   sesión, así que se puede abrir cliente y admin a la vez en el mismo navegador.
 - **Base definitiva (ADR-009):** PostgreSQL propio + API Node/Express en `server/`.
-  Ya está probada en local (`npm run test:api`, 55 comprobaciones) y lista para Render
-  (`render.yaml`). El frontend todavía no la consume: eso es KW-053 y se hace después de
-  la presentación. Guía: `02-tecnico/POSTGRES-RENDER.md`.
+  Probada en local (`npm run test:api`, 59 comprobaciones) y lista para Render
+  (`render.yaml`). Guía: `02-tecnico/POSTGRES-RENDER.md`.
+- **Frontend conectado con retroceso (ADR-011):** `app.js` y `panel.js` usan fachadas
+  asíncronas que eligen API o `localStorage`. Si `GET /api/salud` responde, se trabaja
+  contra PostgreSQL; si no, la demo sigue igual. Se fuerza con `?datos=api` o
+  `?datos=local` (y `?api=<origen>` para otro despliegue). Una píldora abajo a la derecha
+  indica "● PostgreSQL" o "● Local (demo)". Los datos de un modo no se mezclan con el otro.
 - **IA:** texto gratis, imágenes de pago y 3D limitado a ~5 modelos/día en Hugging Face
   gratis. Detalle y claves en `02-tecnico/IA-GEMINI.md`.
 

@@ -133,6 +133,20 @@ if [ "$(json "$TMP/vincular" 'd["vinculadas"]')" -ge 1 ]; then ok "vinculó al m
 peticion GET "/api/ordenes/$ID_INVITADO" "" "$TMP/verViejo" "" "x-invitado-token: $TOKEN_GUEST"
 comprobar 403 "$TMP/verViejo" "el token de invitado deja de servir tras vincular"
 
+peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Borrador sin cuenta","estado":"Borrador"}' "$TMP/borradorInvitado"
+comprobar 401 "$TMP/borradorInvitado" "un invitado no guarda borradores"
+
+peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Borrador del cliente","estado":"Borrador"}' "$TMP/borradorCliente" "$TOKEN_CLIENTE"
+comprobar 201 "$TMP/borradorCliente" "el cliente guarda un borrador"
+if [ "$(json "$TMP/borradorCliente" 'd["orden"]["estado"]')" = "Borrador" ]; then
+    ok "el borrador queda en estado Borrador"
+else
+    mal "el borrador no quedó en Borrador"
+fi
+
+peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Estado inventado","estado":"Entregado"}' "$TMP/estadoInicialMalo" "$TOKEN_CLIENTE"
+comprobar 400 "$TMP/estadoInicialMalo" "rechaza un estado inicial que no es Borrador ni Pendiente de Pago"
+
 # --- Panel del taller -------------------------------------------------
 peticion GET /api/ordenes "" "$TMP/ordenesOp" "$TOKEN_OP"
 comprobar 200 "$TMP/ordenesOp" "operador lista todas las órdenes"
