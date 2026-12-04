@@ -355,16 +355,40 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
     }
 });
 
+const paramsAuth = new URLSearchParams(window.location.search);
+const nextAuth = paramsAuth.get('next');
+const nextAuthSeguro = (() => {
+    if (!nextAuth) return '';
+    try {
+        const url = new URL(nextAuth, window.location.origin);
+        if (url.origin !== window.location.origin) return '';
+        return url.pathname.startsWith('/') ? url.pathname + url.search : '';
+    } catch { return ''; }
+})();
+
 function aplicarSesion(perfil) {
     usuarioActual = perfil;
     document.getElementById('modal-auth')?.classList.remove('active');
     actualizarNavUsuario();
     cargarMisPedidos();
 
+    if (nextAuthSeguro && !window.location.pathname.endsWith(nextAuthSeguro.split('?')[0])) {
+        window.location.href = nextAuthSeguro;
+        return;
+    }
+
     // Si el usuario venía confirmando un pedido, se retoma sin perder lo escrito.
     const pendiente = accionPendiente;
     accionPendiente = null;
     if (typeof pendiente === 'function') pendiente();
+}
+
+const authSolicitado = paramsAuth.get('auth');
+if ((authSolicitado === 'login' || authSolicitado === 'register') && !usuarioActual) {
+    window.abrirModalAuth(
+        authSolicitado === 'register' ? 'register' : 'login',
+        'Inicia sesión o regístrate para continuar con tu pedido.'
+    );
 }
 
 // ==========================================

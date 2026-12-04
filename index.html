@@ -152,6 +152,7 @@
             color: var(--accent-bright); font-size: 1.05rem; display: grid; place-items: center;
         }
         .theme-toggle:hover { border-color: var(--border-strong); background: var(--surface-strong); }
+        .header-auth { display: flex; align-items: center; gap: 8px; }
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
             padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: .92rem;
@@ -159,12 +160,25 @@
             white-space: nowrap;
         }
         .btn:hover { transform: translateY(-2px); }
+        .btn-sm { padding: 9px 14px; font-size: .84rem; border-radius: 10px; }
         .btn-primary { background: var(--accent); color: #06110d; box-shadow: 0 6px 20px var(--glow); }
         [data-theme="light"] .btn-primary { color: #fff; }
         .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
         .btn-outline:hover { background: var(--surface-strong); }
         @media (max-width: 940px) {
             .nav { display: none; }
+        }
+        @media (max-width: 600px) {
+            .header-inner { min-height: 64px; gap: 10px; }
+            .brand-mark { width: 30px; height: 30px; font-size: .9rem; }
+            .brand-name { font-size: .94rem; }
+            .header-auth { gap: 6px; }
+            .header-auth .btn-sm { padding: 8px 10px; font-size: .78rem; }
+            .theme-toggle { width: 34px; height: 34px; font-size: .95rem; }
+        }
+        @media (max-width: 430px) {
+            .brand-name { display: none; }
+            .header-auth .btn-sm { padding: 8px 9px; font-size: .74rem; }
         }
 
         /* ---------- Hero ---------- */
@@ -404,9 +418,12 @@
         }
         .card:hover { transform: translateY(-4px); border-color: var(--border-strong); background: var(--surface-strong); }
         .card-icon {
-            width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-            background: var(--surface-sunken); border: 1px solid var(--border); font-size: 1.2rem; margin-bottom: 18px;
+            width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center;
+            background: linear-gradient(160deg, color-mix(in srgb, var(--fresh) 10%, transparent), var(--surface-sunken));
+            border: 1px solid var(--border); margin-bottom: 18px; color: var(--fresh-bright);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
         }
+        .card-icon .ico-3d { width: 38px; height: 38px; display: block; }
         .card p { font-size: .88rem; flex: 1; }
         .card a { font-size: .86rem; color: var(--accent-bright); font-weight: 700; }
         .card a:hover { text-decoration: underline; }
@@ -477,6 +494,27 @@
         [data-theme="light"] .dash-card,
         [data-theme="light"] .maps-info { box-shadow: 0 2px 10px rgba(36, 74, 107, 0.06); }
 
+        /* ---------- Modal de acceso para pedidos ---------- */
+        .modal-gate {
+            position: fixed; inset: 0; z-index: 100; display: none;
+            place-items: center; padding: 20px;
+            background: rgba(5, 12, 10, 0.62); backdrop-filter: blur(8px);
+        }
+        .modal-gate[aria-hidden="false"] { display: grid; }
+        .modal-gate-card {
+            width: min(100%, 460px); border-radius: 22px; padding: 28px;
+            background: linear-gradient(160deg, var(--surface-strong), var(--surface));
+            border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+        }
+        .modal-gate-card h2 { font-size: 1.45rem; margin-bottom: 10px; }
+        .modal-gate-card p { margin-bottom: 22px; }
+        .modal-gate-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .modal-gate-cerrar {
+            margin-top: 16px; padding: 0; border: 0; background: none; cursor: pointer;
+            color: var(--muted); font-size: .86rem; font-weight: 600;
+        }
+        .modal-gate-cerrar:hover { color: var(--text); text-decoration: underline; }
+
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -499,7 +537,10 @@
             <a href="#resenas">Reseñas y ubicación</a>
         </nav>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar entre modo oscuro y claro" aria-pressed="false" title="Cambiar tema">☾</button>
-        <a class="btn btn-primary" href="cotizar.html">Hacer mi pedido</a>
+        <div class="header-auth">
+            <a class="btn btn-outline btn-sm" href="cotizar.html?auth=login">Iniciar sesión</a>
+            <a class="btn btn-primary btn-sm" href="cotizar.html?auth=register">Registrarse</a>
+        </div>
     </div>
 </header>
 
@@ -511,7 +552,7 @@
                 <h1>Tú lo imaginas,<br><span>nosotros lo creamos.</span></h1>
                 <p class="lead">Convertimos tus ideas, bocetos o repuestos rotos en piezas 3D reales. Escribes lo que quieres, ves el resultado y recibes tu trabajo sin saber diseño CAD.</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="cotizar.html">Empezar mi pedido →</a>
+                    <a class="btn btn-primary" href="cotizar.html" data-gate="pedido">Empezar mi pedido →</a>
                     <a class="btn btn-outline" href="#proceso">Ver cómo funciona</a>
                 </div>
                 <div class="chips" aria-label="Beneficios">
@@ -599,7 +640,7 @@
                                 <span class="dash-tag">Trofeos</span>
                                 <span class="dash-tag">Llaveros</span>
                             </div>
-                            <a class="btn btn-primary" href="cotizar.html">Abrir cotizador →</a>
+                            <a class="btn btn-primary" href="cotizar.html" data-gate="pedido">Abrir cotizador →</a>
                         </div>
                     </div>
                 </div>
@@ -694,40 +735,78 @@
             </div>
             <div class="grid-cards">
                 <article class="card">
-                    <div class="card-icon" aria-hidden="true">💡</div>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg class="ico-3d" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 48V22a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v26" fill="var(--fresh)" fill-opacity=".1" stroke="var(--fresh)" stroke-width="2.2"/>
+                            <path d="M20 48V24a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v24" stroke="var(--fresh-bright)" stroke-width="2.4"/>
+                            <path d="M24 30h16M24 36h10" stroke="var(--accent-bright)" stroke-width="2.2" opacity=".7"/>
+                            <path d="M10 48h44" stroke="var(--fresh)" stroke-width="2.2"/>
+                        </svg>
+                    </span>
                     <h3>Letrero neón flex LED</h3>
                     <p>Tubos de neón sobre base 3D con canaletas y bordes impresos. Ideal para locales y branded.</p>
-                    <a href="cotizar.html?tipo=letrero_neon">Cotizar este producto →</a>
+                    <a href="cotizar.html?tipo=letrero_neon" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
-                    <div class="card-icon" aria-hidden="true">🪧</div>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg class="ico-3d" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 44V24l22-10 22 10v20L32 54 10 44Z" fill="var(--fresh)" fill-opacity=".12" stroke="var(--fresh)" stroke-width="2.2"/>
+                            <path d="M10 24l22 10 22-10M32 34v20" stroke="var(--fresh)" stroke-width="2.2"/>
+                            <path d="M32 14v20" stroke="var(--accent-bright)" stroke-width="2.2" opacity=".55"/>
+                            <path d="M21 29l11 5 11-5" stroke="var(--fresh-bright)" stroke-width="2.4"/>
+                        </svg>
+                    </span>
                     <h3>Letrero PVC / vinil</h3>
                     <p>Letrero plano con vinil impreso y halo de luz indirecta alrededor del borde.</p>
-                    <a href="cotizar.html?tipo=letrero_pvc">Cotizar este producto →</a>
+                    <a href="cotizar.html?tipo=letrero_pvc" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
-                    <div class="card-icon" aria-hidden="true">🔠</div>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg class="ico-3d" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 50h10V22l10-6 10 6v28h10" fill="var(--fresh)" fill-opacity=".1" stroke="var(--fresh)" stroke-width="2.2"/>
+                            <path d="M22 22l10 6 10-6M32 28v22" stroke="var(--fresh-bright)" stroke-width="2.2"/>
+                            <path d="M22 50V22M42 22v28" stroke="var(--accent-bright)" stroke-width="2" opacity=".55"/>
+                        </svg>
+                    </span>
                     <h3>Letras 3D en relieve</h3>
                     <p>Letras extruidas en PLA/PETG, unidas como una sola pieza con profundidad real.</p>
-                    <a href="cotizar.html?tipo=letrero_3d">Cotizar este producto →</a>
+                    <a href="cotizar.html?tipo=letrero_3d" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
-                    <div class="card-icon" aria-hidden="true">🔑</div>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg class="ico-3d" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="32" cy="16" r="5" stroke="var(--accent-bright)" stroke-width="2.2"/>
+                            <path d="M32 21v5" stroke="var(--accent-bright)" stroke-width="2.2"/>
+                            <rect x="20" y="26" width="24" height="28" rx="6" fill="var(--fresh)" fill-opacity=".12" stroke="var(--fresh)" stroke-width="2.2"/>
+                            <path d="M26 35h12M26 41h8" stroke="var(--fresh-bright)" stroke-width="2.2"/>
+                        </svg>
+                    </span>
                     <h3>Llaveros personalizados</h3>
                     <p>Base lisa de 4-5 cm con relieve a color y argolla metálica. Precio por docena.</p>
-                    <a href="cotizar.html?tipo=llavero">Cotizar este producto →</a>
+                    <a href="cotizar.html?tipo=llavero" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
-                    <div class="card-icon" aria-hidden="true">🏆</div>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg class="ico-3d" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M32 10 39 24l15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2 7-14Z" fill="var(--fresh)" fill-opacity=".12" stroke="var(--fresh)" stroke-width="2.2"/>
+                            <path d="M32 18v24M22 42l10 5 10-5" stroke="var(--fresh-bright)" stroke-width="2" opacity=".75"/>
+                        </svg>
+                    </span>
                     <h3>Reconocimientos y trofeos</h3>
                     <p>Piezas 100% 3D o extruidas planas, con base y grabado del nombre del evento.</p>
-                    <a href="cotizar.html?tipo=reconocimiento_3d">Cotizar este producto →</a>
+                    <a href="cotizar.html?tipo=reconocimiento_3d" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
-                    <div class="card-icon" aria-hidden="true">🧩</div>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg class="ico-3d" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 18 32 12l12 6v12l-12 6-12-6V18Z" fill="var(--fresh)" fill-opacity=".14" stroke="var(--fresh)" stroke-width="2.1"/>
+                            <path d="M14 40l12-6 12 6v10l-12 6-12-6V40Z" fill="var(--accent-bright)" fill-opacity=".1" stroke="var(--accent-bright)" stroke-width="2.1"/>
+                            <path d="M26 40l12-6 12 6v10l-12 6-12-6V40Z" fill="var(--fresh-bright)" fill-opacity=".08" stroke="var(--fresh-bright)" stroke-width="2.1"/>
+                        </svg>
+                    </span>
                     <h3>Figuras y diseño compuesto</h3>
                     <p>Repuestos, maquetas, soportes y figuras técnicas con varios colores y relieves.</p>
-                    <a href="cotizar.html?tipo=figura">Cotizar este producto →</a>
+                    <a href="cotizar.html?tipo=figura" data-gate="pedido">Cotizar este producto →</a>
                 </article>
             </div>
         </div>
@@ -770,13 +849,25 @@
                 <h2>¿Ya tienes la idea en mente?</h2>
                 <p>Cuéntanos qué quieres hacer y sal con tu cotización en la mano. Si prefieres hablar primero, también puedes agendar por WhatsApp.</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="cotizar.html">Cotizar mi pieza →</a>
+                    <a class="btn btn-primary" href="cotizar.html" data-gate="pedido">Cotizar mi pieza →</a>
                     <a class="btn btn-outline" href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20agendar%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener">Agendar por WhatsApp</a>
                 </div>
             </div>
         </div>
     </section>
 </main>
+
+<div class="modal-gate" id="modal-gate" aria-hidden="true">
+    <div class="modal-gate-card" role="dialog" aria-modal="true" aria-labelledby="modal-gate-titulo">
+        <h2 id="modal-gate-titulo">Regístrate para hacer tu pedido</h2>
+        <p>Para hacer un pedido debes tener una cuenta. Así puedes guardar tu cotización, dar seguimiento y hablar con el taller.</p>
+        <div class="modal-gate-actions">
+            <a class="btn btn-primary" id="modal-gate-registro" href="cotizar.html?auth=register">Registrarme</a>
+            <a class="btn btn-outline" id="modal-gate-login" href="cotizar.html?auth=login">Ya tengo cuenta</a>
+        </div>
+        <button type="button" class="modal-gate-cerrar" id="modal-gate-cerrar">Seguir viendo la página</button>
+    </div>
+</div>
 
 <footer>
     <div class="wrap footer-inner">
@@ -817,6 +908,46 @@
         document.documentElement.setAttribute('data-theme', nuevo);
         localStorage.setItem('kawa_theme', nuevo);
         sincronizarBoton();
+    });
+
+    // Acceso: los pedidos requieren cuenta. Si ya hay sesión, se pasa directo.
+    const modalGate = document.getElementById('modal-gate');
+    const gateRegistro = document.getElementById('modal-gate-registro');
+    const gateLogin = document.getElementById('modal-gate-login');
+    const gateCerrar = document.getElementById('modal-gate-cerrar');
+
+    function cerrarGate() {
+        modalGate.setAttribute('aria-hidden', 'true');
+    }
+    function abrirGate(destino) {
+        const next = encodeURIComponent(destino || 'cotizar.html');
+        gateRegistro.href = `cotizar.html?auth=register&next=${next}`;
+        gateLogin.href = `cotizar.html?auth=login&next=${next}`;
+        modalGate.setAttribute('aria-hidden', 'false');
+        gateRegistro.focus();
+    }
+    gateCerrar.addEventListener('click', cerrarGate);
+    modalGate.addEventListener('click', (e) => {
+        if (e.target === modalGate) cerrarGate();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalGate.getAttribute('aria-hidden') === 'false') cerrarGate();
+    });
+
+    let sesionActiva = false;
+    try {
+        const { sesionActual } = await import('./sesion-fachada.js');
+        sesionActiva = !!(await sesionActual());
+    } catch (error) {
+        console.warn('No se pudo verificar la sesión:', error.message);
+    }
+
+    document.querySelectorAll('a[data-gate="pedido"]').forEach((enlace) => {
+        enlace.addEventListener('click', (e) => {
+            if (sesionActiva) return;
+            e.preventDefault();
+            abrirGate(enlace.getAttribute('href') || 'cotizar.html');
+        });
     });
 
     // Galería: los archivos se definen en galeria.js
