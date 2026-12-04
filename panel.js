@@ -269,7 +269,7 @@ function renderPedidos() {
         const chat = document.createElement('button');
         chat.type = 'button';
         chat.className = 'btn-chat';
-        chat.textContent = `💬 ${o.mensajes.length}`;
+        chat.textContent = `Mensajes (${o.mensajes.length})`;
         chat.title = 'Ver mensajes con el cliente';
         chat.addEventListener('click', () => abrirChat(o.id));
         acciones.appendChild(chat);
@@ -292,7 +292,7 @@ async function moverEstado(ordenId, nuevoEstado) {
             irAlCotizador();
             return;
         }
-        alert('❌ ' + error.message);
+        alert('Error: ' + error.message);
     }
 }
 
@@ -368,7 +368,7 @@ async function renderUsuarios() {
                     irAlCotizador();
                     return;
                 }
-                alert('❌ ' + error.message);
+                alert('Error: ' + error.message);
                 selector.value = u.rol;
             }
         });
@@ -408,10 +408,10 @@ async function crearUsuarioDesdeFormulario(evento) {
 
         await crearUsuario({ nombre, email, telefono, cedula, clave, rol });
         evento.target.reset();
-        alert('✅ Usuario creado.');
+        alert('Usuario creado.');
         await render();
     } catch (error) {
-        alert('❌ ' + error.message);
+        alert('Error: ' + error.message);
     }
 }
 
@@ -484,7 +484,7 @@ async function enviarMensaje() {
             irAlCotizador();
             return;
         }
-        alert('❌ ' + error.message);
+        alert('Error: ' + error.message);
     } finally {
         if (boton) boton.disabled = false;
     }

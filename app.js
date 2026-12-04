@@ -171,7 +171,7 @@ function finalizarProgreso(exito, mensajeFinal) {
     const status = document.getElementById('status-ia');
 
     if (loader) loader.classList.remove('active');
-    if (status) status.textContent = (exito ? '✅ ' : '❌ ') + mensajeFinal;
+    if (status) status.textContent = (exito ? '' : 'Error: ') + mensajeFinal;
 
     if (exito && fill && pct && tiempo) {
         fill.style.width = '100%';
@@ -207,7 +207,7 @@ function detenerIntervalo() {
 // 3. SESIÓN Y NAVEGACIÓN
 // ==========================================
 // El panel del taller ya no carga este módulo: usa `panel.js`.
-const areaUsuario = document.getElementById('nav-user-area');
+const areaUsuario = document.getElementById('nav-sesion');
 
 function actualizarNavUsuario() {
     if (!areaUsuario) return;
@@ -335,7 +335,7 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
 
             const resultado = await registrar({ email, clave, nombre, telefono, cedula });
             if (resultado.requiereConfirmacion) {
-                alert('📧 Cuenta creada. Revisa tu correo y confirma la cuenta antes de entrar.');
+                alert('Cuenta creada. Revisa tu correo y confirma la cuenta antes de entrar.');
                 btn.textContent = textoOriginal;
                 btn.disabled = false;
                 return;
@@ -345,11 +345,11 @@ document.getElementById('btn-auth-action')?.addEventListener('click', async () =
             const vinculadas = await vincularInvitado(tokenInvitado(), resultado.perfil);
             aplicarSesion(resultado.perfil);
             if (vinculadas > 0) {
-                alert(`✅ Cuenta creada. Se formalizaron ${vinculadas} pedido(s) que tenías como invitado.`);
+                alert(`Cuenta creada. Se formalizaron ${vinculadas} pedido(s) que tenías como invitado.`);
             }
         }
     } catch (error) {
-        alert('❌ ' + error.message);
+        alert('Error: ' + error.message);
         btn.textContent = textoOriginal;
         btn.disabled = false;
     }
@@ -409,11 +409,33 @@ window.switchTab = function (tabName) {
     }
 };
 
+function sincronizarCatalogo(tipo) {
+    document.querySelectorAll('.producto-card[data-tipo]').forEach((card) => {
+        const activo = card.dataset.tipo === tipo;
+        card.classList.toggle('activo', activo);
+        card.setAttribute('aria-checked', String(activo));
+    });
+}
+
+function montarCatalogoProductos() {
+    const selector = document.getElementById('tipo-producto');
+    if (!selector) return;
+    document.querySelectorAll('.producto-card[data-tipo]').forEach((card) => {
+        card.addEventListener('click', () => {
+            selector.value = card.dataset.tipo;
+            sincronizarCatalogo(card.dataset.tipo);
+            calcularCotizacion();
+        });
+    });
+    sincronizarCatalogo(selector.value);
+}
+
 function calcularCotizacion() {
     const tipoSelect = document.getElementById('tipo-producto');
     if (!tipoSelect) return 0;
 
     const tipo = tipoSelect.value;
+    sincronizarCatalogo(tipo);
     const nota = document.getElementById('nota-precio');
     const camposDim = document.querySelectorAll('.campo-dim');
     const totalEl = document.getElementById('precio-total');
@@ -437,7 +459,7 @@ function calcularCotizacion() {
         totalUsd = precioUnit * cantidad;
         if (nota) {
             nota.textContent = cantidad >= 12
-                ? `🎉 Precio por docena aplicado: $2.20 USD c/u (Tamaño estándar 4-5 cm).`
+                ? `Precio por docena aplicado: $2.20 USD c/u (Tamaño estándar 4-5 cm).`
                 : `Tamaño estándar 4-5 cm ($3.00 c/u). A partir de 12 unidades baja a $2.20 c/u.`;
         }
     } else if (tipo === 'reconocimiento_3d' || tipo === 'reconocimiento_2d') {
@@ -526,6 +548,7 @@ function montarIdeasRapidas() {
     contenedor.replaceChildren(fragmento);
 }
 montarIdeasRapidas();
+montarCatalogoProductos();
 
 function mostrarPreview2D(url) {
     const placeholder = document.getElementById('placeholder-2d');
@@ -553,12 +576,12 @@ document.getElementById('input-imagen-cliente')?.addEventListener('change', (e) 
 
     if (!TIPOS_IMG_PERMITIDOS.includes(archivo.type)) {
         e.target.value = '';
-        if (status) status.textContent = '❌ Formato no permitido. Usa una imagen JPG, PNG o WebP.';
+        if (status) status.textContent = 'Formato no permitido. Usa una imagen JPG, PNG o WebP.';
         return;
     }
     if (archivo.size > MAX_IMG_BYTES) {
         e.target.value = '';
-        if (status) status.textContent = '❌ La imagen pesa más de 5 MB. Usa un archivo más pequeño.';
+        if (status) status.textContent = 'La imagen pesa más de 5 MB. Usa un archivo más pequeño.';
         return;
     }
 
@@ -567,7 +590,7 @@ document.getElementById('input-imagen-cliente')?.addEventListener('change', (e) 
     mostrarPreview2D(URL.createObjectURL(archivo));
     if (btnLimpiar) btnLimpiar.style.display = 'inline-block';
     if (status) {
-        status.textContent = '📎 Logo cargado. Pulsa "✨ Preparar Diseño 2D" para que Gemini lo adapte al producto.';
+        status.textContent = 'Logo cargado. Pulsa "Preparar diseño 2D" para que Gemini lo adapte al producto.';
     }
 });
 
@@ -616,7 +639,7 @@ document.getElementById('btn-generar-2d')?.addEventListener('click', async () =>
                 (msg) => setHitoProgreso(55, msg, 18)
             );
             mostrarPreview2D(URL.createObjectURL(blobImagenPreparada));
-            finalizarProgreso(true, 'Logo adaptado y listo. Ahora puedes pulsar "🧊 Convertir a 3D".');
+            finalizarProgreso(true, 'Logo adaptado y listo. Ahora puedes pulsar "Convertir a 3D".');
         } else {
             const promptPulido = await optimizarPromptConGemini(
                 promptCliente,
@@ -631,7 +654,7 @@ document.getElementById('btn-generar-2d')?.addEventListener('click', async () =>
                 (msg) => setHitoProgreso(68, msg, 18)
             );
             mostrarPreview2D(URL.createObjectURL(blobImagenPreparada));
-            finalizarProgreso(true, 'Boceto 2D listo. Si te gusta, pulsa "🧊 Convertir a 3D".');
+            finalizarProgreso(true, 'Boceto 2D listo. Si te gusta, pulsa "Convertir a 3D".');
         }
     } catch (err) {
         finalizarProgreso(false, err.message);
@@ -722,8 +745,8 @@ async function registrarOrden(estadoInicial) {
 
         const pago = dividirPago(total);
         const msg = estadoInicial === ESTADOS_ORDEN.BORRADOR
-            ? `💾 Cotización #${orden.id} guardada en "Mis Pedidos" para cuando decidas concretarla.`
-            : `✅ Pedido #${orden.id} registrado como "Pendiente de Pago".\n\n` +
+            ? `Cotización #${orden.id} guardada en "Mis pedidos" para cuando decidas concretarla.`
+            : `Pedido #${orden.id} registrado como "Pendiente de Pago".\n\n` +
               `Total: $${total.toFixed(2)} USD\n` +
               `Anticipo para arrancar (50%): $${pago.anticipo} USD\n` +
               `Saldo al entregar (50%): $${pago.saldo} USD\n\n` +
@@ -742,7 +765,7 @@ async function registrarOrden(estadoInicial) {
         cargarMisPedidos();
         switchTab('pedidos');
     } catch (error) {
-        alert('❌ Error al guardar: ' + error.message);
+        alert('Error al guardar: ' + error.message);
     } finally {
         if (btnConfirmar) btnConfirmar.disabled = false;
         if (btnBorrador) btnBorrador.disabled = false;
@@ -811,7 +834,7 @@ function bloqueChat(orden) {
             chatAbierto = orden.id;
             await cargarMisPedidos();
         } catch (error) {
-            alert('❌ ' + error.message);
+            alert('Error: ' + error.message);
         } finally {
             boton.disabled = false;
         }
@@ -906,7 +929,7 @@ async function cargarMisPedidos() {
         const botonChat = document.createElement('button');
         botonChat.type = 'button';
         botonChat.className = 'btn-secondary';
-        botonChat.textContent = `💬 Mensajes (${o.mensajes.length})`;
+        botonChat.textContent = `Mensajes (${o.mensajes.length})`;
         botonChat.addEventListener('click', () => {
             chatAbierto = chatAbierto === o.id ? null : o.id;
             cargarMisPedidos();
