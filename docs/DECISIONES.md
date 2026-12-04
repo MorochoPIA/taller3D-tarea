@@ -332,3 +332,39 @@ Formato:
     errores de consola ni desbordes a 1366, 1024, 768 y 390 px.
   - Pendiente: la foto subida pesa hasta ~900 KB por producto y viaja en cada listado;
     si el catálogo crece conviene moverla a un bucket (KW-055).
+
+
+## ADR-013 — Pantalla de acceso propia y admin fuera del cotizador
+- Fecha: 2026-12-04
+- Estado: aceptada
+- Contexto: el acceso vivía dentro del cotizador (`cotizar.html?auth=login`). Eso obligaba
+  al admin a cargar una pantalla que no usa y hacía que "Entrar" pareciera parte del
+  pedido. El panel del taller además tenía un enlace "Cotizador" que repetía la entrada
+  al mismo sitio.
+- Decisión:
+  - **`login.html` independiente.** Página de acceso normal con correo, clave, registro
+    (nombre, teléfono y cédula) y cuentas de demostración. Usa `sesion-fachada.js` y
+    `datos-fachada.js`, así que funciona igual en modo API y local.
+  - **Destino según rol.** Al entrar:
+    - `admin`, `operador` y `despachador` → `taller.html`;
+    - `cliente` → el `next` pedido (solo rutas internas y nunca el panel) o
+      `cotizar.html`.
+    - El admin ignora `next`: aunque el enlace pida el cotizador, termina en el taller.
+  - **El admin no ve el cotizador.** `app.js` redirige a `taller.html` si detecta una
+    sesión de admin al cargar, y `aplicarSesion` hace lo mismo después del login. Los
+    enlaces viejos `cotizar.html?auth=login` y `?auth=register` se redirigen a
+    `login.html` conservando el destino.
+  - **Acceso desde el sitio.** Los botones del encabezado de `index.html` y el modal de
+    pedido apuntan a `login.html` (con `modo=registro` y `next` cuando corresponde).
+    El botón "Entrar" del cotizador también es un enlace normal, no un modal.
+  - **Panel sin cotizador.** Se quita el enlace "Cotizador" del encabezado de
+    `taller.html`. Si la sesión vence, el rol deja de ser de taller o el usuario sale,
+    `panel.js` redirige a `login.html`, no al cotizador.
+- Consecuencias:
+  - El cliente sigue usando `cotizar.html`; el personal entra por `login.html` y trabaja
+    en `taller.html`.
+  - Un admin ya no puede previsualizar el cotizador con su sesión; si se necesita, hay
+    que hacerlo en una pestaña de invitado o con una cuenta de cliente.
+  - Probado por CDP en modo API y local: login de admin, operador y cliente, registro,
+    `next`, logout del panel, enlace viejo `?auth=login`, admin abriendo el cotizador y
+    cliente intentando abrir el taller. Sin errores de consola ni desbordes a 390 px.

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KawaProyects3D | Entrar</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        :root {
+            color-scheme: dark;
+            --bg: #0a1110;
+            --bg-soft: #0d1715;
+            --surface: rgba(255,255,255,0.04);
+            --surface-strong: rgba(255,255,255,0.07);
+            --surface-sunken: rgba(0,0,0,0.32);
+            --border: rgba(118,151,137,0.22);
+            --border-strong: rgba(118,151,137,0.45);
+            --accent: #769789;
+            --accent-bright: #95baaa;
+            --accent-deep: #557265;
+            --text: #f8fafc;
+            --text-soft: #dbe7e1;
+            --muted: #94a39c;
+            --danger: #f87171;
+            --ok: #4ade80;
+            --shadow: 0 24px 70px rgba(0,0,0,0.55);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh; display: grid; place-items: center; padding: 28px 16px;
+            font-family: 'Inter', system-ui, sans-serif; color: var(--text);
+            background:
+                radial-gradient(circle at 12% 8%, rgba(118,151,137,0.16), transparent 42%),
+                radial-gradient(circle at 88% 92%, rgba(85,114,101,0.18), transparent 46%),
+                linear-gradient(160deg, var(--bg-soft), var(--bg));
+        }
+        .caja {
+            width: min(100%, 430px); background: var(--surface); border: 1px solid var(--border);
+            border-radius: 22px; padding: 30px 28px; box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+        .marca { display: flex; align-items: baseline; gap: 8px; text-decoration: none; margin-bottom: 22px; }
+        .marca .k3 {
+            display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px;
+            background: linear-gradient(135deg, var(--accent-bright), var(--accent-deep));
+            color: #08110d; font: 700 0.95rem 'Space Grotesk', sans-serif;
+        }
+        .marca strong { font: 700 1.05rem 'Space Grotesk', sans-serif; color: var(--text); letter-spacing: .4px; }
+        .marca strong span { color: var(--accent-bright); }
+        h1 { font: 700 1.55rem 'Space Grotesk', sans-serif; margin-bottom: 6px; }
+        .sub { color: var(--muted); font-size: .87rem; line-height: 1.5; margin-bottom: 20px; }
+        label { display: block; font-size: .78rem; font-weight: 600; color: var(--text-soft); margin: 14px 0 6px; }
+        input {
+            width: 100%; padding: 12px 14px; border-radius: 11px; font-family: inherit; font-size: .92rem;
+            background: var(--surface-sunken); border: 1px solid var(--border); color: var(--text);
+            outline: none; transition: border-color .18s, box-shadow .18s;
+        }
+        input::placeholder { color: #6b7b74; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(118,151,137,0.16); }
+        .boton {
+            width: 100%; margin-top: 22px; padding: 13px 16px; border: none; border-radius: 11px;
+            font: 700 .94rem 'Space Grotesk', sans-serif; cursor: pointer;
+            background: linear-gradient(135deg, var(--accent-bright), var(--accent-deep)); color: #08110d;
+        }
+        .boton:hover { filter: brightness(1.06); }
+        .boton:disabled { opacity: .55; cursor: wait; }
+        .aviso {
+            margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: .82rem; line-height: 1.45;
+            background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.35); color: #fecaca;
+        }
+        .aviso[hidden] { display: none; }
+        .cambio { text-align: center; margin-top: 18px; font-size: .85rem; color: var(--muted); }
+        .cambio a { color: var(--accent-bright); font-weight: 600; text-decoration: none; }
+        .cambio a:hover { text-decoration: underline; }
+        .volver { display: block; text-align: center; margin-top: 16px; font-size: .82rem; color: var(--muted); text-decoration: none; }
+        .volver:hover { color: var(--text-soft); }
+        .demo { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+        .demo p { font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 10px; }
+        .demo-botones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .demo-botones button {
+            padding: 9px 8px; border-radius: 9px; font-family: inherit; font-size: .78rem; cursor: pointer;
+            background: var(--surface-strong); border: 1px solid var(--border); color: var(--text-soft);
+        }
+        .demo-botones button:hover { border-color: var(--border-strong); color: var(--text); }
+        @media (max-width: 440px) {
+            .caja { padding: 24px 20px; border-radius: 18px; }
+            .demo-botones { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="caja">
+        <a class="marca" href="index.html">
+            <span class="k3" aria-hidden="true">K3</span>
+            <strong>KAWA<span>PROYECTS3D</span></strong>
+        </a>
+
+        <h1 id="titulo">Entrar</h1>
+        <p class="sub" id="subtitulo">Accede para ver tus pedidos, guardar cotizaciones y hablar con el taller.</p>
+
+        <p class="aviso" id="aviso" role="alert" hidden></p>
+
+        <form id="form-acceso" novalidate>
+            <div id="campos-registro" hidden>
+                <label for="nombre">Nombre completo</label>
+                <input id="nombre" type="text" autocomplete="name" minlength="3" maxlength="80" placeholder="Ej: María Pérez">
+
+                <label for="telefono">Teléfono (WhatsApp)</label>
+                <input id="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej: 0424-1234567">
+
+                <label for="cedula">Cédula de identidad</label>
+                <input id="cedula" type="text" inputmode="numeric" maxlength="9" placeholder="Ej: 30099859">
+            </div>
+
+            <label for="email">Correo electrónico</label>
+            <input id="email" type="email" autocomplete="email" maxlength="120" placeholder="Ej: cliente@correo.com" required>
+
+            <label for="clave">Clave</label>
+            <input id="clave" type="password" autocomplete="current-password" minlength="8" maxlength="64" placeholder="Mínimo 8 caracteres" required>
+
+            <button class="boton" id="btn-acceder" type="submit">Entrar</button>
+        </form>
+
+        <p class="cambio">
+            <span id="texto-cambio">¿No tienes cuenta?</span>
+            <a href="login.html?modo=registro" id="enlace-cambio">Regístrate</a>
+        </p>
+        <a class="volver" href="index.html">← Volver al inicio</a>
+
+        <div class="demo" id="demo-cuentas">
+            <p>Modo demostración · cuentas locales</p>
+            <div class="demo-botones">
+                <button type="button" data-email="admin@kawa.local" data-clave="admin123">Admin</button>
+                <button type="button" data-email="operador@kawa.local" data-clave="operador123">Operador</button>
+                <button type="button" data-email="despachador@kawa.local" data-clave="despacho123">Despachador</button>
+                <button type="button" data-email="cliente@kawa.local" data-clave="cliente123">Cliente</button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { entrar, registrar, perfilDe, sesionActual } from './sesion-fachada.js';
+        import { vincularInvitado } from './datos-fachada.js';
+        import { detectarModo, mostrarModoDatos } from './config.js';
+
+        const ROLES_STAFF = ['admin', 'operador', 'despachador'];
+        const params = new URLSearchParams(location.search);
+        const aviso = document.getElementById('aviso');
+        const form = document.getElementById('form-acceso');
+        const btn = document.getElementById('btn-acceder');
+        const camposRegistro = document.getElementById('campos-registro');
+        const enlaceCambio = document.getElementById('enlace-cambio');
+
+        let modo = params.get('modo') === 'registro' ? 'registro' : 'login';
+
+        function nextSeguro() {
+            const pedido = params.get('next');
+            if (!pedido) return '';
+            try {
+                const url = new URL(pedido, location.origin);
+                if (url.origin !== location.origin) return '';
+                return url.pathname.startsWith('/') ? url.pathname + url.search : '';
+            } catch (error) {
+                return '';
+            }
+        }
+
+        function destinoCliente() {
+            const pedido = nextSeguro();
+            if (!pedido) return 'cotizar.html';
+            const ruta = pedido.split('?')[0];
+            if (ruta.endsWith('/taller.html') || ruta.endsWith('/login.html')) return 'cotizar.html';
+            return pedido;
+        }
+
+        function irSegunRol(perfil) {
+            if (ROLES_STAFF.includes(perfil?.rol)) {
+                location.replace('taller.html');
+                return;
+            }
+            location.replace(destinoCliente());
+        }
+
+        function mostrarAviso(mensaje) {
+            aviso.textContent = mensaje;
+            aviso.hidden = !mensaje;
+        }
+
+        function pintarModo() {
+            const esRegistro = modo === 'registro';
+            document.getElementById('titulo').textContent = esRegistro ? 'Crear cuenta' : 'Entrar';
+            document.getElementById('subtitulo').textContent = esRegistro
+                ? 'Regístrate para guardar tus cotizaciones, seguir tus pedidos y hablar con el taller.'
+                : 'Accede para ver tus pedidos, guardar cotizaciones y hablar con el taller.';
+            document.getElementById('texto-cambio').textContent = esRegistro
+                ? '¿Ya tienes cuenta?'
+                : '¿No tienes cuenta?';
+            enlaceCambio.textContent = esRegistro ? 'Inicia sesión' : 'Regístrate';
+            enlaceCambio.href = esRegistro ? 'login.html' : 'login.html?modo=registro';
+            btn.textContent = esRegistro ? 'Crear cuenta' : 'Entrar';
+            camposRegistro.hidden = !esRegistro;
+            document.getElementById('clave').autocomplete = esRegistro ? 'new-password' : 'current-password';
+            mostrarAviso('');
+            history.replaceState(null, '', esRegistro ? 'login.html?modo=registro' : 'login.html');
+        }
+
+        enlaceCambio.addEventListener('click', (evento) => {
+            evento.preventDefault();
+            modo = modo === 'registro' ? 'login' : 'registro';
+            pintarModo();
+            document.getElementById('email').focus();
+        });
+
+        document.getElementById('demo-cuentas')?.addEventListener('click', (evento) => {
+            const boton = evento.target.closest('button[data-email]');
+            if (!boton) return;
+            if (modo === 'registro') {
+                modo = 'login';
+                pintarModo();
+            }
+            document.getElementById('email').value = boton.dataset.email;
+            document.getElementById('clave').value = boton.dataset.clave;
+            document.getElementById('clave').focus();
+        });
+
+        form.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            mostrarAviso('');
+
+            const email = document.getElementById('email').value.trim();
+            const clave = document.getElementById('clave').value;
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                return mostrarAviso('Correo inválido. Ejemplo: cliente@correo.com');
+            }
+            if (clave.length < 8) return mostrarAviso('La clave debe tener al menos 8 caracteres.');
+            if (clave.length > 200) return mostrarAviso('La clave es demasiado larga.');
+
+            btn.disabled = true;
+            const textoOriginal = btn.textContent;
+            btn.textContent = 'Procesando…';
+
+            try {
+                if (modo === 'login') {
+                    const perfil = perfilDe(await entrar({ email, clave }));
+                    irSegunRol(perfil);
+                    return;
+                }
+
+                const nombre = document.getElementById('nombre').value.trim();
+                const telefono = document.getElementById('telefono').value.trim();
+                const cedula = document.getElementById('cedula').value.trim();
+
+                if (nombre.length < 3 || nombre.length > 80) {
+                    throw new Error('El nombre debe tener entre 3 y 80 caracteres.');
+                }
+                if (!/^0\d{3}-?\d{7}$/.test(telefono)) {
+                    throw new Error('Teléfono inválido. Ejemplo: 0424-1234567.');
+                }
+                if (!/^\d{7,9}$/.test(cedula)) {
+                    throw new Error('Cédula inválida: 7 a 9 dígitos, sin puntos ni espacios.');
+                }
+
+                const resultado = await registrar({ email, clave, nombre, telefono, cedula });
+                if (resultado.requiereConfirmacion) {
+                    return mostrarAviso('Cuenta creada. Revisa tu correo y confirma la cuenta antes de entrar.');
+                }
+
+                // Formaliza los pedidos que el visitante hizo como invitado en este navegador.
+                const invitado = localStorage.getItem('kawa_invitado_token') || '';
+                const perfil = perfilDe(resultado.perfil);
+                if (invitado && resultado.perfil) {
+                    try { await vincularInvitado(invitado, resultado.perfil); } catch (error) { /* no bloquea */ }
+                }
+                irSegunRol(perfil);
+            } catch (error) {
+                mostrarAviso(error.message);
+                btn.disabled = false;
+                btn.textContent = textoOriginal;
+            }
+        });
+
+        // Con sesión activa no tiene sentido volver a entrar.
+        try {
+            const sesion = await sesionActual();
+            if (sesion) irSegunRol(perfilDe(sesion.user));
+        } catch (error) {
+            console.warn('No se pudo revisar la sesión:', error.message);
+        }
+
+        try {
+            mostrarModoDatos(await detectarModo());
+        } catch (error) {
+            /* la píldora de modo es opcional */
+        }
+
+        pintarModo();
+        document.getElementById('email').focus();
+    </script>
+</body>
+</html>

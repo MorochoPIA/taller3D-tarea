@@ -538,8 +538,8 @@
         </nav>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar entre modo oscuro y claro" aria-pressed="false" title="Cambiar tema">☾</button>
         <div class="header-auth">
-            <a class="btn btn-outline btn-sm" href="cotizar.html?auth=login">Iniciar sesión</a>
-            <a class="btn btn-primary btn-sm" href="cotizar.html?auth=register">Registrarse</a>
+            <a class="btn btn-outline btn-sm" href="login.html">Iniciar sesión</a>
+            <a class="btn btn-primary btn-sm" href="login.html?modo=registro">Registrarse</a>
         </div>
     </div>
 </header>
@@ -862,8 +862,8 @@
         <h2 id="modal-gate-titulo">Regístrate para hacer tu pedido</h2>
         <p>Para hacer un pedido debes tener una cuenta. Así puedes guardar tu cotización, dar seguimiento y hablar con el taller.</p>
         <div class="modal-gate-actions">
-            <a class="btn btn-primary" id="modal-gate-registro" href="cotizar.html?auth=register">Registrarme</a>
-            <a class="btn btn-outline" id="modal-gate-login" href="cotizar.html?auth=login">Ya tengo cuenta</a>
+            <a class="btn btn-primary" id="modal-gate-registro" href="login.html?modo=registro">Registrarme</a>
+            <a class="btn btn-outline" id="modal-gate-login" href="login.html">Ya tengo cuenta</a>
         </div>
         <button type="button" class="modal-gate-cerrar" id="modal-gate-cerrar">Seguir viendo la página</button>
     </div>
@@ -921,8 +921,8 @@
     }
     function abrirGate(destino) {
         const next = encodeURIComponent(destino || 'cotizar.html');
-        gateRegistro.href = `cotizar.html?auth=register&next=${next}`;
-        gateLogin.href = `cotizar.html?auth=login&next=${next}`;
+        gateRegistro.href = `login.html?modo=registro&next=${next}`;
+        gateLogin.href = `login.html?next=${next}`;
         modalGate.setAttribute('aria-hidden', 'false');
         gateRegistro.focus();
     }

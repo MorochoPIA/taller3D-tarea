@@ -69,15 +69,15 @@ function pedidosVisibles() {
     return [];
 }
 
-function irAlCotizador() {
-    window.location.replace('cotizar.html');
+function irAlLogin() {
+    window.location.replace('login.html');
 }
 
 // Si el admin cambia el rol de esta persona, en la próxima revalidación se
 // entera y la saca. Lo mismo si la sesión vence.
 function revalidarUsuario() {
     if (!usuario || !ROLES_STAFF.includes(usuario.rol)) {
-        irAlCotizador();
+        irAlLogin();
         return false;
     }
     return true;
@@ -86,13 +86,13 @@ function revalidarUsuario() {
 async function revalidarSesion() {
     const sesion = await sesionActual();
     if (!sesion) {
-        irAlCotizador();
+        irAlLogin();
         return false;
     }
     sesionGuardada = sesion;
     usuario = perfilDe(sesion.user);
     if (!usuario || !ROLES_STAFF.includes(usuario.rol)) {
-        irAlCotizador();
+        irAlLogin();
         return false;
     }
     return true;
@@ -127,7 +127,7 @@ async function render() {
         ordenesCache = await listarOrdenes();
     } catch (error) {
         if (error.status === 401) {
-            irAlCotizador();
+            irAlLogin();
             return;
         }
         ordenesCache = null;
@@ -297,7 +297,7 @@ async function moverEstado(ordenId, nuevoEstado) {
         await render();
     } catch (error) {
         if (error.status === 401) {
-            irAlCotizador();
+            irAlLogin();
             return;
         }
         alert('Error: ' + error.message);
@@ -314,7 +314,7 @@ async function renderUsuarios() {
         usuarios = await listarUsuarios();
     } catch (error) {
         if (error.status === 401) {
-            irAlCotizador();
+            irAlLogin();
             return;
         }
         const fila = document.createElement('tr');
@@ -373,7 +373,7 @@ async function renderUsuarios() {
                 await render();
             } catch (error) {
                 if (error.status === 401) {
-                    irAlCotizador();
+                    irAlLogin();
                     return;
                 }
                 alert('Error: ' + error.message);
@@ -448,7 +448,7 @@ async function renderCatalogo() {
         catalogoCache = await listarCatalogo({ soloActivos: false });
     } catch (error) {
         if (error.status === 401) {
-            irAlCotizador();
+            irAlLogin();
             return;
         }
         const fila = document.createElement('tr');
@@ -539,7 +539,7 @@ async function renderCatalogo() {
                 await renderCatalogo();
             } catch (error) {
                 if (error.status === 401) {
-                    irAlCotizador();
+                    irAlLogin();
                     return;
                 }
                 alert('Error: ' + error.message);
@@ -720,7 +720,7 @@ async function guardarProducto(evento) {
         await renderCatalogo();
     } catch (error) {
         if (error.status === 401) {
-            irAlCotizador();
+            irAlLogin();
             return;
         }
         alert('Error: ' + error.message);
@@ -745,7 +745,7 @@ async function pintarChat() {
             orden = await obtenerOrden(chatOrdenId);
         } catch (error) {
             if (error.status === 401) {
-                irAlCotizador();
+                irAlLogin();
                 return;
             }
             console.warn('No se pudo abrir el chat:', error.message);
@@ -795,7 +795,7 @@ async function enviarMensaje() {
         await pintarChat();
     } catch (error) {
         if (error.status === 401) {
-            irAlCotizador();
+            irAlLogin();
             return;
         }
         alert('Error: ' + error.message);
@@ -836,7 +836,7 @@ async function iniciar() {
     usuario = sesion ? perfilDe(sesion.user) : null;
 
     if (!usuario || !ROLES_STAFF.includes(usuario.rol)) {
-        irAlCotizador();
+        irAlLogin();
         return;
     }
 
@@ -916,7 +916,7 @@ async function iniciar() {
         } catch (error) {
             console.warn('No se pudo cerrar la sesión:', error.message);
         }
-        window.location.href = 'cotizar.html';
+        window.location.href = 'login.html';
     });
 
     await render();

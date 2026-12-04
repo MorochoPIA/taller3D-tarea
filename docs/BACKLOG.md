@@ -366,3 +366,10 @@ romper los IDs ya asignados.
 - Prioridad: **P1**
 - Pendiente. Los siete productos de la semilla usan SVG genéricos y precios de ejemplo.
   Reemplazarlos por las fotos, medidas y tarifas definitivas del taller antes de publicar.
+
+### KW-065 — Pantalla de acceso independiente
+- Prioridad: **P0**
+- Estado: **hecho**. `login.html` concentra login y registro; `index.html` y el cotizador
+  apuntan ahí. El admin y el personal de taller van directo a `taller.html`, y el panel ya
+  no muestra el enlace al cotizador. El logout y las sesiones vencidas vuelven a
+  `login.html`.

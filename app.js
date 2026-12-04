@@ -40,6 +40,11 @@ try {
     console.warn('No se pudo restaurar la sesión:', error.message);
 }
 
+// El admin trabaja en el panel del taller, no en el cotizador.
+if (usuarioActual?.rol === 'admin') {
+    window.location.replace('taller.html');
+}
+
 try {
     mostrarModoDatos(await detectarModo());
 } catch (error) {
@@ -214,12 +219,12 @@ function actualizarNavUsuario() {
     if (!areaUsuario) return;
 
     if (!usuarioActual) {
-        const botonEntrar = document.createElement('button');
-        botonEntrar.className = 'btn-outline';
-        botonEntrar.type = 'button';
-        botonEntrar.textContent = 'Entrar';
-        botonEntrar.addEventListener('click', () => window.abrirModalAuth());
-        areaUsuario.replaceChildren(botonEntrar);
+        const enlaceEntrar = document.createElement('a');
+        enlaceEntrar.className = 'btn-outline';
+        enlaceEntrar.textContent = 'Entrar';
+        const destino = window.location.pathname.split('/').pop() + window.location.search;
+        enlaceEntrar.href = `login.html?next=${encodeURIComponent(destino)}`;
+        areaUsuario.replaceChildren(enlaceEntrar);
         return;
     }
 
@@ -392,10 +397,15 @@ function aplicarSesion(perfil) {
 
 const authSolicitado = paramsAuth.get('auth');
 if ((authSolicitado === 'login' || authSolicitado === 'register') && !usuarioActual) {
-    window.abrirModalAuth(
-        authSolicitado === 'register' ? 'register' : 'login',
-        'Inicia sesión o regístrate para continuar con tu pedido.'
+    // Los enlaces viejos `cotizar.html?auth=...` ahora pasan por la pantalla normal de acceso.
+    const destino = new URL(window.location.href);
+    destino.searchParams.delete('auth');
+    destino.searchParams.delete('next');
+    const siguiente = encodeURIComponent(
+        destino.pathname.split('/').pop() + destino.search
     );
+    const modo = authSolicitado === 'register' ? 'modo=registro&' : '';
+    window.location.replace(`login.html?${modo}next=${siguiente}`);
 }
 
 // ==========================================
