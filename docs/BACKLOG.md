@@ -373,3 +373,9 @@ romper los IDs ya asignados.
   apuntan ahí. El admin y el personal de taller van directo a `taller.html`, y el panel ya
   no muestra el enlace al cotizador. El logout y las sesiones vencidas vuelven a
   `login.html`.
+
+### KW-066 — Retirar el cotizador web
+- Prioridad: **P0**
+- Estado: **hecho**. Se eliminó `cotizar.html` y sus enlaces. Los botones de pedido de
+  `index.html` abren WhatsApp; los clientes vuelven a la portada después del login y el
+  personal sigue en `taller.html`. `app.js` queda sin uso. Ver ADR-014.

@@ -157,15 +157,15 @@ No hay dos frontends: hay uno solo con dos fuentes intercambiables.
 | `api.js` | Cliente `fetch` de la API; guarda el token de sesión en `sessionStorage` y el de invitado en `localStorage` |
 | `datos-fachada.js` | Misma interfaz que `datos.js`, pero asíncrona: API o local |
 | `sesion-fachada.js` | Misma interfaz que `sesion.js`, pero asíncrona: API o local |
-| `app.js` / `panel.js` | Consumen las fachadas; ya no importan `datos.js` ni `sesion.js` directamente |
+| `panel.js` | Consume las fachadas; ya no importa `datos.js` ni `sesion.js` directamente |
 
 Cómo alternar sin tocar código:
 
-- `cotizar.html` → automático (API si está arriba).
-- `cotizar.html?datos=local` → demo en `localStorage`, aunque la API esté arriba.
-- `cotizar.html?datos=api` → exige la API; si no responde, las pantallas muestran el
-  error en vez de caer a local.
-- `cotizar.html?api=https://mi-servicio.onrender.com` → apunta a otro origen.
+- `index.html` / `login.html` / `taller.html` → automático (API si está arriba).
+- `?datos=local` → demo en `localStorage`, aunque la API esté arriba.
+- `?datos=api` → exige la API; si no responde, las pantallas muestran el error en vez
+  de caer a local.
+- `?api=https://mi-servicio.onrender.com` → apunta a otro origen.
 - La píldora de abajo a la derecha y `document.documentElement.dataset.modoDatos` dicen
   cuál está activo.
 
@@ -176,7 +176,7 @@ conserva lo suyo.
 Orden recomendado para una instalación nueva:
 
 1. Levantar PostgreSQL y correr `npm run db:schema` + `npm run db:seed`.
-2. `npm start` y abrir `http://127.0.0.1:3000/cotizar.html` (la API sirve el frontend).
+2. `npm start` y abrir `http://127.0.0.1:3000/index.html` (la API sirve el frontend).
 3. Verificar la píldora "● PostgreSQL".
 4. Probar con dos pestañas, igual que la demo, y después `npm run test:api`.
 

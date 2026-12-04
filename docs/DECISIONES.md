@@ -368,3 +368,31 @@ Formato:
   - Probado por CDP en modo API y local: login de admin, operador y cliente, registro,
     `next`, logout del panel, enlace viejo `?auth=login`, admin abriendo el cotizador y
     cliente intentando abrir el taller. Sin errores de consola ni desbordes a 390 px.
+
+
+## ADR-014 — Retiro del cotizador web para todos los roles
+- Fecha: 2026-12-04
+- Estado: aceptada. Reemplaza el alcance de ADR-006, ADR-012 y ADR-013 en lo relativo al
+  cotizador.
+- Contexto: después de sacar al admin del cotizador, el cliente seguía siendo el único
+  que lo usaba. El dueño pidió quitarlo también para los clientes: la web queda como
+  portada comercial y el taller trabaja en el panel. Mantener una página de pedidos a
+  medias era más confuso que no tenerla.
+- Decisión:
+  - Se elimina `cotizar.html`. La ruta devuelve 404 y ya no existe en el proyecto.
+  - Los botones de pedido de `index.html` (hero, catálogo, CTA final y pie) abren
+    **WhatsApp** con un mensaje preparado. Ya no hay modal de acceso para pedidos ni
+    atributos `data-gate`.
+  - El cliente que inicia sesión en `login.html` vuelve a `index.html`. El personal
+    (`admin`, `operador`, `despachador`) sigue entrando a `taller.html`.
+  - `panel.js` conserva pedidos, estados, chat y catálogo para el taller; no depende del
+    cotizador. `app.js` queda como código retirado y ninguna página lo carga.
+  - La API mantiene `POST /api/cotizar` y los pedidos con `productoId` para cuando se
+    vuelva a conectar una interfaz de pedidos.
+- Consecuencias:
+  - La web pública ya no calcula ni registra pedidos: el primer contacto es WhatsApp.
+  - El panel del taller sigue funcionando con los pedidos y el catálogo que ya existen en
+    la base o en `localStorage`.
+  - Se retiran el modal de acceso de la portada y la redirección de clientes al
+    cotizador. Probado por CDP: portada sin enlaces a `cotizar.html`, cliente a
+    `index.html`, admin y operador a `taller.html`, y móvil sin desbordes.

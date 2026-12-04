@@ -1,6 +1,6 @@
 # KawaProyects3D
 
-Cotizador y panel de taller para un estudio boutique de manufactura digital e impresión
+Sitio y panel de taller para un estudio boutique de manufactura digital e impresión
 3D en Barinas. HTML5 + CSS3 + JavaScript Vanilla con módulos ES6 (sin React, Angular ni
 Vue), más una API Node/Express con PostgreSQL para producción.
 
@@ -12,7 +12,7 @@ Vue), más una API Node/Express con PostgreSQL para producción.
 
 ```bash
 python3 -m http.server 8765
-# abrir http://127.0.0.1:8765/cotizar.html
+# abrir http://127.0.0.1:8765/index.html
 ```
 
 Todo se guarda en `localStorage` de ese navegador. Es la demo que funciona sin internet.
@@ -25,8 +25,8 @@ Cuentas (`@kawa.local`):
 | `despachador@kawa.local` | `despacho123` | despachador |
 | `cliente@kawa.local` | `cliente123` | cliente |
 
-Cada pestaña mantiene su propia sesión, así que se puede abrir el cliente y el admin a la
-vez en el mismo navegador.
+Cada pestaña mantiene su propia sesión, así que se puede abrir el panel como admin y el
+sitio como cliente a la vez en el mismo navegador.
 
 ### 2. Con PostgreSQL y la API
 
@@ -44,7 +44,7 @@ npm run db:seed
 npm start                 # http://127.0.0.1:3000
 ```
 
-La API sirve también el frontend: abrir `http://127.0.0.1:3000/cotizar.html`. La píldora
+La API sirve también el frontend: abrir `http://127.0.0.1:3000/index.html`. La píldora
 de abajo a la derecha debe decir **● PostgreSQL**.
 
 ## Cómo elige el frontend entre API y demo
@@ -74,8 +74,9 @@ los dos modos (cliente y admin en pestañas separadas, chat y avance de estado).
 ## Estructura
 
 ```
-index.html / cotizar.html / taller.html   portada, cotizador y panel por roles
-app.js / panel.js                         pantallas
+index.html / login.html / taller.html     portada, acceso y panel por roles
+panel.js                                  lógica del panel del taller
+app.js                                    lógica del cotizador retirado (sin uso)
 config.js / api.js                        detección de modo y cliente HTTP
 datos-fachada.js / sesion-fachada.js      fachadas API o localStorage
 datos.js / sesion.js                      demo en localStorage
