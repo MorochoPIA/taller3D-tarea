@@ -96,7 +96,7 @@
         </a>
 
         <h1 id="titulo">Entrar</h1>
-        <p class="sub" id="subtitulo">Accede a tu cuenta de KawaProyects3D.</p>
+        <p class="sub" id="subtitulo">Accede para ver tus pedidos, guardar cotizaciones y hablar con el taller.</p>
 
         <p class="aviso" id="aviso" role="alert" hidden></p>
 
@@ -167,10 +167,9 @@
 
         function destinoCliente() {
             const pedido = nextSeguro();
-            if (!pedido) return 'index.html';
+            if (!pedido) return 'cotizar.html';
             const ruta = pedido.split('?')[0];
-            const bloqueadas = ['/taller.html', '/login.html', '/cotizar.html'];
-            if (bloqueadas.some(pagina => ruta.endsWith(pagina))) return 'index.html';
+            if (ruta.endsWith('/taller.html') || ruta.endsWith('/login.html')) return 'cotizar.html';
             return pedido;
         }
 
@@ -191,8 +190,8 @@
             const esRegistro = modo === 'registro';
             document.getElementById('titulo').textContent = esRegistro ? 'Crear cuenta' : 'Entrar';
             document.getElementById('subtitulo').textContent = esRegistro
-                ? 'Crea tu cuenta de KawaProyects3D.'
-                : 'Accede a tu cuenta de KawaProyects3D.';
+                ? 'Regístrate para guardar tus cotizaciones, seguir tus pedidos y hablar con el taller.'
+                : 'Accede para ver tus pedidos, guardar cotizaciones y hablar con el taller.';
             document.getElementById('texto-cambio').textContent = esRegistro
                 ? '¿Ya tienes cuenta?'
                 : '¿No tienes cuenta?';

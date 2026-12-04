@@ -28,8 +28,8 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 | Archivo | Responsabilidad |
 |---|---|
 | `index.html` | **Portada comercial**: hero, línea de tiempo, catálogo, portafolio, Maps y CTA |
-| `login.html` | Acceso normal: login, registro y cuentas de demostración |
-| `app.js` | Lógica del cotizador retirado; ya ninguna página lo carga |
+| `cotizar.html` | Cotizador, estudio IA, pedidos, modal de login (antes era `index.html`) |
+| `app.js` | Estado global, cotizador, progreso, pedidos y arranque de la sesión |
 | `auth.js` | Supabase Auth (legado): registro, login, perfil en `clientes` y cierre de sesión |
 | `datos.js` | Capa de datos de la demo en `localStorage` (usuarios, pedidos, chat) |
 | `sesion.js` | Login/registro local con la misma interfaz que `auth.js` |
@@ -53,7 +53,7 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 
 La portada usa CSS variables con dos temas (`dark` = paleta del proyecto, `light` =
 paleta del cartel infográfico) y guarda la preferencia en `localStorage.kawa_theme`.
-Los botones de pedido de la portada abren WhatsApp; el cotizador web se retiró (ADR-014).
+El enlace `cotizar.html?tipo=<producto>` deja el select del cotizador preseleccionado.
 
 ## Qué debe quedar documentado aquí
 

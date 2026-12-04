@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="KawaProyects3D: estudio boutique de manufactura digital e impresión 3D en Barinas. Pide tu presupuesto y recibe tu pieza.">
+    <meta name="description" content="KawaProyects3D: estudio boutique de manufactura digital e impresión 3D en Barinas. Cotiza al instante, visualiza tu diseño y recibe tu pieza.">
     <title>KawaProyects3D | Tú lo imaginas, nosotros lo creamos</title>
 
     <script>
@@ -494,6 +494,27 @@
         [data-theme="light"] .dash-card,
         [data-theme="light"] .maps-info { box-shadow: 0 2px 10px rgba(36, 74, 107, 0.06); }
 
+        /* ---------- Modal de acceso para pedidos ---------- */
+        .modal-gate {
+            position: fixed; inset: 0; z-index: 100; display: none;
+            place-items: center; padding: 20px;
+            background: rgba(5, 12, 10, 0.62); backdrop-filter: blur(8px);
+        }
+        .modal-gate[aria-hidden="false"] { display: grid; }
+        .modal-gate-card {
+            width: min(100%, 460px); border-radius: 22px; padding: 28px;
+            background: linear-gradient(160deg, var(--surface-strong), var(--surface));
+            border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+        }
+        .modal-gate-card h2 { font-size: 1.45rem; margin-bottom: 10px; }
+        .modal-gate-card p { margin-bottom: 22px; }
+        .modal-gate-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .modal-gate-cerrar {
+            margin-top: 16px; padding: 0; border: 0; background: none; cursor: pointer;
+            color: var(--muted); font-size: .86rem; font-weight: 600;
+        }
+        .modal-gate-cerrar:hover { color: var(--text); text-decoration: underline; }
+
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -531,11 +552,11 @@
                 <h1>Tú lo imaginas,<br><span>nosotros lo creamos.</span></h1>
                 <p class="lead">Convertimos tus ideas, bocetos o repuestos rotos en piezas 3D reales. Escribes lo que quieres, ves el resultado y recibes tu trabajo sin saber diseño CAD.</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
+                    <a class="btn btn-primary" href="cotizar.html" data-gate="pedido">Empezar mi pedido →</a>
                     <a class="btn btn-outline" href="#proceso">Ver cómo funciona</a>
                 </div>
                 <div class="chips" aria-label="Beneficios">
-                    <span class="chip">Precio claro</span>
+                    <span class="chip">Cotización al instante</span>
                     <span class="chip">Previsualización 360°</span>
                     <span class="chip">Pago 50% / 50%</span>
                     <span class="chip">Trazabilidad en vivo</span>
@@ -597,8 +618,8 @@
                             </article>
                             <article class="dash-card">
                                 <span class="label">04 · Precio</span>
-                                <h3>Presupuesto claro</h3>
-                                <p>Te pasamos material, energía y tiempo de máquina por WhatsApp, sin sorpresas.</p>
+                                <h3>Cotización al instante</h3>
+                                <p>Desglose de material, energía y tiempo de máquina, sin esperar respuesta por WhatsApp.</p>
                             </article>
                             <article class="dash-card">
                                 <span class="label">05 · Pago</span>
@@ -619,7 +640,7 @@
                                 <span class="dash-tag">Trofeos</span>
                                 <span class="dash-tag">Llaveros</span>
                             </div>
-                            <a class="btn btn-primary" href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
+                            <a class="btn btn-primary" href="cotizar.html" data-gate="pedido">Abrir cotizador →</a>
                         </div>
                     </div>
                 </div>
@@ -710,7 +731,7 @@
         <div class="wrap">
             <div class="section-head">
                 <h2>Catálogo</h2>
-                <p>Elige el tipo de pieza y escríbenos por WhatsApp con todo listo.</p>
+                <p>Elige el tipo de pieza y entra directo al cotizador con todo listo.</p>
             </div>
             <div class="grid-cards">
                 <article class="card">
@@ -724,7 +745,7 @@
                     </span>
                     <h3>Letrero neón flex LED</h3>
                     <p>Tubos de neón sobre base 3D con canaletas y bordes impresos. Ideal para locales y branded.</p>
-                    <a href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20un%20letrero%20ne%C3%B3n%20flex%20LED" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
+                    <a href="cotizar.html?tipo=letrero_neon" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
                     <span class="card-icon" aria-hidden="true">
@@ -737,7 +758,7 @@
                     </span>
                     <h3>Letrero PVC / vinil</h3>
                     <p>Letrero plano con vinil impreso y halo de luz indirecta alrededor del borde.</p>
-                    <a href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20un%20letrero%20PVC%20%2F%20vinil" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
+                    <a href="cotizar.html?tipo=letrero_pvc" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
                     <span class="card-icon" aria-hidden="true">
@@ -749,7 +770,7 @@
                     </span>
                     <h3>Letras 3D en relieve</h3>
                     <p>Letras extruidas en PLA/PETG, unidas como una sola pieza con profundidad real.</p>
-                    <a href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20letras%203D%20en%20relieve" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
+                    <a href="cotizar.html?tipo=letrero_3d" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
                     <span class="card-icon" aria-hidden="true">
@@ -762,7 +783,7 @@
                     </span>
                     <h3>Llaveros personalizados</h3>
                     <p>Base lisa de 4-5 cm con relieve a color y argolla metálica. Precio por docena.</p>
-                    <a href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20llaveros%20personalizados" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
+                    <a href="cotizar.html?tipo=llavero" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
                     <span class="card-icon" aria-hidden="true">
@@ -773,7 +794,7 @@
                     </span>
                     <h3>Reconocimientos y trofeos</h3>
                     <p>Piezas 100% 3D o extruidas planas, con base y grabado del nombre del evento.</p>
-                    <a href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20reconocimientos%20o%20trofeos" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
+                    <a href="cotizar.html?tipo=reconocimiento_3d" data-gate="pedido">Cotizar este producto →</a>
                 </article>
                 <article class="card">
                     <span class="card-icon" aria-hidden="true">
@@ -785,7 +806,7 @@
                     </span>
                     <h3>Figuras y diseño compuesto</h3>
                     <p>Repuestos, maquetas, soportes y figuras técnicas con varios colores y relieves.</p>
-                    <a href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20una%20figura%20o%20dise%C3%B1o%20compuesto" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
+                    <a href="cotizar.html?tipo=figura" data-gate="pedido">Cotizar este producto →</a>
                 </article>
             </div>
         </div>
@@ -826,20 +847,32 @@
         <div class="wrap">
             <div class="cta-final">
                 <h2>¿Ya tienes la idea en mente?</h2>
-                <p>Cuéntanos qué quieres hacer y te pasamos el presupuesto por WhatsApp. Sin vueltas ni formularios.</p>
+                <p>Cuéntanos qué quieres hacer y sal con tu cotización en la mano. Si prefieres hablar primero, también puedes agendar por WhatsApp.</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener">Pedir por WhatsApp →</a>
-                    <a class="btn btn-outline" href="#catalogo">Ver el catálogo</a>
+                    <a class="btn btn-primary" href="cotizar.html" data-gate="pedido">Cotizar mi pieza →</a>
+                    <a class="btn btn-outline" href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20agendar%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener">Agendar por WhatsApp</a>
                 </div>
             </div>
         </div>
     </section>
 </main>
 
+<div class="modal-gate" id="modal-gate" aria-hidden="true">
+    <div class="modal-gate-card" role="dialog" aria-modal="true" aria-labelledby="modal-gate-titulo">
+        <h2 id="modal-gate-titulo">Regístrate para hacer tu pedido</h2>
+        <p>Para hacer un pedido debes tener una cuenta. Así puedes guardar tu cotización, dar seguimiento y hablar con el taller.</p>
+        <div class="modal-gate-actions">
+            <a class="btn btn-primary" id="modal-gate-registro" href="login.html?modo=registro">Registrarme</a>
+            <a class="btn btn-outline" id="modal-gate-login" href="login.html">Ya tengo cuenta</a>
+        </div>
+        <button type="button" class="modal-gate-cerrar" id="modal-gate-cerrar">Seguir viendo la página</button>
+    </div>
+</div>
+
 <footer>
     <div class="wrap footer-inner">
         <p>© 2026 KawaProyects3D · <strong>Tú lo imaginas, nosotros lo creamos.</strong></p>
-        <p>Barinas, Venezuela · Pago Móvil, Zelle, USDT y efectivo · <a href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20pedir%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+        <p>Barinas, Venezuela · Pago Móvil, Zelle, USDT y efectivo · <a href="cotizar.html">Ir al cotizador</a></p>
     </div>
 </footer>
 
@@ -875,6 +908,46 @@
         document.documentElement.setAttribute('data-theme', nuevo);
         localStorage.setItem('kawa_theme', nuevo);
         sincronizarBoton();
+    });
+
+    // Acceso: los pedidos requieren cuenta. Si ya hay sesión, se pasa directo.
+    const modalGate = document.getElementById('modal-gate');
+    const gateRegistro = document.getElementById('modal-gate-registro');
+    const gateLogin = document.getElementById('modal-gate-login');
+    const gateCerrar = document.getElementById('modal-gate-cerrar');
+
+    function cerrarGate() {
+        modalGate.setAttribute('aria-hidden', 'true');
+    }
+    function abrirGate(destino) {
+        const next = encodeURIComponent(destino || 'cotizar.html');
+        gateRegistro.href = `login.html?modo=registro&next=${next}`;
+        gateLogin.href = `login.html?next=${next}`;
+        modalGate.setAttribute('aria-hidden', 'false');
+        gateRegistro.focus();
+    }
+    gateCerrar.addEventListener('click', cerrarGate);
+    modalGate.addEventListener('click', (e) => {
+        if (e.target === modalGate) cerrarGate();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalGate.getAttribute('aria-hidden') === 'false') cerrarGate();
+    });
+
+    let sesionActiva = false;
+    try {
+        const { sesionActual } = await import('./sesion-fachada.js');
+        sesionActiva = !!(await sesionActual());
+    } catch (error) {
+        console.warn('No se pudo verificar la sesión:', error.message);
+    }
+
+    document.querySelectorAll('a[data-gate="pedido"]').forEach((enlace) => {
+        enlace.addEventListener('click', (e) => {
+            if (sesionActiva) return;
+            e.preventDefault();
+            abrirGate(enlace.getAttribute('href') || 'cotizar.html');
+        });
     });
 
     // Galería: los archivos se definen en galeria.js

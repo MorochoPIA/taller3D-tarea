@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KawaProyects3D | Estudio de Manufactura Digital</title>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        :root {
+            color-scheme: dark;
+            --bg: #0a1110; --bg-soft: #0d1715;
+            --surface: rgba(255,255,255,0.04); --surface-strong: rgba(255,255,255,0.07); --surface-sunken: rgba(0,0,0,0.32);
+            --border: rgba(118,151,137,0.22); --border-strong: rgba(118,151,137,0.45);
+            --accent: #769789; --accent-bright: #95baaa; --accent-deep: #557265;
+            --text: #f8fafc; --text-soft: #dbe7e1; --muted: #94a3b8;
+            --shadow: 0 12px 40px rgba(0,0,0,0.38); --glow: rgba(118,151,137,0.35);
+            --luz-1: rgba(111,174,143,0.2); --luz-2: rgba(127,168,201,0.14); --luz-3: rgba(255,255,255,0.05);
+            --fresh: #6fae8f; --fresh-bright: #9fd3b8;
+            --ok-bg: rgba(74,222,128,0.14); --ok-border: rgba(74,222,128,0.44); --ok-text: #a7e8c4;
+            --radius: 18px;
+            /* Alias para compatibilidad con clases existentes */
+            --bg-base: var(--bg); --accent-kawa: var(--accent); --accent-glow: var(--accent-bright);
+            --glass-bg: var(--surface); --glass-border: var(--border); --text-main: var(--text); --text-muted: var(--muted);
+            --danger: #ef4444;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(1050px 620px at 6% -8%, var(--luz-1), transparent 64%),
+                radial-gradient(920px 560px at 96% 10%, var(--luz-2), transparent 62%),
+                radial-gradient(800px 520px at 48% 110%, var(--luz-3), transparent 66%),
+                linear-gradient(180deg, color-mix(in srgb, var(--bg) 94%, var(--luz-1)), var(--bg) 42%, var(--bg-soft));
+            background-attachment: fixed;
+            color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.6;
+            min-height: 100vh; padding: 28px 20px 50px;
+        }
+        h1, h2, h3, .brand-name { font-family: 'Space Grotesk', sans-serif; line-height: 1.15; }
+        a { color: inherit; text-decoration: none; }
+        :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
+        .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+        header {
+            width: 100%; max-width: 1200px; margin: 0 auto 28px;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px;
+            padding-bottom: 18px; border-bottom: 1px solid var(--border);
+        }
+        .brand { display: flex; flex-direction: column; gap: 2px; }
+        .brand-link { display: inline-flex; flex-direction: column; }
+        h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.5px; }
+        h1 span { color: var(--fresh-bright); }
+        .tagline { font-size: .78rem; color: var(--muted); letter-spacing: .4px; }
+        .nav-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .nav-sesion { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .btn, .btn-outline, .btn-primary, .btn-secondary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: .92rem;
+            border: 1px solid transparent; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s, border-color .2s;
+            white-space: nowrap; font-family: inherit; text-decoration: none;
+        }
+        .btn:hover, .btn-outline:hover, .btn-primary:hover, .btn-secondary:hover { transform: translateY(-2px); }
+        .btn-primary { width: 100%; background: var(--accent); color: #06110d; box-shadow: 0 6px 20px var(--glow); border: none; }
+        .btn-primary:disabled { background: #334155; color: #94a3b8; pointer-events: none; box-shadow: none; transform: none; }
+        .btn-outline, .btn-secondary {
+            background: var(--surface); border-color: var(--border-strong); color: var(--text);
+        }
+        .btn-secondary { width: 100%; }
+        .btn-outline:hover, .btn-secondary:hover { background: var(--surface-strong); }
+        .btn-secondary:disabled { opacity: .5; pointer-events: none; }
+
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; flex: 1; }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; gap: 24px; } header { flex-direction: column; align-items: flex-start; } }
+
+        .glass-card {
+            background: linear-gradient(160deg, color-mix(in srgb, var(--surface-strong) 88%, transparent), var(--surface));
+            border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow); padding: 32px; position: relative; overflow: hidden;
+        }
+        .glass-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--border-strong), transparent); }
+        h2 { font-size: 1.3rem; font-weight: 600; margin-bottom: 20px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+        h2 i { color: var(--fresh-bright); font-style: normal; font-size: 1rem; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+        label { display: block; font-size: .84rem; color: var(--muted); margin: 14px 0 6px; font-weight: 500; }
+        input, select, textarea {
+            width: 100%; padding: 13px 15px; border-radius: 12px;
+            background: var(--surface-sunken); border: 1px solid var(--border); color: var(--text);
+            font-size: .93rem; outline: none; transition: all .25s ease; font-family: inherit;
+        }
+        select option { background-color: var(--bg-soft); color: var(--text); }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent-bright); box-shadow: 0 0 0 3px var(--glow); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+        @media (max-width: 520px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        /* Catálogo de pedidos rápidos */
+        .catalogo-cabecera { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 14px; }
+        .catalogo-cabecera .btn-outline { width: auto; }
+        .catalogo-ayuda { font-size: .78rem; color: var(--muted); line-height: 1.4; }
+        .catalogo-rapido {
+            margin-bottom: 18px; padding: 14px; border-radius: 16px;
+            background: var(--surface-sunken); border: 1px solid var(--border);
+        }
+        .catalogo-rapido[hidden] { display: none; }
+        .catalogo-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+        .catalogo-card {
+            display: flex; flex-direction: column; padding: 0; overflow: hidden; width: 100%;
+            border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+            color: var(--text); cursor: pointer; text-align: left; font-family: inherit; transition: .2s;
+        }
+        .catalogo-card:hover { border-color: var(--fresh); transform: translateY(-2px); }
+        .catalogo-card.activo { border-color: var(--fresh); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fresh) 18%, transparent); }
+        .catalogo-foto { display: block; aspect-ratio: 16 / 10; background: var(--surface-sunken); }
+        .catalogo-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .catalogo-datos { padding: 9px 11px 11px; }
+        .catalogo-datos strong { display: block; font-size: .83rem; line-height: 1.3; font-family: 'Space Grotesk', sans-serif; }
+        .catalogo-datos small { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+        .catalogo-datos .precio { display: block; margin-top: 6px; font-size: .92rem; font-weight: 700; color: var(--fresh-bright); }
+        .catalogo-vacio { font-size: .82rem; color: var(--muted); padding: 10px 2px; line-height: 1.5; }
+
+        .producto-elegido {
+            display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: start;
+            margin: 4px 0 16px; padding: 12px; border-radius: 16px;
+            border: 1px solid var(--border-strong);
+            background: color-mix(in srgb, var(--fresh) 8%, var(--surface));
+        }
+        .producto-elegido[hidden] { display: none; }
+        .producto-elegido .foto { width: 96px; height: 78px; border-radius: 10px; overflow: hidden; background: var(--surface-sunken); }
+        .producto-elegido .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .producto-elegido h3 { font-size: .98rem; margin-bottom: 2px; }
+        .producto-elegido .meta { font-size: .76rem; color: var(--muted); line-height: 1.4; }
+        .producto-elegido .extras { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+        .producto-elegido .extras label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .77rem; color: var(--text-soft); cursor: pointer; }
+        .producto-elegido .extras input { width: auto; margin: 0; accent-color: var(--fresh); }
+        .producto-elegido .quitar {
+            justify-self: end; background: none; border: none; color: var(--muted);
+            font-size: .76rem; font-family: inherit; cursor: pointer; text-decoration: underline; padding: 2px 0;
+        }
+        .producto-elegido .quitar:hover { color: var(--danger); }
+        @media (max-width: 520px) {
+            .producto-elegido { grid-template-columns: 1fr; }
+            .producto-elegido .foto { width: 100%; height: 124px; }
+            .producto-elegido .quitar { justify-self: start; }
+        }
+
+        .ideas-rapidas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+        .idea-rapida { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 8px 12px; font-size: .8rem; cursor: pointer; transition: .2s; font-family: inherit; }
+        .idea-rapida:hover { border-color: var(--fresh); color: var(--fresh-bright); background: color-mix(in srgb, var(--fresh) 10%, transparent); }
+
+        .nota-precio { font-size: .78rem; color: var(--fresh-bright); margin-top: 8px; min-height: 18px; }
+        .precio-box { margin-top: 20px; padding: 18px 20px; border-radius: 16px; background: linear-gradient(145deg, var(--surface-strong), var(--surface-sunken)); border: 1px solid var(--border-strong); }
+        .precio-box .total-row { display: flex; justify-content: space-between; align-items: center; }
+        .precio-box .total { font-size: 1.75rem; font-weight: 700; color: var(--text); }
+        .precio-box .anticipo { font-size: .84rem; color: var(--muted); margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+        .pago-detalle { margin-top: 14px; display: grid; gap: 6px; }
+        .pago-detalle div { display: flex; justify-content: space-between; align-items: baseline; font-size: .86rem; color: var(--muted); }
+        .pago-detalle strong { color: var(--fresh-bright); font-size: 1rem; }
+        .pago-nota { margin: 12px 0 0; padding-top: 10px; font-size: .76rem; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--border); }
+        .auth-ayuda { font-size: .78rem; color: var(--muted); line-height: 1.5; margin: 0 0 14px; }
+        .acciones-pedido { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-top: 20px; }
+        @media (max-width: 520px) { .acciones-pedido { grid-template-columns: 1fr; } }
+
+        .visor-box { width: 100%; height: 310px; border-radius: 16px; background: var(--surface-sunken); border: 1px dashed var(--border-strong); display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; }
+        .visor-box img { max-width: 100%; max-height: 100%; display: none; border-radius: 12px; object-fit: contain; }
+        .visor-loader { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); display: none; flex-direction: column; justify-content: center; align-items: center; gap: 12px; z-index: 5; }
+        .visor-loader.active { display: flex; }
+        .scan-line { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--fresh-bright), transparent); box-shadow: 0 0 18px var(--fresh-bright); animation: scanMove 2.2s ease-in-out infinite; }
+        @keyframes scanMove { 0% { top: 0%; opacity: .4; } 50% { top: 96%; opacity: 1; } 100% { top: 0%; opacity: .4; } }
+        .spinner-kawa { width: 38px; height: 38px; border: 3px solid color-mix(in srgb, var(--fresh) 20%, transparent); border-top-color: var(--fresh-bright); border-radius: 50%; animation: spin .9s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .progreso-wrap { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--surface-sunken); border: 1px solid var(--border); }
+        .progreso-wrap.active { display: block; }
+        .progreso-header { display: flex; justify-content: space-between; font-size: .78rem; color: var(--fresh-bright); margin-bottom: 8px; font-weight: 500; }
+        .progreso-track { width: 100%; height: 8px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; }
+        .progreso-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--fresh), var(--fresh-bright)); border-radius: 999px; transition: width .4s ease; box-shadow: 0 0 10px var(--glow); }
+        .status-ia { font-size: .82rem; color: var(--muted); margin-top: 10px; min-height: 20px; }
+
+        .upload-row { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+        .btn-icon { padding: 12px 14px; border-radius: 10px; background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.35); color: #fca5a5; cursor: pointer; font-size: .85rem; display: none; white-space: nowrap; font-family: inherit; }
+        .btn-icon:hover { background: rgba(239,68,68,.25); }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 18px; background: var(--surface-sunken); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
+        .tab-btn { flex: 1; background: transparent; border: none; color: var(--muted); padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: .25s; font-size: .9rem; font-family: inherit; }
+        .tab-btn.active { background: color-mix(in srgb, var(--fresh) 16%, transparent); color: var(--text); border: 1px solid var(--border-strong); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(5,12,10,.62); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { width: 100%; max-width: 440px; background: linear-gradient(160deg, var(--surface-strong), var(--bg-soft)); border: 1px solid var(--border-strong); border-radius: 20px; padding: 28px; box-shadow: var(--shadow); }
+
+        .pedidos-scroll { max-height: 460px; overflow-y: auto; padding-right: 4px; }
+        .pedido-item { padding: 15px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; background: var(--surface); }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: .74rem; font-weight: 600; background: color-mix(in srgb, var(--fresh) 14%, transparent); color: var(--fresh-bright); border: 1px solid var(--border-strong); white-space: nowrap; }
+        .badge-borrador, .badge-pendiente { background: rgba(148,163,184,.15); color: #cbd5e1; border-color: rgba(148,163,184,.4); }
+        .badge-proceso { background: color-mix(in srgb, var(--fresh) 14%, transparent); color: var(--fresh-bright); border-color: var(--border-strong); }
+        .badge-listo { background: rgba(16,185,129,.14); color: #6ee7b7; border-color: rgba(16,185,129,.45); }
+        .badge-entregado { background: rgba(4,120,87,.25); color: #a7f3d0; border-color: #047857; }
+
+        .pedido-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+        .pedido-acciones .btn-secondary { width: auto; padding: 7px 12px; font-size: .8rem; margin: 0; }
+        .pedido-acciones .btn-wa { margin-top: 0; }
+
+        .chat-caja { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface-sunken); border: 1px solid var(--border); font-size: .82rem; }
+        .chat-caja > strong { display: block; margin-bottom: 8px; color: var(--text); font-size: .82rem; }
+        .chat-vacio { color: var(--muted); font-size: .78rem; }
+        .chat-mensaje { padding: 7px 10px; border-radius: 10px; background: var(--surface); margin-bottom: 6px; }
+        .chat-mensaje.propio { background: color-mix(in srgb, var(--fresh) 14%, transparent); }
+        .chat-autor { display: block; font-size: .68rem; color: var(--muted); margin-bottom: 3px; }
+        .chat-mensaje p { margin: 0; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+        .chat-envio { display: flex; gap: 8px; margin-top: 10px; }
+        .chat-envio input { flex: 1; margin: 0; }
+        .chat-envio .btn-secondary { width: auto; padding: 8px 14px; font-size: .8rem; }
+
+        .auth-aviso { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: .8rem; line-height: 1.45; color: #fde68a; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); }
+        .demo-cuentas { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); }
+        .demo-titulo { font-size: .72rem; color: var(--muted); text-align: center; margin-bottom: 8px; }
+        .demo-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .demo-botones button { padding: 7px 8px; font-size: .76rem; cursor: pointer; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--fresh-bright); font-family: inherit; }
+        .demo-botones button:hover { background: var(--surface-strong); border-color: var(--border-strong); }
+
+        .btn-wa { display: inline-block; margin-top: 10px; padding: 7px 12px; border-radius: 8px; background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #86efac; text-decoration: none; font-size: .8rem; font-weight: 500; }
+        .btn-wa:hover { background: rgba(34,197,94,.28); }
+
+        footer { width: 100%; max-width: 1200px; margin: 34px auto 0; padding-top: 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .8rem; color: var(--muted); }
+        @media (max-width: 520px) { .nav-links .btn-outline { padding: 10px 12px; font-size: .82rem; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <a class="brand-link" href="index.html" aria-label="Volver al inicio">
+            <h1>KAWA<span>PROYECTS3D</span></h1>
+            <span class="tagline">Manufactura Digital &amp; Neón Flex · Barinas, Venezuela</span>
+        </a>
+    </div>
+    <div class="nav-links" id="nav-user-area">
+        <a class="btn-outline" href="index.html">Volver al inicio</a>
+        <span class="nav-sesion" id="nav-sesion"></span>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Módulo 1: Cotizador -->
+    <div class="glass-card">
+        <h2><i>01</i> Cotizador inteligente</h2>
+
+        <div class="catalogo-cabecera">
+            <button type="button" id="btn-ver-catalogo" class="btn-outline" aria-expanded="false" aria-controls="catalogo-rapido">Ver catálogo</button>
+            <span class="catalogo-ayuda">Productos con precio fijo listos para pedir. Eliges uno y solo ajustas cantidad y detalles.</span>
+        </div>
+        <section class="catalogo-rapido" id="catalogo-rapido" aria-label="Catálogo de pedidos rápidos" hidden>
+            <div class="catalogo-lista" id="catalogo-lista"></div>
+            <p class="catalogo-vacio" id="catalogo-vacio" hidden>El catálogo está vacío o no se pudo cargar. Puedes cotizar libre abajo.</p>
+        </section>
+
+        <section class="producto-elegido" id="producto-elegido" aria-live="polite" hidden></section>
+
+        <label for="tipo-producto" style="margin-top: 4px;">Cotización libre (medidas propias)</label>
+        <select id="tipo-producto">
+            <option value="letrero_neon">Letrero Neón Flex LED (Base 3D con canaletas)</option>
+            <option value="letrero_pvc">Letrero PVC / Vinil con Luz Indirecta</option>
+            <option value="letrero_3d">Letras 3D en Relieve (PLA / PETG)</option>
+            <option value="llavero">Llaveros Personalizados en Relieve (4-5 cm)</option>
+            <option value="reconocimiento_3d">Reconocimiento / Trofeo 100% 3D</option>
+            <option value="reconocimiento_2d">Reconocimiento Extruido Plano 2D</option>
+            <option value="figura">Figura Técnica / Diseño Compuesto 3D</option>
+        </select>
+
+        <div class="ideas-rapidas" id="ideas-rapidas" aria-label="Ideas rápidas con precio fijo"></div>
+
+        <div class="grid-3" id="grupo-medidas">
+            <div class="campo-dim">
+                <label>Ancho (cm)</label>
+                <input type="number" id="dim-ancho" value="50" min="5" max="500" step="1">
+            </div>
+            <div class="campo-dim">
+                <label>Alto (cm)</label>
+                <input type="number" id="dim-alto" value="25" min="5" max="500" step="1">
+            </div>
+            <div>
+                <label>Cantidad</label>
+                <input type="number" id="input-cantidad" value="1" min="1" max="1000" step="1">
+            </div>
+        </div>
+        <div id="nota-precio" class="nota-precio"></div>
+
+        <label>Especificaciones Técnicas / Colores</label>
+        <textarea id="parametros-extra" rows="3" placeholder="Ej: Texto 'Belleza Eterna', neón rosado y blanco cálido, base blanca..."></textarea>
+
+        <div class="precio-box">
+            <div class="total-row">
+                <span style="font-weight: 500; color: var(--text-muted);">Inversión Estimada:</span>
+                <span class="total" id="precio-total">$0.00 USD</span>
+            </div>
+            <div class="pago-detalle">
+                <div>
+                    <span>Anticipo para ordenar (50%)</span>
+                    <strong id="precio-anticipo">$0.00 USD</strong>
+                </div>
+                <div>
+                    <span>Saldo al entregar (50%)</span>
+                    <strong id="precio-saldo">$0.00 USD</strong>
+                </div>
+            </div>
+            <p class="pago-nota">
+                Para ordenar y arrancar producción se paga el <strong>50%</strong>.
+                El otro 50% se cancela al entregar. El pago se coordina por WhatsApp:
+                este cotizador todavía no cobra en línea.
+            </p>
+        </div>
+
+        <div class="acciones-pedido">
+            <button id="btn-guardar-borrador" class="btn-secondary">Guardar para después</button>
+            <button id="btn-enviar-orden" class="btn-primary">Confirmar Pedido</button>
+        </div>
+    </div>
+
+    <!-- Módulo 2: Estudio Creativo y Pedidos -->
+    <div class="glass-card">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('ai')">Estudio creativo IA</button>
+            <button class="tab-btn" onclick="switchTab('pedidos')" id="tab-pedidos-btn">Mis pedidos</button>
+        </div>
+
+        <!-- Pestaña IA -->
+        <div id="tab-ai" class="tab-content active">
+            <div class="visor-box" id="visor-contenedor">
+                <div class="visor-loader" id="visor-loader">
+                    <div class="scan-line"></div>
+                    <div class="spinner-kawa"></div>
+                    <span id="loader-texto" style="font-size: 0.85rem; color: var(--accent-glow);">Procesando en el taller digital...</span>
+                </div>
+                <div id="placeholder-2d" style="color:var(--text-muted); text-align:center; padding:24px; font-size: 0.9rem;">
+                    Sube tu logo o describe tu idea para visualizar cómo quedaría fabricado en KawaProyects3D.
+                </div>
+                <img id="preview-2d" alt="Previsualización 2D">
+                <model-viewer id="visor-3d" src="" auto-rotate camera-controls style="display: none; width: 100%; height: 100%;"></model-viewer>
+            </div>
+
+            <!-- Barra de Progreso Visual -->
+            <div class="progreso-wrap" id="barra-progreso-wrap">
+                <div class="progreso-header">
+                    <span id="progreso-porcentaje">0%</span>
+                    <span id="progreso-tiempo">Tiempo: 0s / ~15s</span>
+                </div>
+                <div class="progreso-track">
+                    <div class="progreso-fill" id="barra-progreso-fill"></div>
+                </div>
+            </div>
+            <div id="status-ia" class="status-ia"></div>
+
+            <label style="margin-top: 12px;">Describe tu diseño o indica cómo adaptar tu logo:</label>
+            <textarea id="prompt-ia" rows="2" maxlength="800" placeholder="Ej: Letrero neón que diga Liz Nails en rosado con bordes blancos..."></textarea>
+
+            <div class="upload-row">
+                <input type="file" id="input-imagen-cliente" accept="image/png,image/jpeg,image/webp" style="padding: 10px; cursor: pointer;">
+                <button type="button" id="btn-limpiar-img" class="btn-icon" title="Quitar imagen subida">Quitar imagen</button>
+            </div>
+
+            <div class="grid-2" style="margin-top: 14px;">
+                <button id="btn-generar-2d" class="btn-primary" style="background: var(--surface-strong); color: var(--text); border: 1px solid var(--border-strong); box-shadow: none;">Preparar diseño 2D</button>
+                <button id="btn-generar-3d" class="btn-primary" style="display: none;">Convertir a 3D</button>
+            </div>
+        </div>
+
+        <!-- Pestaña Pedidos -->
+        <div id="tab-pedidos" class="tab-content">
+            <div id="lista-mis-pedidos" class="pedidos-scroll">
+                <p style="color: var(--text-muted); text-align: center; margin-top: 40px;">Inicia sesión con tu cédula para ver tus cotizaciones guardadas y el avance de tus pedidos.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <span>© 2026 KawaProyects3D — Tú lo imaginas, nosotros lo creamos.</span>
+    <span>Barinas, Venezuela • Pagos: Pago Móvil, Zelle, USDT, Efectivo</span>
+</footer>
+
+<!-- Modal de Autenticación (Cédula + Clave) -->
+<div class="modal-overlay" id="modal-auth">
+    <div class="modal-content">
+        <h2 id="modal-title" style="margin-bottom: 8px;">Iniciar Sesión</h2>
+        <p class="auth-ayuda">Puedes cotizar sin cuenta. Solo al confirmar el pedido te pedimos identificarte.</p>
+        <p class="auth-aviso" id="auth-aviso" hidden></p>
+
+        <div id="form-register-fields" style="display: none;">
+            <label>Nombre Completo</label>
+            <input type="text" id="auth-nombre" minlength="3" maxlength="80" placeholder="Ej: María Pérez">
+            <label>Teléfono (WhatsApp)</label>
+            <input type="tel" id="auth-telefono" inputmode="tel" pattern="0[0-9]{3}-?[0-9]{7}" placeholder="Ej: 0424-1234567">
+            <label>Cédula de Identidad</label>
+            <input type="text" id="auth-cedula" inputmode="numeric" pattern="[0-9]{7,9}" maxlength="9" placeholder="Ej: 30099859">
+        </div>
+
+        <label>Correo Electrónico</label>
+        <input type="email" id="auth-email" autocomplete="email" maxlength="120" placeholder="Ej: cliente@correo.com">
+
+        <label>Clave</label>
+        <input type="password" id="auth-clave" autocomplete="current-password" minlength="6" maxlength="64" placeholder="Mínimo 6 caracteres">
+
+        <button id="btn-auth-action" class="btn-primary" style="margin-top: 20px;">Entrar</button>
+
+        <p style="text-align: center; margin-top: 15px; font-size: 0.85rem; color: var(--text-muted);">
+            <span id="auth-toggle-text">¿No tienes cuenta?</span>
+            <a href="#" id="auth-toggle-link" style="color: var(--accent-glow); font-weight: 600;">Regístrate</a>
+        </p>
+        <p class="auth-ayuda" style="text-align:center; margin-top:10px;">
+            ##### Recuperar clave por correo todavía no está conectado.
+        </p>
+
+        <div class="demo-cuentas" id="demo-cuentas">
+            <p class="demo-titulo">Modo demostración · cuentas locales</p>
+            <div class="demo-botones">
+                <button type="button" data-email="admin@kawa.local" data-clave="admin123">Admin</button>
+                <button type="button" data-email="operador@kawa.local" data-clave="operador123">Operador</button>
+                <button type="button" data-email="despachador@kawa.local" data-clave="despacho123">Despachador</button>
+                <button type="button" data-email="cliente@kawa.local" data-clave="cliente123">Cliente</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

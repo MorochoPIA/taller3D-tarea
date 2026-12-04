@@ -372,27 +372,38 @@ Formato:
 
 ## ADR-014 — Retiro del cotizador web para todos los roles
 - Fecha: 2026-12-04
-- Estado: aceptada. Reemplaza el alcance de ADR-006, ADR-012 y ADR-013 en lo relativo al
-  cotizador.
-- Contexto: después de sacar al admin del cotizador, el cliente seguía siendo el único
-  que lo usaba. El dueño pidió quitarlo también para los clientes: la web queda como
-  portada comercial y el taller trabaja en el panel. Mantener una página de pedidos a
-  medias era más confuso que no tenerla.
+- Estado: **revertida por ADR-015** el mismo día.
+- Contexto: se propuso eliminar `cotizar.html` también para los clientes y dejar la web
+  como portada comercial con pedidos por WhatsApp.
+- Decisión original: borrar `cotizar.html`, mandar los botones de pedido a WhatsApp y
+  devolver a los clientes a `index.html` después del login.
+- Motivo de la reversión: el dueño aclaró que **no era lo que quería**. El cotizador es
+  parte de la demo y de la propuesta del proyecto; el primer contacto no debe depender
+  solo de WhatsApp.
+
+
+## ADR-015 — Se revierte el retiro del cotizador
+- Fecha: 2026-12-04
+- Estado: aceptada
+- Contexto: el commit `7104a` aplicó ADR-014 y eliminó `cotizar.html`. Al revisarlo, el
+  dueño pidió volver atrás.
 - Decisión:
-  - Se elimina `cotizar.html`. La ruta devuelve 404 y ya no existe en el proyecto.
-  - Los botones de pedido de `index.html` (hero, catálogo, CTA final y pie) abren
-    **WhatsApp** con un mensaje preparado. Ya no hay modal de acceso para pedidos ni
-    atributos `data-gate`.
-  - El cliente que inicia sesión en `login.html` vuelve a `index.html`. El personal
-    (`admin`, `operador`, `despachador`) sigue entrando a `taller.html`.
-  - `panel.js` conserva pedidos, estados, chat y catálogo para el taller; no depende del
-    cotizador. `app.js` queda como código retirado y ninguna página lo carga.
-  - La API mantiene `POST /api/cotizar` y los pedidos con `productoId` para cuando se
-    vuelva a conectar una interfaz de pedidos.
+  - Se revierte `7104a` completo (`git revert`). `cotizar.html` vuelve a existir y la
+    ruta responde 200.
+  - `index.html` recupera sus enlaces al cotizador, el `?tipo=<producto>` del catálogo y
+    el modal de acceso para pedidos.
+  - Los clientes vuelven a `cotizar.html` después de iniciar sesión o registrarse.
+  - Se mantiene lo acordado en ADR-013: `login.html` es la pantalla de acceso normal y
+    el admin, operador y despachador entran directo a `taller.html` sin ver el
+    cotizador.
+  - La documentación técnica vuelve a describir `cotizar.html` y `app.js` como parte del
+    sistema.
 - Consecuencias:
-  - La web pública ya no calcula ni registra pedidos: el primer contacto es WhatsApp.
-  - El panel del taller sigue funcionando con los pedidos y el catálogo que ya existen en
-    la base o en `localStorage`.
-  - Se retiran el modal de acceso de la portada y la redirección de clientes al
-    cotizador. Probado por CDP: portada sin enlaces a `cotizar.html`, cliente a
-    `index.html`, admin y operador a `taller.html`, y móvil sin desbordes.
+  - El cotizador sigue disponible para clientes e invitados; el personal de taller no lo
+    usa.
+  - `cotizar.html` no se vuelve a eliminar sin una decisión explícita nueva.
+
+### KW-066 — Retirar el cotizador web
+- Prioridad: **P0**
+- Estado: **revertido** el 2026-12-04. El commit `7104a` se deshizo y `cotizar.html`
+  volvió. Ver ADR-015.
