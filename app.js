@@ -373,6 +373,12 @@ function aplicarSesion(perfil) {
     actualizarNavUsuario();
     cargarMisPedidos();
 
+    // El admin no usa el cotizador: al entrar pasa directo al panel del taller.
+    if (perfil?.rol === 'admin') {
+        window.location.href = 'taller.html';
+        return;
+    }
+
     if (nextAuthSeguro && !window.location.pathname.endsWith(nextAuthSeguro.split('?')[0])) {
         window.location.href = nextAuthSeguro;
         return;

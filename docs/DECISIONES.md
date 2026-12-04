@@ -295,6 +295,9 @@ Formato:
   - **Un solo tema.** `cotizar.html` queda en modo oscuro fijo: se elimina el botón de
     tema, `kawa_theme` y todas las reglas `[data-theme="light"]`. `color-scheme: dark`
     evita que los controles nativos se pinten claros.
+  - **El admin no pasa por el cotizador.** Al iniciar sesión con rol `admin`, el
+    cotizador redirige a `taller.html`. El resto de roles sigue entrando al cotizador
+    normalmente.
   - **Catálogo administrable.** La tabla `catalogo` (PostgreSQL) y el arreglo
     `catalogo` de `localStorage` guardan `nombre`, `tipo`, `tamano`, `precio`,
     `descripcion`, `imagen`, `extras`, `activo`, `creado` y `actualizado`.
