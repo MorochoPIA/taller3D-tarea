@@ -15,6 +15,7 @@ import {
     esTaller
 } from './auth.js';
 import { calcularPrecio, dividirPago, TIPOS } from './pricing.js';
+import { PRODUCTOS_CATALOGO } from '../catalogo-semilla.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(__dirname, '..');
@@ -63,7 +64,7 @@ app.use('/api', (req, res, next) => {
     next();
 });
 
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '2mb' }));
 
 // ---------------------------------------------------------------------
 // Utilidades
@@ -193,6 +194,139 @@ app.post('/api/cotizar', limitar({ max: 60 }), (req, res, next) => {
         res.json({ ...precio, pago: dividirPago(precio.total) });
     } catch (error) {
         next(errorHttp(400, error.message));
+    }
+});
+
+// ---------------------------------------------------------------------
+// Catálogo de productos (pedidos rápidos con precio fijo)
+// ---------------------------------------------------------------------
+const redondear = n => Math.round(Number(n) * 100) / 100;
+
+function formatearProducto(fila) {
+    return {
+        id: fila.id,
+        nombre: fila.nombre,
+        tipo: fila.tipo,
+        tamano: fila.tamano,
+        descripcion: fila.descripcion,
+        precio: Number(fila.precio_usd),
+        imagen: fila.imagen,
+        extras: Array.isArray(fila.extras) ? fila.extras : [],
+        activo: fila.activo,
+        creado: fila.creado,
+        actualizado: fila.actualizado
+    };
+}
+
+/** Mezcla el cuerpo con el producto actual y valida todo. */
+function validarProducto(body = {}, actual = {}) {
+    const nombre = texto(body.nombre ?? actual.nombre, 80);
+    const tipo = texto(body.tipo ?? actual.tipo, 40);
+    const tamano = texto(body.tamano ?? actual.tamano, 60);
+    const descripcion = texto(body.descripcion ?? actual.descripcion, 500);
+    const precio = body.precio === undefined ? Number(actual.precio_usd) : Number(body.precio);
+    const imagen = String(body.imagen ?? actual.imagen ?? '');
+    const activo = body.activo === undefined
+        ? actual.activo !== false
+        : body.activo !== false && body.activo !== 'false';
+
+    if (nombre.length < 2) throw errorHttp(400, 'El nombre debe tener al menos 2 caracteres.');
+    if (!TIPOS.includes(tipo)) throw errorHttp(400, 'Tipo de producto inválido.');
+    if (!Number.isFinite(precio) || precio <= 0 || precio > 100000) {
+        throw errorHttp(400, 'El precio debe ser mayor que cero y menor a 100.000.');
+    }
+    if (imagen) {
+        const esImagen = /^data:image\/(png|jpeg|webp|svg\+xml)(;base64)?,/.test(imagen)
+            || /^https:\/\/[^\s]+$/i.test(imagen);
+        if (!esImagen) throw errorHttp(400, 'La imagen debe ser un archivo o una URL válida.');
+        if (imagen.length > 900000) throw errorHttp(400, 'La imagen es demasiado pesada.');
+    }
+
+    let extras = body.extras === undefined ? (actual.extras || []) : body.extras;
+    if (!Array.isArray(extras)) throw errorHttp(400, 'Los extras deben ser una lista.');
+    if (extras.length > 10) throw errorHttp(400, 'Máximo 10 extras por producto.');
+
+    const limpios = [];
+    for (const extra of extras) {
+        const nombreExtra = texto(extra?.nombre, 60);
+        const precioExtra = Number(extra?.precio);
+        if (!nombreExtra) continue;
+        if (!Number.isFinite(precioExtra) || precioExtra < 0 || precioExtra > 10000) {
+            throw errorHttp(400, `El precio del extra "${nombreExtra}" no es válido.`);
+        }
+        if (limpios.some(e => e.nombre.toLowerCase() === nombreExtra.toLowerCase())) {
+            throw errorHttp(400, `El extra "${nombreExtra}" está repetido.`);
+        }
+        limpios.push({ nombre: nombreExtra, precio: redondear(precioExtra) });
+    }
+
+    return { nombre, tipo, tamano, descripcion, precio, imagen, extras: limpios, activo };
+}
+
+async function productoActivo(id) {
+    const { rows } = await consultar('select * from catalogo where id = $1', [Number(id)]);
+    const producto = rows[0];
+    if (!producto) throw errorHttp(400, 'El producto del catálogo no existe.');
+    if (!producto.activo) throw errorHttp(400, 'El producto del catálogo no está disponible.');
+    return producto;
+}
+
+app.get('/api/catalogo', async (req, res, next) => {
+    try {
+        const usuario = await usuarioOpcional(req);
+        const verTodos = req.query.todos === '1' && usuario?.rol === 'admin';
+        const { rows } = await consultar(
+            `select * from catalogo ${verTodos ? '' : 'where activo = true'} order by id`
+        );
+        res.json({ productos: rows.map(formatearProducto) });
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/api/catalogo', requireAuth, requireAdmin, async (req, res, next) => {
+    try {
+        const producto = validarProducto(req.body || {});
+        const { rows } = await consultar(
+            `insert into catalogo
+                (nombre, tipo, tamano, descripcion, precio_usd, imagen, extras, activo)
+             values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8)
+             returning *`,
+            [
+                producto.nombre, producto.tipo, producto.tamano, producto.descripcion,
+                producto.precio, producto.imagen, JSON.stringify(producto.extras), producto.activo
+            ]
+        );
+        res.status(201).json({ producto: formatearProducto(rows[0]) });
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.patch('/api/catalogo/:id', requireAuth, requireAdmin, async (req, res, next) => {
+    try {
+        const id = idValido(req.params.id, 'producto');
+        const { rows: actuales } = await consultar('select * from catalogo where id = $1', [id]);
+        const actual = actuales[0];
+        if (!actual) throw errorHttp(404, 'Producto no encontrado.');
+
+        const producto = validarProducto(req.body || {}, actual);
+        const { rows } = await consultar(
+            `update catalogo
+                set nombre = $1, tipo = $2, tamano = $3, descripcion = $4,
+                    precio_usd = $5, imagen = $6, extras = $7::jsonb,
+                    activo = $8, actualizado = now()
+              where id = $9
+              returning *`,
+            [
+                producto.nombre, producto.tipo, producto.tamano, producto.descripcion,
+                producto.precio, producto.imagen, JSON.stringify(producto.extras),
+                producto.activo, id
+            ]
+        );
+        res.json({ producto: formatearProducto(rows[0]) });
+    } catch (error) {
+        next(error);
     }
 });
 
@@ -414,7 +548,8 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
         // El invitado puede reutilizar su token para agrupar varios pedidos
         // y vincularlos todos al registrarse.
         const tokenInvitado = usuario ? null : texto(req.body?.invitadoToken, 80);
-        const tipo = texto(req.body?.tipo, 40);
+        const tipoSolicitado = texto(req.body?.tipo, 40);
+        const productoId = req.body?.productoId == null ? null : Number(req.body.productoId);
         const cantidad = req.body?.cantidad == null ? 1 : Number(req.body.cantidad);
         const ancho = req.body?.ancho == null ? undefined : Number(req.body.ancho);
         const alto = req.body?.alto == null ? undefined : Number(req.body.alto);
@@ -441,7 +576,42 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
         }
         if (!detalle) throw errorHttp(400, 'Falta la descripción del pedido.');
 
-        const precio = calcularPrecio({ tipo, cantidad, ancho, alto });
+        let tipo = tipoSolicitado;
+        let precio;
+        let extrasElegidos = [];
+
+        if (productoId != null) {
+            if (!Number.isInteger(productoId) || productoId <= 0) {
+                throw errorHttp(400, 'Producto del catálogo inválido.');
+            }
+            const producto = await productoActivo(productoId);
+            const disponibles = Array.isArray(producto.extras) ? producto.extras : [];
+            const pedidos = Array.isArray(req.body?.extras)
+                ? req.body.extras.map(extra => texto(extra, 60)).filter(Boolean).slice(0, 10)
+                : [];
+
+            // Nunca se confía en el precio del navegador: se toma de la base.
+            const extras = disponibles.filter(extra =>
+                pedidos.some(nombre => nombre.toLowerCase() === String(extra?.nombre).toLowerCase())
+            );
+            const sumaExtras = extras.reduce((total, extra) => total + (Number(extra.precio) || 0), 0);
+            const unitario = redondear(Number(producto.precio_usd) + sumaExtras);
+            const total = redondear(unitario * cantidad);
+            if (total <= 0 || total > 100000) {
+                throw errorHttp(400, 'El total del producto está fuera de rango.');
+            }
+            tipo = producto.tipo;
+            extrasElegidos = extras.map(extra => extra.nombre);
+            precio = {
+                total,
+                unitario,
+                cantidad,
+                nota: `Precio fijo del catálogo: $${Number(producto.precio_usd).toFixed(2)}.`,
+                extras: extrasElegidos
+            };
+        } else {
+            precio = calcularPrecio({ tipo, cantidad, ancho, alto });
+        }
 
         const invitadoToken = usuario ? null : (tokenInvitado || randomBytes(16).toString('hex'));
 
@@ -725,6 +895,29 @@ const servidor = (async () => {
             console.error('[api] No se pudo aplicar el esquema:', error.message);
             console.error('[api] Revisa DATABASE_URL o corre: npm run db:schema');
         }
+    }
+
+    // Si el catálogo está vacío, se siembran los productos de pedido rápido.
+    // Nunca se duplican: solo inserta cuando la tabla no tiene filas.
+    try {
+        const { rows: [{ total }] } = await consultar('select count(*)::int as total from catalogo');
+        if (total === 0) {
+            for (const producto of PRODUCTOS_CATALOGO) {
+                await consultar(
+                    `insert into catalogo
+                        (nombre, tipo, tamano, descripcion, precio_usd, imagen, extras)
+                     values ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+                    [
+                        producto.nombre, producto.tipo, producto.tamano,
+                        producto.descripcion, producto.precio, producto.imagen,
+                        JSON.stringify(producto.extras || [])
+                    ]
+                );
+            }
+            console.log(`[api] catálogo sembrado con ${PRODUCTOS_CATALOGO.length} productos.`);
+        }
+    } catch (error) {
+        console.error('[api] No se pudo sembrar el catálogo:', error.message);
     }
 
     // Limpieza de sesiones vencidas al arrancar.

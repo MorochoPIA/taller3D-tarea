@@ -182,11 +182,19 @@ export async function crearOrden({
     urlModelo = null,
     cantidad = 1,
     ancho,
-    alto
+    alto,
+    productoId = null,
+    extras = []
 }) {
     const cuerpo = { tipo, detalle, cantidad, estado, urlModelo };
     if (Number.isFinite(ancho) && ancho > 0) cuerpo.ancho = ancho;
     if (Number.isFinite(alto) && alto > 0) cuerpo.alto = alto;
+    if (productoId) {
+        cuerpo.productoId = Number(productoId);
+        cuerpo.extras = (Array.isArray(extras) ? extras : [])
+            .map(extra => String(extra).slice(0, 60))
+            .slice(0, 10);
+    }
     if (!cliente && invitadoToken) cuerpo.invitadoToken = String(invitadoToken).slice(0, 80);
 
     const datos = await peticion('/api/ordenes', { metodo: 'POST', cuerpo });
@@ -249,6 +257,32 @@ export async function cambiarRol(usuarioId, nuevoRol) {
         cuerpo: { rol: nuevoRol }
     });
     return datos.usuario;
+}
+
+// ---------------------------------------------------------------------
+// Catálogo de productos
+// ---------------------------------------------------------------------
+export async function listarCatalogo({ soloActivos = true } = {}) {
+    const ruta = soloActivos ? '/api/catalogo' : '/api/catalogo?todos=1';
+    const datos = await peticion(ruta);
+    return Array.isArray(datos.productos) ? datos.productos : [];
+}
+
+export async function crearProductoCatalogo(producto) {
+    const datos = await peticion('/api/catalogo', { metodo: 'POST', cuerpo: producto });
+    return datos.producto;
+}
+
+export async function actualizarProductoCatalogo(id, producto) {
+    const datos = await peticion(`/api/catalogo/${encodeURIComponent(id)}`, {
+        metodo: 'PATCH',
+        cuerpo: producto
+    });
+    return datos.producto;
+}
+
+export async function cambiarActivoCatalogo(id, activo) {
+    return actualizarProductoCatalogo(id, { activo: Boolean(activo) });
 }
 
 /** En modo API no hay nada que sincronizar entre pestañas: el servidor manda. */

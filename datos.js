@@ -13,9 +13,16 @@
 // consultas de `supabase.from(...)` y cambiar el import de `sesion.js` a
 // `auth.js`. La interfaz de este módulo es la que consumen las pantallas.
 
+import { PRODUCTOS_CATALOGO } from './catalogo-semilla.js';
+
 const CLAVE_ALMACEN = 'kawa_demo_v1';
 
 export const ROLES = ['cliente', 'operador', 'despachador', 'admin'];
+
+const TIPOS_CATALOGO = [
+    'letrero_neon', 'letrero_pvc', 'letrero_3d', 'llavero',
+    'reconocimiento_3d', 'reconocimiento_2d', 'figura'
+];
 
 export const ESTADOS = [
     'Borrador',
@@ -66,6 +73,25 @@ function guardar() {
 
 const ahora = () => new Date().toISOString();
 
+function catalogoInicial() {
+    return PRODUCTOS_CATALOGO.map((producto, indice) => ({
+        id: indice + 1,
+        nombre: producto.nombre,
+        tipo: producto.tipo,
+        tamano: producto.tamano,
+        precio: Number(producto.precio),
+        descripcion: producto.descripcion,
+        imagen: producto.imagen,
+        extras: (producto.extras || []).map(extra => ({
+            nombre: extra.nombre,
+            precio: Number(extra.precio)
+        })),
+        activo: true,
+        creado: ahora(),
+        actualizado: ahora()
+    }));
+}
+
 async function semilla() {
     const claves = {
         admin: await hashClave('admin123'),
@@ -113,7 +139,15 @@ async function semilla() {
         }
     ];
 
-    return { usuarios, ordenes, siguienteUsuario: 5, siguienteOrden: 1044, siguienteMensaje: 3 };
+    return {
+        usuarios,
+        ordenes,
+        catalogo: catalogoInicial(),
+        siguienteUsuario: 5,
+        siguienteOrden: 1044,
+        siguienteMensaje: 3,
+        siguienteCatalogo: PRODUCTOS_CATALOGO.length + 1
+    };
 }
 
 if (!db) {
@@ -122,6 +156,13 @@ if (!db) {
         db = guardado && Array.isArray(guardado.usuarios) ? guardado : await semilla();
     } catch (error) {
         db = await semilla();
+    }
+    if (!Array.isArray(db.catalogo)) {
+        db.catalogo = catalogoInicial();
+    }
+    if (!Number.isInteger(db.siguienteCatalogo)) {
+        const mayor = db.catalogo.reduce((maximo, producto) => Math.max(maximo, Number(producto.id) || 0), 0);
+        db.siguienteCatalogo = mayor + 1;
     }
     guardar();
 }
@@ -137,6 +178,10 @@ export function sincronizar() {
         const guardado = JSON.parse(localStorage.getItem(CLAVE_ALMACEN));
         if (guardado && Array.isArray(guardado.usuarios) && Array.isArray(guardado.ordenes)) {
             db = guardado;
+            if (!Array.isArray(db.catalogo)) {
+                db.catalogo = catalogoInicial();
+                guardar();
+            }
         }
     } catch (error) {
         // Si el dato guardado está corrupto, se conserva lo que hay en memoria.
@@ -199,6 +244,86 @@ export function cambiarRol(usuarioId, nuevoRol) {
     usuario.rol = nuevoRol;
     guardar();
     return usuario;
+}
+
+// ------------------------------------------------------------
+// Catálogo de productos (pedidos rápidos)
+// ------------------------------------------------------------
+function validarProducto(datos) {
+    const limpio = {
+        nombre: String(datos.nombre ?? '').trim().slice(0, 80),
+        tipo: String(datos.tipo ?? '').trim(),
+        tamano: String(datos.tamano ?? '').trim().slice(0, 60),
+        precio: Number(datos.precio),
+        descripcion: String(datos.descripcion ?? '').trim().slice(0, 500),
+        imagen: String(datos.imagen ?? '').trim(),
+        extras: [],
+        activo: datos.activo !== false
+    };
+
+    if (limpio.nombre.length < 2) throw new Error('El nombre debe tener al menos 2 caracteres.');
+    if (!TIPOS_CATALOGO.includes(limpio.tipo)) throw new Error('Tipo de producto inválido.');
+    if (!(limpio.precio > 0) || limpio.precio > 100000) {
+        throw new Error('El precio debe ser mayor que cero y menor a 100.000.');
+    }
+    if (limpio.imagen) {
+        const esImagen = /^data:image\/(png|jpeg|webp|svg\+xml)(;base64)?,/.test(limpio.imagen)
+            || /^https:\/\/[^\s]+$/.test(limpio.imagen);
+        if (!esImagen) throw new Error('La imagen debe ser un archivo o una URL válida.');
+        if (limpio.imagen.length > 900000) throw new Error('La imagen es demasiado pesada.');
+    }
+
+    const extras = Array.isArray(datos.extras) ? datos.extras.slice(0, 10) : [];
+    for (const extra of extras) {
+        const nombre = String(extra?.nombre ?? '').trim().slice(0, 60);
+        const precio = Number(extra?.precio ?? 0);
+        if (!nombre) continue;
+        if (!Number.isFinite(precio) || precio < 0 || precio > 10000) {
+            throw new Error(`El precio del extra "${nombre}" no es válido.`);
+        }
+        if (limpio.extras.some(e => e.nombre.toLowerCase() === nombre.toLowerCase())) {
+            throw new Error(`El extra "${nombre}" está repetido.`);
+        }
+        limpio.extras.push({ nombre, precio: Math.round(precio * 100) / 100 });
+    }
+
+    return limpio;
+}
+
+export function listarCatalogo({ soloActivos = true } = {}) {
+    sincronizar();
+    return [...db.catalogo]
+        .filter(producto => !soloActivos || producto.activo !== false)
+        .sort((a, b) => a.id - b.id);
+}
+
+export function crearProductoCatalogo(datos) {
+    sincronizar();
+    const limpio = validarProducto(datos);
+    const producto = {
+        id: db.siguienteCatalogo++,
+        ...limpio,
+        creado: ahora(),
+        actualizado: ahora()
+    };
+    db.catalogo.push(producto);
+    guardar();
+    return producto;
+}
+
+export function actualizarProductoCatalogo(id, datos) {
+    sincronizar();
+    const producto = db.catalogo.find(p => p.id === Number(id));
+    if (!producto) throw new Error('Producto no encontrado.');
+
+    const limpio = validarProducto({ ...producto, ...datos });
+    Object.assign(producto, limpio, { actualizado: ahora() });
+    guardar();
+    return producto;
+}
+
+export function cambiarActivoCatalogo(id, activo) {
+    return actualizarProductoCatalogo(id, { activo: Boolean(activo) });
 }
 
 // ------------------------------------------------------------

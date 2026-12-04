@@ -102,6 +102,20 @@
 
         .sin-datos { color: var(--text-muted); font-size: 0.86rem; line-height: 1.5; }
 
+        .catalogo-thumb { width: 64px; height: 48px; border-radius: 8px; object-fit: cover; display: block; background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border); }
+        .catalogo-thumb-vacio { display: grid; place-items: center; font-size: 0.66rem; color: var(--text-muted); text-align: center; }
+        .badge-inactivo { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.4); }
+        .extras-editor { display: flex; flex-direction: column; gap: 8px; }
+        .extra-fila { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 8px; align-items: center; }
+        .extra-fila input {
+            width: 100%; padding: 9px 11px; border-radius: 9px; font-family: inherit; font-size: 0.85rem;
+            background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border); color: var(--text-main);
+        }
+        .extra-fila .btn-outline { padding: 8px 10px; }
+        .imagen-preview { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+        .imagen-preview img { width: 132px; height: 88px; object-fit: cover; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.35); }
+        @media (max-width: 560px) { .extra-fila { grid-template-columns: 1fr 90px auto; } }
+
         .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
         .modal.active { display: flex; }
         .modal-contenido { width: 100%; max-width: 560px; background: #0d1715; border: 1px solid var(--accent-kawa); border-radius: 18px; padding: 22px; }
@@ -148,6 +162,7 @@
     <nav class="tabs">
         <button class="tab active" type="button" data-tab="pedidos">Pedidos</button>
         <button class="tab" type="button" data-tab="usuarios" data-solo-admin="1">Usuarios y roles</button>
+        <button class="tab" type="button" data-tab="catalogo" data-solo-admin="1">Catálogo</button>
     </nav>
 
     <section class="tab-panel" id="panel-pedidos">
@@ -231,6 +246,100 @@
                 </div>
                 <div class="ancho-completo">
                     <button class="btn-outline" type="submit">Crear usuario</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="tab-panel" id="panel-catalogo" hidden>
+        <div class="glass-card">
+            <h2>Catálogo de pedidos rápidos</h2>
+            <p class="detalle-sub" style="margin-bottom: 14px;">
+                Estos productos aparecen en el cotizador con precio fijo. El cliente elige uno,
+                ajusta cantidad y detalles opcionales. Aquí puedes agregar, editar, ocultar o cambiar la foto.
+            </p>
+            <div class="tabla-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Foto</th>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th>Tamaño</th>
+                            <th>Precio fijo</th>
+                            <th>Extras</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-catalogo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="glass-card" id="catalogo-form-card">
+            <h2 id="catalogo-form-titulo">Agregar producto</h2>
+            <form id="form-producto" class="form-grid">
+                <input type="hidden" id="producto-id">
+
+                <div>
+                    <label for="producto-nombre">Nombre del producto</label>
+                    <input id="producto-nombre" type="text" maxlength="80" required>
+                </div>
+                <div>
+                    <label for="producto-tipo">Tipo</label>
+                    <select id="producto-tipo">
+                        <option value="letrero_neon">Letrero neón flex</option>
+                        <option value="letrero_pvc">Letrero PVC / vinil</option>
+                        <option value="letrero_3d">Letras 3D en relieve</option>
+                        <option value="llavero">Llavero</option>
+                        <option value="reconocimiento_3d">Reconocimiento 3D</option>
+                        <option value="reconocimiento_2d">Reconocimiento 2D</option>
+                        <option value="figura">Figura o diseño compuesto</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="producto-tamano">Tamaño predeterminado</label>
+                    <input id="producto-tamano" type="text" maxlength="60" placeholder="Ej: 4-5 cm o 50 x 25 cm">
+                </div>
+                <div>
+                    <label for="producto-precio">Precio fijo (USD)</label>
+                    <input id="producto-precio" type="number" min="0.01" max="100000" step="0.01" required>
+                </div>
+
+                <div class="ancho-completo">
+                    <label for="producto-descripcion">Descripción corta</label>
+                    <input id="producto-descripcion" type="text" maxlength="500" placeholder="Lo que el cliente verá debajo del nombre">
+                </div>
+
+                <div class="ancho-completo">
+                    <label for="producto-imagen">Foto o imagen alusiva</label>
+                    <input id="producto-imagen" type="file" accept="image/png,image/jpeg,image/webp">
+                    <div class="imagen-preview" id="producto-imagen-preview" hidden>
+                        <img id="producto-imagen-img" alt="Vista previa del producto">
+                        <button type="button" class="btn-outline" id="btn-quitar-imagen">Quitar foto</button>
+                    </div>
+                    <p class="detalle-sub">JPG, PNG o WebP. Se optimiza a 700 px. Si editas sin elegir archivo, se conserva la foto actual.</p>
+                </div>
+
+                <div class="ancho-completo">
+                    <label>Detalles opcionales que suman al precio fijo</label>
+                    <div class="extras-editor" id="extras-editor"></div>
+                    <button type="button" class="btn-outline" id="btn-agregar-extra" style="margin-top: 8px;">Agregar detalle</button>
+                    <p class="detalle-sub">Ejemplo: “Placa grabada” + $3.00. El cliente los marca y se suman al total.</p>
+                </div>
+
+                <div>
+                    <label for="producto-activo">Estado</label>
+                    <select id="producto-activo">
+                        <option value="1">Visible en el catálogo</option>
+                        <option value="0">Oculto</option>
+                    </select>
+                </div>
+
+                <div class="ancho-completo" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn-outline" type="submit" id="btn-guardar-producto">Guardar producto</button>
+                    <button class="btn-outline" type="button" id="btn-cancelar-producto" hidden>Cancelar edición</button>
                 </div>
             </form>
         </div>

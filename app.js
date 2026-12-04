@@ -4,6 +4,7 @@ import {
     crearOrden,
     vincularInvitado,
     agregarMensaje,
+    listarCatalogo,
     sincronizar
 } from './datos-fachada.js';
 import { detectarModo, mostrarModoDatos } from './config.js';
@@ -409,25 +410,191 @@ window.switchTab = function (tabName) {
     }
 };
 
-function sincronizarCatalogo(tipo) {
-    document.querySelectorAll('.producto-card[data-tipo]').forEach((card) => {
-        const activo = card.dataset.tipo === tipo;
-        card.classList.toggle('activo', activo);
-        card.setAttribute('aria-checked', String(activo));
+// ==========================================
+// CATÁLOGO DE PEDIDOS RÁPIDOS
+// ==========================================
+let productosCatalogo = [];
+let productoElegido = null;
+const extrasElegidos = new Set();
+
+const dinero = valor => `$${(Number(valor) || 0).toFixed(2)}`;
+
+function precioUnitarioElegido() {
+    if (!productoElegido) return 0;
+    let unitario = Number(productoElegido.precio) || 0;
+    (productoElegido.extras || []).forEach(extra => {
+        if (extrasElegidos.has(extra.nombre)) unitario += Number(extra.precio) || 0;
     });
+    return Math.round(unitario * 100) / 100;
 }
 
-function montarCatalogoProductos() {
-    const selector = document.getElementById('tipo-producto');
-    if (!selector) return;
-    document.querySelectorAll('.producto-card[data-tipo]').forEach((card) => {
-        card.addEventListener('click', () => {
-            selector.value = card.dataset.tipo;
-            sincronizarCatalogo(card.dataset.tipo);
-            calcularCotizacion();
-        });
+function renderCatalogo() {
+    const lista = document.getElementById('catalogo-lista');
+    const vacio = document.getElementById('catalogo-vacio');
+    if (!lista) return;
+
+    const activos = productosCatalogo.filter(producto => producto.activo !== false);
+    if (!activos.length) {
+        lista.replaceChildren();
+        if (vacio) vacio.hidden = false;
+        return;
+    }
+    if (vacio) vacio.hidden = true;
+
+    const fragmento = document.createDocumentFragment();
+    activos.forEach(producto => {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'catalogo-card';
+        boton.dataset.id = String(producto.id);
+        if (productoElegido && Number(productoElegido.id) === Number(producto.id)) {
+            boton.classList.add('activo');
+        }
+
+        const foto = document.createElement('span');
+        foto.className = 'catalogo-foto';
+        if (producto.imagen) {
+            const img = document.createElement('img');
+            img.src = producto.imagen;
+            img.alt = producto.nombre;
+            img.loading = 'lazy';
+            foto.appendChild(img);
+        }
+
+        const datos = document.createElement('span');
+        datos.className = 'catalogo-datos';
+        const nombre = document.createElement('strong');
+        nombre.textContent = producto.nombre;
+        const tamano = document.createElement('small');
+        tamano.textContent = producto.tamano || 'Medida estándar';
+        const precio = document.createElement('span');
+        precio.className = 'precio';
+        precio.textContent = `${dinero(producto.precio)} · precio fijo`;
+        datos.append(nombre, tamano, precio);
+
+        boton.append(foto, datos);
+        boton.addEventListener('click', () => elegirProducto(producto));
+        fragmento.appendChild(boton);
     });
-    sincronizarCatalogo(selector.value);
+    lista.replaceChildren(fragmento);
+}
+
+async function cargarCatalogo() {
+    const vacio = document.getElementById('catalogo-vacio');
+    try {
+        productosCatalogo = await listarCatalogo();
+    } catch (error) {
+        productosCatalogo = [];
+        if (vacio) {
+            vacio.hidden = false;
+            vacio.textContent = `No se pudo cargar el catálogo: ${error.message}`;
+        }
+    }
+    renderCatalogo();
+}
+
+function renderProductoElegido() {
+    const caja = document.getElementById('producto-elegido');
+    if (!caja) return;
+    if (!productoElegido) {
+        caja.hidden = true;
+        caja.replaceChildren();
+        return;
+    }
+
+    caja.hidden = false;
+
+    const foto = document.createElement('div');
+    foto.className = 'foto';
+    if (productoElegido.imagen) {
+        const img = document.createElement('img');
+        img.src = productoElegido.imagen;
+        img.alt = productoElegido.nombre;
+        foto.appendChild(img);
+    }
+
+    const info = document.createElement('div');
+    const titulo = document.createElement('h3');
+    titulo.textContent = productoElegido.nombre;
+    const meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = `${dinero(productoElegido.precio)} · ${productoElegido.tamano || 'Medida estándar'} · precio fijo`;
+    info.append(titulo, meta);
+
+    if (productoElegido.descripcion) {
+        const descripcion = document.createElement('p');
+        descripcion.className = 'meta';
+        descripcion.textContent = productoElegido.descripcion;
+        info.appendChild(descripcion);
+    }
+
+    const extras = productoElegido.extras || [];
+    if (extras.length) {
+        const fila = document.createElement('div');
+        fila.className = 'extras';
+        extras.forEach(extra => {
+            const etiqueta = document.createElement('label');
+            const check = document.createElement('input');
+            check.type = 'checkbox';
+            check.checked = extrasElegidos.has(extra.nombre);
+            check.addEventListener('change', () => {
+                if (check.checked) extrasElegidos.add(extra.nombre);
+                else extrasElegidos.delete(extra.nombre);
+                calcularCotizacion();
+            });
+            const texto = document.createElement('span');
+            texto.textContent = `${extra.nombre} (+${dinero(extra.precio)})`;
+            etiqueta.append(check, texto);
+            fila.appendChild(etiqueta);
+        });
+        info.appendChild(fila);
+    }
+
+    const quitar = document.createElement('button');
+    quitar.type = 'button';
+    quitar.className = 'quitar';
+    quitar.textContent = 'Quitar producto';
+    quitar.addEventListener('click', () => {
+        productoElegido = null;
+        extrasElegidos.clear();
+        renderProductoElegido();
+        renderCatalogo();
+        calcularCotizacion();
+    });
+
+    caja.replaceChildren(foto, info, quitar);
+}
+
+function alternarCatalogo(forzar) {
+    const seccion = document.getElementById('catalogo-rapido');
+    const boton = document.getElementById('btn-ver-catalogo');
+    if (!seccion || !boton) return;
+
+    const abrir = typeof forzar === 'boolean' ? forzar : seccion.hidden;
+    seccion.hidden = !abrir;
+    boton.setAttribute('aria-expanded', String(abrir));
+    boton.textContent = abrir ? 'Ocultar catálogo' : 'Ver catálogo';
+}
+
+function elegirProducto(producto) {
+    productoElegido = producto;
+    extrasElegidos.clear();
+
+    const selector = document.getElementById('tipo-producto');
+    if (selector) selector.value = producto.tipo;
+
+    renderProductoElegido();
+    renderCatalogo();
+    alternarCatalogo(false);
+    calcularCotizacion();
+}
+
+function limpiarProductoElegido() {
+    if (!productoElegido) return;
+    productoElegido = null;
+    extrasElegidos.clear();
+    renderProductoElegido();
+    renderCatalogo();
 }
 
 function calcularCotizacion() {
@@ -435,7 +602,6 @@ function calcularCotizacion() {
     if (!tipoSelect) return 0;
 
     const tipo = tipoSelect.value;
-    sincronizarCatalogo(tipo);
     const nota = document.getElementById('nota-precio');
     const camposDim = document.querySelectorAll('.campo-dim');
     const totalEl = document.getElementById('precio-total');
@@ -451,7 +617,16 @@ function calcularCotizacion() {
 
     let totalUsd = 0;
 
-    if (!tiposValidos.has(tipo)) {
+    if (productoElegido) {
+        camposDim.forEach(el => el.style.display = 'none');
+        const unitario = precioUnitarioElegido();
+        totalUsd = unitario * cantidad;
+        if (nota) {
+            const extras = [...extrasElegidos];
+            nota.textContent = `Precio fijo ${dinero(productoElegido.precio)} · ${productoElegido.tamano || 'medida estándar'}.`
+                + (extras.length ? ` Extras: ${extras.join(', ')}.` : '');
+        }
+    } else if (!tiposValidos.has(tipo)) {
         if (nota) nota.textContent = 'Tipo de producto no reconocido. Elige una opción del catálogo.';
     } else if (tipo === 'llavero') {
         camposDim.forEach(el => el.style.display = 'none');
@@ -503,6 +678,14 @@ function calcularCotizacion() {
 ['dim-ancho', 'dim-alto', 'input-cantidad', 'tipo-producto'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', calcularCotizacion);
 });
+
+document.getElementById('btn-ver-catalogo')?.addEventListener('click', () => alternarCatalogo());
+document.getElementById('tipo-producto')?.addEventListener('change', () => {
+    const tipo = document.getElementById('tipo-producto').value;
+    if (productoElegido && tipo !== productoElegido.tipo) limpiarProductoElegido();
+    calcularCotizacion();
+});
+
 calcularCotizacion();
 
 // La portada enlaza aquí con ?tipo=..., para llegar con el producto ya elegido.
@@ -537,6 +720,7 @@ function montarIdeasRapidas() {
         boton.className = 'idea-rapida';
         boton.textContent = idea.etiqueta;
         boton.addEventListener('click', () => {
+            limpiarProductoElegido();
             selector.value = idea.tipo;
             const inputCantidad = document.getElementById('input-cantidad');
             if (inputCantidad) inputCantidad.value = String(idea.cantidad || 1);
@@ -548,7 +732,8 @@ function montarIdeasRapidas() {
     contenedor.replaceChildren(fragmento);
 }
 montarIdeasRapidas();
-montarCatalogoProductos();
+renderProductoElegido();
+cargarCatalogo();
 
 function mostrarPreview2D(url) {
     const placeholder = document.getElementById('placeholder-2d');
@@ -717,7 +902,9 @@ async function registrarOrden(estadoInicial) {
     try {
         const total = calcularCotizacion();
         if (!(total > 0)) throw new Error('Corrige la cotización antes de guardar el pedido.');
-        const tipo = document.getElementById('tipo-producto').value;
+        const tipo = productoElegido
+            ? productoElegido.tipo
+            : document.getElementById('tipo-producto').value;
         const cantidad = Math.min(1000, Math.max(1,
             Math.trunc(Number(document.getElementById('input-cantidad')?.value) || 1)
         ));
@@ -728,7 +915,18 @@ async function registrarOrden(estadoInicial) {
         const ancho = Number.isFinite(anchoNum) ? anchoNum : '-';
         const alto = Number.isFinite(altoNum) ? altoNum : '-';
         const notasCliente = document.getElementById('parametros-extra')?.value.trim() || '';
-        const resumenTecnico = `Cant: ${cantidad} | Medidas: ${ancho}x${alto}cm | ${notasCliente}`;
+
+        let resumenTecnico;
+        if (productoElegido) {
+            const extras = [...extrasElegidos];
+            resumenTecnico = `Producto: ${productoElegido.nombre}`
+                + ` | Cant: ${cantidad}`
+                + ` | Tamaño: ${productoElegido.tamano || 'estándar'}`
+                + (extras.length ? ` | Extras: ${extras.join(', ')}` : '')
+                + (notasCliente ? ` | Detalles: ${notasCliente}` : '');
+        } else {
+            resumenTecnico = `Cant: ${cantidad} | Medidas: ${ancho}x${alto}cm | ${notasCliente}`;
+        }
 
         const orden = await crearOrden({
             cliente: usuarioActual,
@@ -740,7 +938,9 @@ async function registrarOrden(estadoInicial) {
             estado: estadoInicial,
             cantidad,
             ancho: Number.isFinite(anchoNum) ? anchoNum : undefined,
-            alto: Number.isFinite(altoNum) ? altoNum : undefined
+            alto: Number.isFinite(altoNum) ? altoNum : undefined,
+            productoId: productoElegido ? productoElegido.id : null,
+            extras: [...extrasElegidos]
         });
 
         const pago = dividirPago(total);

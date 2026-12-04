@@ -281,3 +281,51 @@ Formato:
     KW-059 (todo con `textContent`) es obligatorio y KW-058 (CSP) sigue pendiente.
   - La IA sigue fuera de esta decisión: `ai-3d.js` continúa leyendo claves de Supabase y
     falla en el navegador (KW-054).
+
+
+## ADR-012 — Catálogo de pedidos rápidos y cotizador solo oscuro
+- Fecha: 2026-12-04
+- Estado: aceptada
+- Contexto: el cotizador mostraba siempre el mismo catálogo de siete tipos y obligaba
+  a escribir medidas y detalles incluso para productos que ya tienen precio y tamaño
+  definidos. La portada anterior mezclaba modo claro y oscuro, lo que duplicaba reglas
+  de estilo y hacía más lenta la demostración. El taller necesitaba una forma de cargar
+  productos con foto sin tocar código.
+- Decisión:
+  - **Un solo tema.** `cotizar.html` queda en modo oscuro fijo: se elimina el botón de
+    tema, `kawa_theme` y todas las reglas `[data-theme="light"]`. `color-scheme: dark`
+    evita que los controles nativos se pinten claros.
+  - **Catálogo administrable.** La tabla `catalogo` (PostgreSQL) y el arreglo
+    `catalogo` de `localStorage` guardan `nombre`, `tipo`, `tamano`, `precio`,
+    `descripcion`, `imagen`, `extras`, `activo`, `creado` y `actualizado`.
+  - **Semilla compartida.** `catalogo-semilla.js` define los siete productos con imagen
+    SVG, precio fijo y extras. La usan `datos.js` (modo local), `db/seed.js` y el
+    arranque del servidor (si la tabla está vacía). Así los tres caminos parten igual.
+  - **Pedido rápido sin medidas.** El botón "Ver catálogo" despliega las tarjetas. Al
+    elegir una, el cliente solo ajusta cantidad, marca detalles opcionales y escribe
+    notas; las medidas propias se ocultan. La cotización libre con el `<select>` de tipos
+    sigue disponible debajo y limpia el producto elegido si se cambia de tipo.
+  - **Precio fijo + extras.** Cada extra suma al precio base. En modo API el servidor
+    recibe `productoId` y los nombres de los extras, busca el producto en la base,
+    verifica que siga activo y **recalcula el total**; ignora cualquier precio que mande
+    el navegador. En modo local el total lo calcula `app.js` con la misma regla.
+  - **Fotos del admin.** `taller.html` agrega la pestaña "Catálogo" (solo admin). El
+    formulario permite subir JPG, PNG o WebP; `panel.js` las comprime en canvas a 700 px
+    (WebP 0.82), con respaldo de 560 px y 0.72 si pesan más de 850 KB. Se guardan como
+    data URL y el límite del cuerpo JSON sube a 2 MB.
+  - **Ocultar en vez de borrar.** "Eliminar" un producto lo marca `activo = false`.
+    No se borra la fila: el historial de pedidos no depende de la tabla, pero se evita
+    que un reseed duplique productos que el admin ya había bajado.
+  - **Sin `innerHTML`.** Tarjetas, producto elegido, tabla del panel y vista previa se
+    construyen con `createElement` y `textContent`.
+- Consecuencias:
+  - El flujo de pedido rápido queda en tres pasos: ver catálogo → elegir producto →
+    confirmar. La cotización libre sigue para medidas especiales.
+  - `server/test-api.sh` conserva sus **59 comprobaciones** en verde; además se probó a
+    mano `GET/POST/PATCH /api/catalogo` y una orden con `productoId` cuyo total salió de
+    la base (2 × ($6.00 + $1.50) = $15.00).
+  - Probado por CDP en modo API y local: desplegar catálogo, elegir, marcar extras,
+    cambiar cantidad, pedido de invitado y alta/edición/ocultado desde el panel. Sin
+    errores de consola ni desbordes a 1366, 1024, 768 y 390 px.
+  - Pendiente: la foto subida pesa hasta ~900 KB por producto y viaja en cada listado;
+    si el catálogo crece conviene moverla a un bucket (KW-055).

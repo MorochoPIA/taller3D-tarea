@@ -5,13 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KawaProyects3D | Estudio de Manufactura Digital</title>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
-    <script>
-        (function () {
-            var guardado = localStorage.getItem('kawa_theme');
-            var tema = guardado || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-            document.documentElement.setAttribute('data-theme', tema);
-        })();
-    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
         :root {
@@ -30,18 +23,6 @@
             --bg-base: var(--bg); --accent-kawa: var(--accent); --accent-glow: var(--accent-bright);
             --glass-bg: var(--surface); --glass-border: var(--border); --text-main: var(--text); --text-muted: var(--muted);
             --danger: #ef4444;
-        }
-        [data-theme="light"] {
-            color-scheme: light;
-            --bg: #f6f9fd; --bg-soft: #eef4fb;
-            --surface: #ffffff; --surface-strong: #eaf1fb; --surface-sunken: #e6eef8;
-            --border: rgba(74,114,153,0.28); --border-strong: rgba(53,91,125,0.52);
-            --accent: #4a7299; --accent-bright: #355b7d; --accent-deep: #244a6b;
-            --text: #0e1a26; --text-soft: #23364a; --muted: #445a70;
-            --shadow: 0 12px 32px rgba(36,74,107,0.14); --glow: rgba(74,114,153,0.2);
-            --luz-1: rgba(47,143,99,0.12); --luz-2: rgba(74,114,153,0.1); --luz-3: rgba(255,255,255,0.72);
-            --fresh: #2f8f63; --fresh-bright: #1f7a55;
-            --ok-bg: #d1eedd; --ok-border: #7cc5a2; --ok-text: #0f4a33;
         }
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
@@ -72,16 +53,6 @@
         h1 span { color: var(--fresh-bright); }
         .tagline { font-size: .78rem; color: var(--muted); letter-spacing: .4px; }
         .nav-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .theme-toggle {
-            width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
-            border: 1px solid var(--border); background: var(--surface);
-            color: var(--accent-bright); font-size: 1.05rem; display: grid; place-items: center;
-        }
-        .theme-toggle:hover { border-color: var(--border-strong); background: var(--surface-strong); }
-        .theme-toggle svg { width: 18px; height: 18px; display: block; }
-        .theme-toggle .ico-sol { display: none; }
-        [data-theme="dark"] .theme-toggle .ico-sol { display: block; }
-        [data-theme="dark"] .theme-toggle .ico-luna { display: none; }
         .nav-sesion { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
         .btn, .btn-outline, .btn-primary, .btn-secondary {
@@ -92,7 +63,6 @@
         }
         .btn:hover, .btn-outline:hover, .btn-primary:hover, .btn-secondary:hover { transform: translateY(-2px); }
         .btn-primary { width: 100%; background: var(--accent); color: #06110d; box-shadow: 0 6px 20px var(--glow); border: none; }
-        [data-theme="light"] .btn-primary { color: #fff; }
         .btn-primary:disabled { background: #334155; color: #94a3b8; pointer-events: none; box-shadow: none; transform: none; }
         .btn-outline, .btn-secondary {
             background: var(--surface); border-color: var(--border-strong); color: var(--text);
@@ -124,20 +94,55 @@
         .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
         @media (max-width: 520px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
-        /* Catálogo de productos */
-        .catalogo-productos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 18px; }
-        @media (max-width: 520px) { .catalogo-productos { grid-template-columns: 1fr; } }
-        .producto-card {
-            display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px;
-            border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+        /* Catálogo de pedidos rápidos */
+        .catalogo-cabecera { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 14px; }
+        .catalogo-cabecera .btn-outline { width: auto; }
+        .catalogo-ayuda { font-size: .78rem; color: var(--muted); line-height: 1.4; }
+        .catalogo-rapido {
+            margin-bottom: 18px; padding: 14px; border-radius: 16px;
+            background: var(--surface-sunken); border: 1px solid var(--border);
+        }
+        .catalogo-rapido[hidden] { display: none; }
+        .catalogo-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+        .catalogo-card {
+            display: flex; flex-direction: column; padding: 0; overflow: hidden; width: 100%;
+            border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
             color: var(--text); cursor: pointer; text-align: left; font-family: inherit; transition: .2s;
         }
-        .producto-card:hover { border-color: var(--border-strong); background: var(--surface-strong); transform: translateY(-1px); }
-        .producto-card.activo { border-color: var(--fresh); background: color-mix(in srgb, var(--fresh) 10%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fresh) 14%, transparent); }
-        .producto-card .ico { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 13px; display: grid; place-items: center; background: var(--surface-sunken); border: 1px solid var(--border); }
-        .producto-card .ico svg { width: 30px; height: 30px; display: block; }
-        .producto-card strong { display: block; font-size: .84rem; line-height: 1.3; font-family: 'Space Grotesk', sans-serif; }
-        .producto-card span { display: block; font-size: .74rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+        .catalogo-card:hover { border-color: var(--fresh); transform: translateY(-2px); }
+        .catalogo-card.activo { border-color: var(--fresh); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fresh) 18%, transparent); }
+        .catalogo-foto { display: block; aspect-ratio: 16 / 10; background: var(--surface-sunken); }
+        .catalogo-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .catalogo-datos { padding: 9px 11px 11px; }
+        .catalogo-datos strong { display: block; font-size: .83rem; line-height: 1.3; font-family: 'Space Grotesk', sans-serif; }
+        .catalogo-datos small { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+        .catalogo-datos .precio { display: block; margin-top: 6px; font-size: .92rem; font-weight: 700; color: var(--fresh-bright); }
+        .catalogo-vacio { font-size: .82rem; color: var(--muted); padding: 10px 2px; line-height: 1.5; }
+
+        .producto-elegido {
+            display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: start;
+            margin: 4px 0 16px; padding: 12px; border-radius: 16px;
+            border: 1px solid var(--border-strong);
+            background: color-mix(in srgb, var(--fresh) 8%, var(--surface));
+        }
+        .producto-elegido[hidden] { display: none; }
+        .producto-elegido .foto { width: 96px; height: 78px; border-radius: 10px; overflow: hidden; background: var(--surface-sunken); }
+        .producto-elegido .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .producto-elegido h3 { font-size: .98rem; margin-bottom: 2px; }
+        .producto-elegido .meta { font-size: .76rem; color: var(--muted); line-height: 1.4; }
+        .producto-elegido .extras { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+        .producto-elegido .extras label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .77rem; color: var(--text-soft); cursor: pointer; }
+        .producto-elegido .extras input { width: auto; margin: 0; accent-color: var(--fresh); }
+        .producto-elegido .quitar {
+            justify-self: end; background: none; border: none; color: var(--muted);
+            font-size: .76rem; font-family: inherit; cursor: pointer; text-decoration: underline; padding: 2px 0;
+        }
+        .producto-elegido .quitar:hover { color: var(--danger); }
+        @media (max-width: 520px) {
+            .producto-elegido { grid-template-columns: 1fr; }
+            .producto-elegido .foto { width: 100%; height: 124px; }
+            .producto-elegido .quitar { justify-self: start; }
+        }
 
         .ideas-rapidas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
         .idea-rapida { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 8px 12px; font-size: .8rem; cursor: pointer; transition: .2s; font-family: inherit; }
@@ -193,9 +198,6 @@
         .badge-proceso { background: color-mix(in srgb, var(--fresh) 14%, transparent); color: var(--fresh-bright); border-color: var(--border-strong); }
         .badge-listo { background: rgba(16,185,129,.14); color: #6ee7b7; border-color: rgba(16,185,129,.45); }
         .badge-entregado { background: rgba(4,120,87,.25); color: #a7f3d0; border-color: #047857; }
-        [data-theme="light"] .badge-borrador, [data-theme="light"] .badge-pendiente { color: #475569; }
-        [data-theme="light"] .badge-listo { color: #065f46; }
-        [data-theme="light"] .badge-entregado { color: #065f46; }
 
         .pedido-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
         .pedido-acciones .btn-secondary { width: auto; padding: 7px 12px; font-size: .8rem; margin: 0; }
@@ -213,7 +215,6 @@
         .chat-envio .btn-secondary { width: auto; padding: 8px 14px; font-size: .8rem; }
 
         .auth-aviso { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: .8rem; line-height: 1.45; color: #fde68a; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); }
-        [data-theme="light"] .auth-aviso { color: #92400e; }
         .demo-cuentas { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); }
         .demo-titulo { font-size: .72rem; color: var(--muted); text-align: center; margin-bottom: 8px; }
         .demo-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -222,7 +223,6 @@
 
         .btn-wa { display: inline-block; margin-top: 10px; padding: 7px 12px; border-radius: 8px; background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #86efac; text-decoration: none; font-size: .8rem; font-weight: 500; }
         .btn-wa:hover { background: rgba(34,197,94,.28); }
-        [data-theme="light"] .btn-wa { color: #166534; }
 
         footer { width: 100%; max-width: 1200px; margin: 34px auto 0; padding-top: 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .8rem; color: var(--muted); }
         @media (max-width: 520px) { .nav-links .btn-outline { padding: 10px 12px; font-size: .82rem; } }
@@ -239,10 +239,6 @@
     </div>
     <div class="nav-links" id="nav-user-area">
         <a class="btn-outline" href="index.html">Volver al inicio</a>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar entre modo oscuro y claro" aria-pressed="false" title="Cambiar tema">
-            <svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/></svg>
-            <svg class="ico-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>
-        </button>
         <span class="nav-sesion" id="nav-sesion"></span>
     </div>
 </header>
@@ -252,39 +248,19 @@
     <div class="glass-card">
         <h2><i>01</i> Cotizador inteligente</h2>
 
-        <label id="label-catalogo">Catálogo de productos</label>
-        <div class="catalogo-productos" id="catalogo-productos" role="radiogroup" aria-labelledby="label-catalogo">
-            <button type="button" class="producto-card activo" data-tipo="letrero_neon" role="radio" aria-checked="true">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 48V22a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v26" fill="var(--fresh)" fill-opacity=".1" stroke="var(--fresh)" stroke-width="2.2"/><path d="M20 48V24a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v24" stroke="var(--fresh-bright)" stroke-width="2.4"/><path d="M24 30h16M24 36h10" stroke="var(--accent-bright)" stroke-width="2.2" opacity=".7"/><path d="M10 48h44" stroke="var(--fresh)" stroke-width="2.2"/></svg></span>
-                <span><strong>Letrero neón flex LED</strong><span>Base 3D con canaletas</span></span>
-            </button>
-            <button type="button" class="producto-card" data-tipo="letrero_pvc" role="radio" aria-checked="false">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 44V24l22-10 22 10v20L32 54 10 44Z" fill="var(--fresh)" fill-opacity=".12" stroke="var(--fresh)" stroke-width="2.2"/><path d="M10 24l22 10 22-10M32 34v20" stroke="var(--fresh)" stroke-width="2.2"/><path d="M21 29l11 5 11-5" stroke="var(--fresh-bright)" stroke-width="2.4"/></svg></span>
-                <span><strong>Letrero PVC / vinil</strong><span>Vinil con luz indirecta</span></span>
-            </button>
-            <button type="button" class="producto-card" data-tipo="letrero_3d" role="radio" aria-checked="false">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 50h10V22l10-6 10 6v28h10" fill="var(--fresh)" fill-opacity=".1" stroke="var(--fresh)" stroke-width="2.2"/><path d="M22 22l10 6 10-6M32 28v22" stroke="var(--fresh-bright)" stroke-width="2.2"/><path d="M22 50V22M42 22v28" stroke="var(--accent-bright)" stroke-width="2" opacity=".55"/></svg></span>
-                <span><strong>Letras 3D en relieve</strong><span>PLA / PETG extruido</span></span>
-            </button>
-            <button type="button" class="producto-card" data-tipo="llavero" role="radio" aria-checked="false">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="16" r="5" stroke="var(--accent-bright)" stroke-width="2.2"/><path d="M32 21v5" stroke="var(--accent-bright)" stroke-width="2.2"/><rect x="20" y="26" width="24" height="28" rx="6" fill="var(--fresh)" fill-opacity=".12" stroke="var(--fresh)" stroke-width="2.2"/><path d="M26 35h12M26 41h8" stroke="var(--fresh-bright)" stroke-width="2.2"/></svg></span>
-                <span><strong>Llaveros personalizados</strong><span>Relieve 4-5 cm, por docena</span></span>
-            </button>
-            <button type="button" class="producto-card" data-tipo="reconocimiento_3d" role="radio" aria-checked="false">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10 39 24l15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2 7-14Z" fill="var(--fresh)" fill-opacity=".12" stroke="var(--fresh)" stroke-width="2.2"/><path d="M32 18v24M22 42l10 5 10-5" stroke="var(--fresh-bright)" stroke-width="2" opacity=".75"/></svg></span>
-                <span><strong>Reconocimiento / trofeo 3D</strong><span>Pieza completa 100% 3D</span></span>
-            </button>
-            <button type="button" class="producto-card" data-tipo="reconocimiento_2d" role="radio" aria-checked="false">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="40" width="36" height="10" rx="2" fill="var(--fresh)" fill-opacity=".12" stroke="var(--fresh)" stroke-width="2.2"/><path d="M24 40V18l8-4 8 4v22" stroke="var(--fresh-bright)" stroke-width="2.2"/><path d="M27 28h10" stroke="var(--accent-bright)" stroke-width="2" opacity=".7"/></svg></span>
-                <span><strong>Reconocimiento plano 2D</strong><span>Base con silueta extruida</span></span>
-            </button>
-            <button type="button" class="producto-card" data-tipo="figura" role="radio" aria-checked="false">
-                <span class="ico" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 18 32 12l12 6v12l-12 6-12-6V18Z" fill="var(--fresh)" fill-opacity=".14" stroke="var(--fresh)" stroke-width="2.1"/><path d="M14 40l12-6 12 6v10l-12 6-12-6V40Z" fill="var(--accent-bright)" fill-opacity=".1" stroke="var(--accent-bright)" stroke-width="2.1"/><path d="M26 40l12-6 12 6v10l-12 6-12-6V40Z" fill="var(--fresh-bright)" fill-opacity=".08" stroke="var(--fresh-bright)" stroke-width="2.1"/></svg></span>
-                <span><strong>Figuras y diseño compuesto</strong><span>Repuestos, maquetas, soportes</span></span>
-            </button>
+        <div class="catalogo-cabecera">
+            <button type="button" id="btn-ver-catalogo" class="btn-outline" aria-expanded="false" aria-controls="catalogo-rapido">Ver catálogo</button>
+            <span class="catalogo-ayuda">Productos con precio fijo listos para pedir. Eliges uno y solo ajustas cantidad y detalles.</span>
         </div>
+        <section class="catalogo-rapido" id="catalogo-rapido" aria-label="Catálogo de pedidos rápidos" hidden>
+            <div class="catalogo-lista" id="catalogo-lista"></div>
+            <p class="catalogo-vacio" id="catalogo-vacio" hidden>El catálogo está vacío o no se pudo cargar. Puedes cotizar libre abajo.</p>
+        </section>
 
-        <select id="tipo-producto" class="sr-only" aria-label="Tipo de producto seleccionado">
+        <section class="producto-elegido" id="producto-elegido" aria-live="polite" hidden></section>
+
+        <label for="tipo-producto" style="margin-top: 4px;">Cotización libre (medidas propias)</label>
+        <select id="tipo-producto">
             <option value="letrero_neon">Letrero Neón Flex LED (Base 3D con canaletas)</option>
             <option value="letrero_pvc">Letrero PVC / Vinil con Luz Indirecta</option>
             <option value="letrero_3d">Letras 3D en Relieve (PLA / PETG)</option>
@@ -449,23 +425,6 @@
     </div>
 </div>
 
-<script>
-    (function () {
-        var btn = document.getElementById('theme-toggle');
-        function sync() {
-            var claro = document.documentElement.getAttribute('data-theme') === 'light';
-            btn.setAttribute('aria-pressed', String(claro));
-            btn.setAttribute('title', claro ? 'Activar modo oscuro' : 'Activar modo claro');
-        }
-        sync();
-        btn.addEventListener('click', function () {
-            var nuevo = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', nuevo);
-            localStorage.setItem('kawa_theme', nuevo);
-            sync();
-        });
-    })();
-</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@
 import { consultar, transaccion, cerrarPool } from '../server/db.js';
 import { hashearClave } from '../server/auth.js';
 import { randomBytes } from 'node:crypto';
+import { PRODUCTOS_CATALOGO } from '../catalogo-semilla.js';
 
 const CUENTAS = [
     { nombre: 'Administrador Kawa', email: 'admin@kawa.local', telefono: '0424-0000001', cedula: '31012830', rol: 'admin', clave: 'admin123' },
@@ -135,9 +136,36 @@ async function sembrarOrdenes(ids) {
     }
 }
 
+async function sembrarCatalogo() {
+    const { rows: [{ total }] } = await consultar('select count(*)::int as total from catalogo');
+    if (total > 0) {
+        console.log(`[seed] ya hay ${total} productos en el catálogo; no se duplican.`);
+        return;
+    }
+
+    for (const producto of PRODUCTOS_CATALOGO) {
+        await consultar(
+            `insert into catalogo
+                (nombre, tipo, tamano, descripcion, precio_usd, imagen, extras)
+             values ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+            [
+                producto.nombre,
+                producto.tipo,
+                producto.tamano,
+                producto.descripcion,
+                producto.precio,
+                producto.imagen,
+                JSON.stringify(producto.extras || [])
+            ]
+        );
+        console.log(`[seed] producto: ${producto.nombre}`);
+    }
+}
+
 try {
     const ids = await sembrarUsuarios();
     await sembrarOrdenes(ids);
+    await sembrarCatalogo();
     console.log('[seed] listo.');
 } catch (error) {
     console.error('[seed] error:', error.message);

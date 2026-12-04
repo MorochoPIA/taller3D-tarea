@@ -20,6 +20,10 @@ import {
     actualizarEstado,
     siguienteEstado,
     agregarMensaje,
+    listarCatalogo,
+    crearProductoCatalogo,
+    actualizarProductoCatalogo,
+    cambiarActivoCatalogo,
     sincronizar,
     ROLES,
     ESTADOS
@@ -104,10 +108,13 @@ async function render() {
         `${usuario.nombre} · ${usuario.rol}`;
     document.getElementById('panel-rol').textContent = `Rol: ${usuario.rol}`;
 
-    // Si un admin se quita el rol, el tab de usuarios desaparece de inmediato.
-    const tabUsuarios = document.querySelector('.tab[data-solo-admin]');
-    if (tabUsuarios) tabUsuarios.hidden = usuario.rol !== 'admin';
-    if (usuario.rol !== 'admin' && tabActiva === 'usuarios') tabActiva = 'pedidos';
+    // Si un admin se quita el rol, las pestañas de administración desaparecen.
+    document.querySelectorAll('.tab[data-solo-admin]').forEach(tab => {
+        tab.hidden = usuario.rol !== 'admin';
+    });
+    if (usuario.rol !== 'admin' && ['usuarios', 'catalogo'].includes(tabActiva)) {
+        tabActiva = 'pedidos';
+    }
 
     document.querySelectorAll('.tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabActiva);
@@ -130,6 +137,7 @@ async function render() {
     renderResumen();
     renderPedidos();
     if (tabActiva === 'usuarios') await renderUsuarios();
+    if (tabActiva === 'catalogo') await renderCatalogo();
 }
 
 function renderResumen() {
@@ -416,6 +424,312 @@ async function crearUsuarioDesdeFormulario(evento) {
 }
 
 // ------------------------------------------------------------
+// Catálogo (solo admin)
+// ------------------------------------------------------------
+const NOMBRE_TIPO = {
+    letrero_neon: 'Letrero neón',
+    letrero_pvc: 'Letrero PVC',
+    letrero_3d: 'Letras 3D',
+    llavero: 'Llavero',
+    reconocimiento_3d: 'Reconocimiento 3D',
+    reconocimiento_2d: 'Reconocimiento 2D',
+    figura: 'Figura'
+};
+
+let catalogoCache = [];
+let imagenProducto = '';
+let editandoProductoId = null;
+
+async function renderCatalogo() {
+    const cuerpo = document.getElementById('tabla-catalogo');
+    if (!cuerpo) return;
+
+    try {
+        catalogoCache = await listarCatalogo({ soloActivos: false });
+    } catch (error) {
+        if (error.status === 401) {
+            irAlCotizador();
+            return;
+        }
+        const fila = document.createElement('tr');
+        const celda = document.createElement('td');
+        celda.colSpan = 8;
+        celda.className = 'sin-datos';
+        celda.style.textAlign = 'center';
+        celda.textContent = `No se pudo cargar el catálogo: ${error.message}`;
+        fila.appendChild(celda);
+        cuerpo.replaceChildren(fila);
+        return;
+    }
+
+    if (!catalogoCache.length) {
+        const fila = document.createElement('tr');
+        const celda = document.createElement('td');
+        celda.colSpan = 8;
+        celda.className = 'sin-datos';
+        celda.style.textAlign = 'center';
+        celda.textContent = 'No hay productos. Agrega el primero con el formulario de abajo.';
+        fila.appendChild(celda);
+        cuerpo.replaceChildren(fila);
+        return;
+    }
+
+    const fragmento = document.createDocumentFragment();
+    catalogoCache.forEach(producto => {
+        const fila = document.createElement('tr');
+
+        const fotoCelda = document.createElement('td');
+        if (producto.imagen) {
+            const img = document.createElement('img');
+            img.className = 'catalogo-thumb';
+            img.src = producto.imagen;
+            img.alt = producto.nombre;
+            fotoCelda.appendChild(img);
+        } else {
+            const vacio = document.createElement('div');
+            vacio.className = 'catalogo-thumb catalogo-thumb-vacio';
+            vacio.textContent = 'Sin foto';
+            fotoCelda.appendChild(vacio);
+        }
+
+        const nombreCelda = document.createElement('td');
+        nombreCelda.textContent = producto.nombre;
+        if (producto.descripcion) {
+            const sub = document.createElement('div');
+            sub.className = 'detalle-sub';
+            sub.textContent = producto.descripcion;
+            nombreCelda.appendChild(sub);
+        }
+
+        const tipoCelda = document.createElement('td');
+        tipoCelda.textContent = NOMBRE_TIPO[producto.tipo] || producto.tipo;
+
+        const tamanoCelda = document.createElement('td');
+        tamanoCelda.textContent = producto.tamano || '—';
+
+        const precioCelda = document.createElement('td');
+        precioCelda.textContent = dinero(producto.precio);
+
+        const extrasCelda = document.createElement('td');
+        extrasCelda.textContent = String((producto.extras || []).length);
+
+        const estadoCelda = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + (producto.activo ? 'badge-listo' : 'badge-inactivo');
+        badge.textContent = producto.activo ? 'Visible' : 'Oculto';
+        estadoCelda.appendChild(badge);
+
+        const accionesCelda = document.createElement('td');
+        const acciones = document.createElement('div');
+        acciones.className = 'celda-acciones';
+
+        const editar = document.createElement('button');
+        editar.type = 'button';
+        editar.className = 'btn-action';
+        editar.textContent = 'Editar';
+        editar.addEventListener('click', () => abrirFormularioProducto(producto));
+
+        const alternar = document.createElement('button');
+        alternar.type = 'button';
+        alternar.className = 'btn-action';
+        alternar.textContent = producto.activo ? 'Ocultar' : 'Mostrar';
+        alternar.addEventListener('click', async () => {
+            try {
+                await cambiarActivoCatalogo(producto.id, !producto.activo);
+                await renderCatalogo();
+            } catch (error) {
+                if (error.status === 401) {
+                    irAlCotizador();
+                    return;
+                }
+                alert('Error: ' + error.message);
+            }
+        });
+
+        acciones.append(editar, alternar);
+        accionesCelda.appendChild(acciones);
+
+        fila.append(fotoCelda, nombreCelda, tipoCelda, tamanoCelda, precioCelda, extrasCelda, estadoCelda, accionesCelda);
+        fragmento.appendChild(fila);
+    });
+
+    cuerpo.replaceChildren(fragmento);
+}
+
+function pintarImagenProducto() {
+    const caja = document.getElementById('producto-imagen-preview');
+    const img = document.getElementById('producto-imagen-img');
+    if (!caja || !img) return;
+    caja.hidden = !imagenProducto;
+    if (imagenProducto) img.src = imagenProducto;
+    else img.removeAttribute('src');
+}
+
+function agregarFilaExtra(nombre = '', precio = '') {
+    const contenedor = document.getElementById('extras-editor');
+    if (!contenedor) return;
+
+    const fila = document.createElement('div');
+    fila.className = 'extra-fila';
+
+    const nombreInput = document.createElement('input');
+    nombreInput.type = 'text';
+    nombreInput.maxLength = 60;
+    nombreInput.placeholder = 'Nombre del detalle';
+    nombreInput.value = nombre;
+    nombreInput.dataset.rol = 'nombre';
+
+    const precioInput = document.createElement('input');
+    precioInput.type = 'number';
+    precioInput.min = '0';
+    precioInput.max = '10000';
+    precioInput.step = '0.01';
+    precioInput.placeholder = 'Precio USD';
+    precioInput.value = precio;
+    precioInput.dataset.rol = 'precio';
+
+    const quitar = document.createElement('button');
+    quitar.type = 'button';
+    quitar.className = 'btn-outline';
+    quitar.textContent = 'Quitar';
+    quitar.addEventListener('click', () => fila.remove());
+
+    fila.append(nombreInput, precioInput, quitar);
+    contenedor.appendChild(fila);
+}
+
+function renderExtrasEditor(extras = []) {
+    const contenedor = document.getElementById('extras-editor');
+    if (!contenedor) return;
+    contenedor.replaceChildren();
+    const lista = extras.length ? extras : [{ nombre: '', precio: '' }];
+    lista.forEach(extra => agregarFilaExtra(extra.nombre, extra.precio ?? ''));
+}
+
+function leerExtras() {
+    return [...document.querySelectorAll('#extras-editor .extra-fila')]
+        .map(fila => ({
+            nombre: fila.querySelector('[data-rol="nombre"]').value.trim(),
+            precio: Number(fila.querySelector('[data-rol="precio"]').value || 0)
+        }))
+        .filter(extra => extra.nombre);
+}
+
+function abrirFormularioProducto(producto = null) {
+    editandoProductoId = producto ? producto.id : null;
+    imagenProducto = producto?.imagen || '';
+
+    document.getElementById('catalogo-form-titulo').textContent = producto ? 'Editar producto' : 'Agregar producto';
+    document.getElementById('producto-id').value = producto ? producto.id : '';
+    document.getElementById('producto-nombre').value = producto?.nombre || '';
+    document.getElementById('producto-tipo').value = producto?.tipo || 'llavero';
+    document.getElementById('producto-tamano').value = producto?.tamano || '';
+    document.getElementById('producto-precio').value = producto ? producto.precio : '';
+    document.getElementById('producto-descripcion').value = producto?.descripcion || '';
+    document.getElementById('producto-activo').value = producto && producto.activo === false ? '0' : '1';
+    document.getElementById('producto-imagen').value = '';
+    document.getElementById('btn-cancelar-producto').hidden = !producto;
+
+    pintarImagenProducto();
+    renderExtrasEditor(producto?.extras || []);
+    document.getElementById('catalogo-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetFormularioProducto() {
+    editandoProductoId = null;
+    imagenProducto = '';
+    document.getElementById('form-producto')?.reset();
+    document.getElementById('producto-id').value = '';
+    document.getElementById('catalogo-form-titulo').textContent = 'Agregar producto';
+    document.getElementById('btn-cancelar-producto').hidden = true;
+    pintarImagenProducto();
+    renderExtrasEditor();
+}
+
+function cargarImagenEnCanvas(archivo, maximo, calidad) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(archivo);
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const escala = Math.min(1, maximo / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * escala));
+                canvas.height = Math.max(1, Math.round(img.height * escala));
+                const contexto = canvas.getContext('2d');
+                contexto.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas.toDataURL('image/webp', calidad));
+            } catch (error) {
+                URL.revokeObjectURL(url);
+                reject(error);
+            }
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('No se pudo leer la imagen.'));
+        };
+        img.src = url;
+    });
+}
+
+async function comprimirImagen(archivo) {
+    let datos = await cargarImagenEnCanvas(archivo, 700, 0.82);
+    if (datos.length > 850000) {
+        datos = await cargarImagenEnCanvas(archivo, 560, 0.72);
+    }
+    if (datos.length > 900000) {
+        throw new Error('La imagen sigue siendo muy pesada. Usa una más pequeña.');
+    }
+    return datos;
+}
+
+async function guardarProducto(evento) {
+    evento.preventDefault();
+    const valor = id => document.getElementById(id).value.trim();
+
+    const datos = {
+        nombre: valor('producto-nombre'),
+        tipo: document.getElementById('producto-tipo').value,
+        tamano: valor('producto-tamano'),
+        precio: Number(valor('producto-precio')),
+        descripcion: valor('producto-descripcion'),
+        imagen: imagenProducto,
+        extras: leerExtras(),
+        activo: document.getElementById('producto-activo').value === '1'
+    };
+
+    if (datos.nombre.length < 2) return alert('El nombre debe tener al menos 2 caracteres.');
+    if (!(datos.precio > 0)) return alert('El precio debe ser mayor que cero.');
+    if (datos.extras.some(extra => !Number.isFinite(extra.precio) || extra.precio < 0)) {
+        return alert('Revisa los precios de los detalles: deben ser cero o más.');
+    }
+
+    const boton = document.getElementById('btn-guardar-producto');
+    if (boton) boton.disabled = true;
+
+    try {
+        if (editandoProductoId) {
+            await actualizarProductoCatalogo(editandoProductoId, datos);
+            alert('Producto actualizado.');
+        } else {
+            await crearProductoCatalogo(datos);
+            alert('Producto agregado al catálogo.');
+        }
+        resetFormularioProducto();
+        await renderCatalogo();
+    } catch (error) {
+        if (error.status === 401) {
+            irAlCotizador();
+            return;
+        }
+        alert('Error: ' + error.message);
+    } finally {
+        if (boton) boton.disabled = false;
+    }
+}
+
+// ------------------------------------------------------------
 // Chat
 // ------------------------------------------------------------
 async function abrirChat(ordenId) {
@@ -548,6 +862,38 @@ async function iniciar() {
 
     document.getElementById('form-nuevo-usuario')
         ?.addEventListener('submit', crearUsuarioDesdeFormulario);
+
+    document.getElementById('form-producto')
+        ?.addEventListener('submit', guardarProducto);
+    document.getElementById('btn-agregar-extra')
+        ?.addEventListener('click', () => agregarFilaExtra());
+    document.getElementById('btn-cancelar-producto')
+        ?.addEventListener('click', resetFormularioProducto);
+    document.getElementById('btn-quitar-imagen')?.addEventListener('click', () => {
+        imagenProducto = '';
+        document.getElementById('producto-imagen').value = '';
+        pintarImagenProducto();
+    });
+    document.getElementById('producto-imagen')?.addEventListener('change', async (evento) => {
+        const archivo = evento.target.files?.[0];
+        if (!archivo) return;
+        if (!archivo.type.startsWith('image/')) {
+            evento.target.value = '';
+            return alert('Selecciona una imagen JPG, PNG o WebP.');
+        }
+        if (archivo.size > 8 * 1024 * 1024) {
+            evento.target.value = '';
+            return alert('La imagen pesa más de 8 MB. Usa una más pequeña.');
+        }
+        try {
+            imagenProducto = await comprimirImagen(archivo);
+            pintarImagenProducto();
+        } catch (error) {
+            evento.target.value = '';
+            alert('Error con la imagen: ' + error.message);
+        }
+    });
+    renderExtrasEditor();
 
     document.getElementById('btn-cerrar-chat')?.addEventListener('click', () => {
         document.getElementById('modal-chat').classList.remove('active');

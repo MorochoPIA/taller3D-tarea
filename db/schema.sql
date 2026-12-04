@@ -110,3 +110,27 @@ end $$;
 
 create index if not exists sesiones_usuario_idx on sesiones (usuario_id);
 create index if not exists sesiones_expira_idx on sesiones (expira);
+
+-- ---------------------------------------------------------------------
+-- 6. CATÁLOGO DE PRODUCTOS (pedidos rápidos con precio fijo)
+-- ---------------------------------------------------------------------
+-- Cada producto tiene un precio fijo y extras opcionales que suman.
+-- `imagen` guarda un data URL (máx. ~900 KB) o una URL https.
+create table if not exists catalogo (
+    id          serial primary key,
+    nombre      text        not null check (length(trim(nombre)) > 1),
+    tipo        text        not null check (tipo in (
+                    'letrero_neon', 'letrero_pvc', 'letrero_3d', 'llavero',
+                    'reconocimiento_3d', 'reconocimiento_2d', 'figura'
+                )),
+    tamano      text        not null default '',
+    descripcion text        not null default '',
+    precio_usd  numeric(10,2) not null check (precio_usd > 0 and precio_usd <= 100000),
+    imagen      text        not null default '',
+    extras      jsonb       not null default '[]'::jsonb,
+    activo      boolean     not null default true,
+    creado      timestamptz not null default now(),
+    actualizado timestamptz not null default now()
+);
+
+create index if not exists catalogo_activo_idx on catalogo (activo, id);

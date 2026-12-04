@@ -68,6 +68,29 @@ export async function cambiarRol(usuarioId, nuevoRol) {
     return (await usaApi()) ? api.cambiarRol(usuarioId, nuevoRol) : local.cambiarRol(usuarioId, nuevoRol);
 }
 
+// ------------------------------------------------------------
+// Catálogo de productos (pedidos rápidos)
+// ------------------------------------------------------------
+export async function listarCatalogo(filtro = {}) {
+    return (await usaApi()) ? api.listarCatalogo(filtro) : local.listarCatalogo(filtro);
+}
+
+export async function crearProductoCatalogo(datos) {
+    return (await usaApi()) ? api.crearProductoCatalogo(datos) : local.crearProductoCatalogo(datos);
+}
+
+export async function actualizarProductoCatalogo(id, datos) {
+    return (await usaApi())
+        ? api.actualizarProductoCatalogo(id, datos)
+        : local.actualizarProductoCatalogo(id, datos);
+}
+
+export async function cambiarActivoCatalogo(id, activo) {
+    return (await usaApi())
+        ? api.cambiarActivoCatalogo(id, activo)
+        : local.cambiarActivoCatalogo(id, activo);
+}
+
 export async function contarMensajesCliente() {
     if (await usaApi()) {
         const ordenes = await api.listarOrdenes();

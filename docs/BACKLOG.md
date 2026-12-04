@@ -328,3 +328,41 @@ romper los IDs ya asignados.
   nombres, estados) se pinta con `textContent` y `document.createElement`; no hay
   `innerHTML` ni en `app.js` ni en `panel.js`. La búsqueda no encuentra
   `innerHTML`/`insertAdjacentHTML` en los módulos del frontend.
+
+---
+
+## Catálogo de pedidos rápidos (ADR-012)
+
+### KW-060 — Catálogo administrable con precio fijo y foto
+- Prioridad: **P0**
+- Estado: **hecho**. Productos con `nombre`, `tipo`, `tamano`, `precio`, `descripcion`,
+  `imagen`, `extras` y `activo` en PostgreSQL y en `localStorage`. La semilla vive en
+  `catalogo-semilla.js` y la comparten el modo local, `db/seed.js` y el arranque del
+  servidor.
+- El cotizador despliega el catálogo con "Ver catálogo", el cliente elige un producto y
+  solo ajusta cantidad, extras y notas. El servidor recalcula el total desde la base y
+  rechaza productos inactivos.
+- El panel admin (`taller.html` → Catálogo) permite crear, editar, ocultar y mostrar
+  productos con foto comprimida a 700 px.
+
+### KW-061 — Aligerar las fotos del catálogo
+- Prioridad: **P1**
+- Pendiente. Cada producto guarda la foto como data URL dentro de la tabla y la envía en
+  cada listado. Con muchos productos eso infla la respuesta. Mover las imágenes a un
+  bucket (S3, R2 o similar) y guardar solo la URL, igual que KW-055 para los `.GLB`.
+
+### KW-062 — Historial de precios del catálogo
+- Prioridad: **P2**
+- Pendiente. Si el admin cambia el precio, los pedidos viejos conservan su total, pero no
+  queda registro de cuándo cambió. Agregar una tabla de versiones o columnas de auditoría
+  si se necesita explicar una diferencia de precio.
+
+### KW-063 — Reordenar productos del catálogo
+- Prioridad: **P2**
+- Pendiente. Hoy se muestran por `id`. Agregar una columna `orden` y botones de subir/bajar
+  en el panel para que el admin decida qué productos salen primero.
+
+### KW-064 — Más datos reales del catálogo
+- Prioridad: **P1**
+- Pendiente. Los siete productos de la semilla usan SVG genéricos y precios de ejemplo.
+  Reemplazarlos por las fotos, medidas y tarifas definitivas del taller antes de publicar.
