@@ -220,6 +220,50 @@ if [ "$(json "$TMP/verFinal" 'd["orden"]["estado"]')" = "Entregado" ]; then ok "
 peticion GET /api/resumen "" "$TMP/resumen" "$TOKEN_ADMIN"
 comprobar 200 "$TMP/resumen" "admin ve el resumen por estado"
 
+# --- IA del cotizador -------------------------------------------------
+# La 2D es pública (invitados); la 3D exige sesión. Las pruebas no gastan
+# cuota real: si las claves están puestas, solo se comprueba el contrato.
+peticion GET /api/ia/estado "" "$TMP/iaEstado"
+comprobar 200 "$TMP/iaEstado" "GET /api/ia/estado"
+if [ "$(json "$TMP/iaEstado" 'isinstance(d.get("texto"),bool) and isinstance(d.get("imagen"),bool) and isinstance(d.get("modelo3d"),bool) and isinstance(d.get("modelos"),dict)')" = "True" ]; then
+    ok "el estado de IA informa texto, 2D y 3D"
+else
+    mal "el estado de IA está incompleto"
+fi
+
+peticion POST /api/ia/prompt '{}' "$TMP/iaPromptVacio"
+comprobar 400 "$TMP/iaPromptVacio" "rechaza un prompt de IA vacío"
+
+peticion POST /api/ia/prompt '{"prompt":"letrero con la letra K","tipo":"letrero_neon","contexto":"estilo taller"}' "$TMP/iaPrompt"
+comprobar 200 "$TMP/iaPrompt" "arma el prompt para la imagen"
+if [ "$(json "$TMP/iaPrompt" '"letra K" in d.get("prompt","") or "letra K" in d.get("prompt","").lower()')" = "True" ]; then
+    ok "el prompt conserva la idea del cliente"
+else
+    mal "el prompt perdió la idea del cliente"
+fi
+
+if [ "$(json "$TMP/iaEstado" 'd["imagen"]')" = "True" ]; then
+    ok "imagen 2D configurada: la prueba no gasta cuota real"
+else
+    peticion POST /api/ia/imagen-2d '{"prompt":"un llavero con la letra K"}' "$TMP/ia2d"
+    comprobar 503 "$TMP/ia2d" "la imagen 2D avisa que falta configurar la IA"
+    if [ "$(json "$TMP/ia2d" 'd.get("codigo")')" = "IA_NO_CONFIGURADA" ]; then
+        ok "la imagen 2D trae código IA_NO_CONFIGURADA"
+    else
+        mal "la imagen 2D no trae el código esperado"
+    fi
+fi
+
+peticion POST /api/ia/modelo-3d '{"imagen":"data:image/png;base64,AAAA"}' "$TMP/ia3dAnon"
+comprobar 401 "$TMP/ia3dAnon" "el modelo 3D exige sesión"
+
+if [ "$(json "$TMP/iaEstado" 'd["modelo3d"]')" = "True" ]; then
+    ok "modelo 3D configurado: la prueba no lanza una generación real"
+else
+    peticion POST /api/ia/modelo-3d '{"imagen":"data:image/png;base64,AAAA"}' "$TMP/ia3dCliente" "$TOKEN_CLIENTE"
+    comprobar 503 "$TMP/ia3dCliente" "el modelo 3D avisa que falta HF_TOKEN"
+fi
+
 # --- Rutas privadas y sesión -----------------------------------------
 CODIGO=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/server/index.js")
 if [ "$CODIGO" = "404" ]; then ok "no expone el código del servidor"; else mal "expone /server ($CODIGO)"; fi

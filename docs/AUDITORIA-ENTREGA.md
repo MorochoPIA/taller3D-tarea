@@ -95,8 +95,9 @@ Lo que el backend **sí** corrige frente a la demo:
 El frontend **ya consume esta API** cuando está disponible: `config.js` pregunta
 `/api/salud` y `datos-fachada.js`/`sesion-fachada.js` eligen PostgreSQL o
 `localStorage` sin duplicar pantallas (ADR-011). La píldora de abajo a la derecha indica
-el modo. Lo que **todavía no** está: las claves de IA siguen leyéndose desde el navegador
-(KW-054) y los `.GLB` no tienen almacenamiento estable (KW-055). Los pedidos de la demo
+el modo. Lo que **todavía no** está: las claves de IA no están cargadas, así que la
+generación responde 503 `IA_NO_CONFIGURADA` (KW-054), y los `.GLB` no tienen
+almacenamiento estable (KW-055). Los pedidos de la demo
 local no se migran a PostgreSQL: son dos fuentes separadas a propósito.
 
 ---

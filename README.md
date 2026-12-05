@@ -67,9 +67,10 @@ BASE=http://127.0.0.1:3100 bash server/test-api.sh # contra otro puerto
 ```
 
 La prueba de humo cubre salud, cotización, login, roles, aislamiento entre clientes,
-pedido de invitado, vinculación al registrarse, transiciones de estado, borradores, chat y
-cierre de sesión: **59 comprobaciones**. El frontend también se probó en navegador real en
-los dos modos (cliente y admin en pestañas separadas, chat y avance de estado).
+pedido de invitado, vinculación al registrarse, transiciones de estado, borradores, chat,
+cierre de sesión y los contratos de IA (estado, prompt, 2D sin clave, 3D sin sesión):
+**65 comprobaciones**. El frontend también se probó en navegador real en los dos modos
+(cliente y admin en pestañas separadas, chat y avance de estado).
 
 ## Estructura
 
@@ -79,8 +80,8 @@ app.js / panel.js                         pantallas
 config.js / api.js                        detección de modo y cliente HTTP
 datos-fachada.js / sesion-fachada.js      fachadas API o localStorage
 datos.js / sesion.js                      demo en localStorage
-ai-3d.js                                  IA (pendiente pasar al servidor, KW-054)
-server/                                   API Express + sesiones + precios
+ai-3d.js                                  puente del navegador a la IA del servidor
+server/                                   API Express + sesiones + precios + proxy de IA
 db/                                       esquema PostgreSQL y semilla
 docs/                                     contexto oficial: producto, técnico, calidad, ADR
 ```
@@ -90,8 +91,8 @@ docs/                                     contexto oficial: producto, técnico, 
 
 ## Pendiente conocido
 
-- Las claves de IA siguen leyéndose desde el navegador: `ai-3d.js` apunta a un proyecto
-  Supabase muerto y falla (KW-054).
+- Las claves de IA aún no están cargadas en `.env` ni en Render: la generación responde
+  503 `IA_NO_CONFIGURADA` hasta que se pongan (KW-054). El flujo y los topes ya están.
 - Los `.GLB` no tienen almacenamiento estable: el disco de Render es efímero (KW-055).
 - Render Free Postgres expira a los 30 días y no tiene backups (KW-057).
 - Faltan datos reales del negocio: dirección de Maps, fotos/videos, tarifas definitivas,

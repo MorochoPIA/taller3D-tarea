@@ -32,6 +32,8 @@ Nunca confiar en el `min`/`max` de un `<input>`.
 - **Tokens de IA legibles por cualquiera.** `ai-3d.js:11` lee `configuracion_api` con la
   anon key. Si RLS permite `SELECT` a `anon`, cualquier visitante se lleva las llaves de
   OpenRouter y HuggingFace.
+  → **Resuelto en `ver-2` (ADR-016, KW-054):** la IA pasa por `/api/ia/...` y las claves
+  viven en el servidor. Este hallazgo se conserva como historia de la auditoría.
 - **Claves de clientes en texto plano** y comparadas con `.eq('clave', clave)`
   (`app.js:184-186`).
 - **Rol admin falsificable.** `app.js:129-131` confía en `localStorage`; no hay sesión real.

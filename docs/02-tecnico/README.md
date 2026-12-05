@@ -18,9 +18,10 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
   frontend. **El frontend ya lo consume** si está disponible; si no, cae a la demo de
   `localStorage` (ADR-011). Ver `POSTGRES-RENDER.md`.
 - Supabase quedó descartado (ADR-007): su proyecto está muerto y no se va a recrear.
-- IA: OpenRouter (Gemini 2.5 Flash / Flash Image) y HuggingFace Space `tencent/Hunyuan3D-2.1`.
-  El plan es pasar a Gemini directo con claves solo en el servidor (KW-054). Ver
-  `IA-GEMINI.md`.
+- IA: **Gemini directo y Hunyuan3D detrás del backend** (ADR-016). El navegador
+  (`ai-3d.js`) pide a `/api/ia/...`; `server/ia.js` guarda las claves (`GEMINI_API_KEY`,
+  `HF_TOKEN`) y aplica topes por IP y por día. La imagen 2D es pública para invitados; el
+  modelo 3D exige sesión. Ver `IA-GEMINI.md`.
 - Despliegue previsto: Render (`render.yaml`), no GitHub Pages para la parte con API.
 
 ## Mapa de archivos
@@ -38,11 +39,11 @@ El stack actual cumple lo esencial, pero `app.js` aún no separa esas tres capas
 | `datos-fachada.js` | Fachada asíncrona: API si responde, `localStorage` si no |
 | `sesion-fachada.js` | Fachada de sesión: API o local con la misma interfaz |
 | `panel.js` | Panel del taller por roles: pedidos, usuarios, estados y chat |
-| `ai-3d.js` | Prompt, imagen 2D, imagen→imagen, modelo 3D, lectura de tokens |
+| `ai-3d.js` | Puente a la IA: prompt, imagen 2D, imagen→imagen y modelo 3D vía `/api/ia` |
 | `galeria.js` | Configuración y render del portafolio (archivos en `assets/trabajos/`) |
 | `supa.js` | Cliente Supabase (legado) y corte de 8 s si el backend no responde |
 | `taller.html` | Dashboard por roles; carga `panel.js` |
-| `server/` | API Express, sesiones, precios y conexión a PostgreSQL |
+| `server/` | API Express, sesiones, precios, proxy de IA y conexión a PostgreSQL |
 | `db/schema.sql` | Esquema PostgreSQL idempotente |
 | `db/seed.js` | Cuentas demo y pedidos de ejemplo |
 | `render.yaml` | Blueprint de Render: servicio web + Postgres free |
@@ -82,8 +83,9 @@ solo toca `clientes`, `ordenes_trabajo` y `configuracion_api`.
 - Sin almacenamiento externo: el modelo 3D queda como URL externa de HuggingFace y el
   disco de Render es efímero (KW-055).
 - Sin Realtime: los cambios de estado se ven al refrescar o por sondeo, no en < 500 ms.
-- Las claves de IA todavía se leen desde el navegador (`configuracion_api`), lo cual
-  filtra secretos (KW-054).
+- Las claves de IA ya no están en el navegador: viven en el servidor y la generación pasa
+  por `/api/ia/...` (ADR-016). Falta cargarlas en `.env`/Render para probar una generación
+  real; sin ellas la API responde 503 `IA_NO_CONFIGURADA` (KW-054).
 - Cotizador, precios y textos de IA mezclados dentro de `app.js` (RNF6); el precio ya
   está duplicado a propósito en `server/pricing.js` y hay que mantener ambos.
 - `.gitignore` inexistente en `main` (ya corregido en `ver-2`).

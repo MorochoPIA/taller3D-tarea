@@ -15,6 +15,7 @@ import {
     esTaller
 } from './auth.js';
 import { calcularPrecio, dividirPago, TIPOS } from './pricing.js';
+import { estadoIa, mejorarPrompt, generarImagen2d, generarModelo3d, consumirCuota } from './ia.js';
 import { PRODUCTOS_CATALOGO } from '../catalogo-semilla.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -64,6 +65,9 @@ app.use('/api', (req, res, next) => {
     next();
 });
 
+// Las rutas de IA mandan imágenes en base64 (logo del cliente o boceto 2D):
+// necesitan más espacio que el JSON normal del resto de la API.
+app.use('/api/ia', express.json({ limit: '12mb' }));
 app.use(express.json({ limit: '2mb' }));
 
 // ---------------------------------------------------------------------
@@ -196,6 +200,81 @@ app.post('/api/cotizar', limitar({ max: 60 }), (req, res, next) => {
         next(errorHttp(400, error.message));
     }
 });
+
+// ---------------------------------------------------------------------
+// IA: texto, imagen 2D y modelo 3D
+// ---------------------------------------------------------------------
+// La imagen 2D es la opción más barata y la puede pedir un invitado (con
+// límite por IP y tope diario). El modelo 3D consume cuota de GPU y exige
+// sesión iniciada. Ver ADR-016.
+app.get('/api/ia/estado', (req, res) => {
+    res.json(estadoIa());
+});
+
+app.post('/api/ia/prompt', limitar({ max: 30 }), async (req, res, next) => {
+    try {
+        const prompt = texto(req.body?.prompt, 800);
+        const tipo = texto(req.body?.tipo, 40);
+        const contexto = texto(req.body?.contexto, 2000);
+        if (!prompt) throw errorHttp(400, 'Describe tu idea para armar el prompt.');
+        if (!tipo) throw errorHttp(400, 'Falta el tipo de producto.');
+        res.json(await mejorarPrompt({ prompt, tipo, contexto }));
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post(
+    '/api/ia/imagen-2d',
+    limitar({
+        max: 8,
+        ventanaMs: 10 * 60_000,
+        mensaje: 'Demasiadas imágenes seguidas. Espera unos minutos.'
+    }),
+    async (req, res, next) => {
+        try {
+            if (!consumirCuota('imagen')) {
+                return res.status(429).json({
+                    codigo: 'IA_CUOTA_DIA',
+                    error: 'Se alcanzó el límite diario de imágenes con IA. Intenta mañana o escríbenos por WhatsApp.'
+                });
+            }
+            const prompt = String(req.body?.prompt || '').slice(0, 2000);
+            const imagen = req.body?.imagen ? String(req.body.imagen) : null;
+            const { mime, base64 } = await generarImagen2d({ prompt, imagen });
+            res.setHeader('Content-Type', mime);
+            res.setHeader('Cache-Control', 'no-store');
+            res.send(Buffer.from(base64, 'base64'));
+        } catch (error) {
+            next(error);
+        }
+    }
+);
+
+app.post(
+    '/api/ia/modelo-3d',
+    requireAuth,
+    limitar({
+        max: 3,
+        ventanaMs: 30 * 60_000,
+        mensaje: 'Demasiados modelos 3D seguidos. Espera media hora.'
+    }),
+    async (req, res, next) => {
+        try {
+            if (!consumirCuota('modelo3d')) {
+                return res.status(429).json({
+                    codigo: 'IA_CUOTA_DIA',
+                    error: 'Se alcanzó el límite diario de modelos 3D. Intenta mañana o pide apoyo al taller.'
+                });
+            }
+            const imagen = String(req.body?.imagen || '');
+            if (!imagen) throw errorHttp(400, 'Falta la imagen preparada para el modelo 3D.');
+            res.json(await generarModelo3d({ imagen }));
+        } catch (error) {
+            next(error);
+        }
+    }
+);
 
 // ---------------------------------------------------------------------
 // Catálogo de productos (pedidos rápidos con precio fijo)
@@ -873,6 +952,11 @@ app.use((error, req, res, next) => {
         return res.status(413).json({ error: 'El cuerpo de la petición es demasiado grande.' });
     }
     const status = error.status || 500;
+    // Los errores de IA llevan un mensaje pensado para mostrarse al cliente
+    // ("falta configurar la clave", "la IA está ocupada"...). No son trazas.
+    if (error.codigo) {
+        return res.status(status).json({ error: error.message, codigo: error.codigo });
+    }
     if (status >= 500) console.error('[api]', error);
     res.status(status).json({ error: status >= 500 ? 'Error interno del servidor.' : error.message });
 });

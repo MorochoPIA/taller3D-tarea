@@ -292,11 +292,15 @@ romper los IDs ya asignados.
 
 ### KW-054 — Mover la IA al servidor: Gemini directo y sin filtrar claves
 - Prioridad: **P0**
-- Pendiente. `ai-3d.js` sigue llamando a OpenRouter y leyendo `GEMINI_API_KEY`/`HF_TOKEN`
-  desde la tabla `configuracion_api` en el navegador. Pasarlo a `/api/ia/...`, con la
-  clave solo en el servidor, tope por sesión/día, timeout y mensaje claro si no hay saldo.
-- Cambiar el modelo de imagen a `gemini-3.1-flash-lite-image` (el 2.5 se apaga el
-  2027-03-15).
+- Estado: **hecho el 2026-12-05** (ADR-016). `ai-3d.js` ya no toca OpenRouter ni
+  Supabase: llama a `/api/ia/...` y las claves `GEMINI_API_KEY` y `HF_TOKEN` viven solo
+  en el servidor (`server/ia.js`).
+  - `POST /api/ia/prompt` → Gemini directo con respaldo local si no hay clave.
+  - `POST /api/ia/imagen-2d` → público (invitados), con límite por IP y tope diario.
+  - `POST /api/ia/modelo-3d` → `requireAuth`, Gradio HTTP contra Hunyuan3D.
+  - Modelo de imagen por defecto: `gemini-3.1-flash-lite-image`.
+- Falta para cerrar del todo: cargar las claves reales en `.env` y en Render; hasta
+  entonces las rutas responden 503 `IA_NO_CONFIGURADA` (probado, no es un fallo).
 
 ### KW-055 — Almacenamiento para los `.GLB` e imágenes generadas
 - Prioridad: **P1**
@@ -373,3 +377,12 @@ romper los IDs ya asignados.
   apuntan ahí. El admin y el personal de taller van directo a `taller.html`, y el panel ya
   no muestra el enlace al cotizador. El logout y las sesiones vencidas vuelven a
   `login.html`.
+
+### KW-067 — Cotizador para invitados: 2D gratis y 3D con cuenta
+- Prioridad: **P0**
+- Estado: **hecho el 2026-12-05** (ADR-016). El invitado calcula su precio y genera el
+  diseño 2D sin cuenta; el botón "Convertir a 3D · requiere cuenta" abre el registro y,
+  tras entrar, retoma el 3D sin perder el 2D. La IA pasa por `/api/ia/...`, con límites
+  por IP y topes diarios (`IA_MAX_IMAGENES_DIA=40`, `IA_MAX_3D_DIA=5`).
+- Falta: probar con `GEMINI_API_KEY` y `HF_TOKEN` reales. Sin ellas las rutas responden
+  503 `IA_NO_CONFIGURADA`, que es el comportamiento esperado en la demo local.

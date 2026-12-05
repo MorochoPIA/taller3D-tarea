@@ -101,22 +101,25 @@ GEMINI_IMAGE_MODEL=gemini-3.1-flash-lite-image
 HF_3D_SPACE=tencent/Hunyuan3D-2.1
 ```
 
-## 5. Qué hay que cambiar en el código
+## 5. Cómo quedó el código (ADR-016)
 
-Hoy `ai-3d.js` hace tres cosas que no deben quedar así:
+El cambio de KW-054 ya está hecho: `ai-3d.js` no llama a ningún proveedor directamente.
 
-1. Llama a **OpenRouter** (`google/gemini-2.5-flash` y `...-image`), no a Gemini directo.
-   Se cambia el endpoint a
-   `https://generativelanguage.googleapis.com/v1beta/models/<modelo>:generateContent`
-   con la cabecera `x-goog-api-key`.
-2. Lee las claves de la tabla `configuracion_api` de Supabase **desde el navegador**. Eso
-   filtra los secretos. Las llamadas a IA deben pasar por el backend (`/api/ia/...`) y la
-   clave quedarse en el servidor.
-3. No tiene tope de uso. Sin rate limit, un visitante puede quemar el saldo de imágenes.
-   El backend debe limitar por sesión/IP y por día.
+1. **Todo pasa por el backend.** El navegador pide a `/api/ia/prompt`,
+   `/api/ia/imagen-2d` o `/api/ia/modelo-3d`; `server/ia.js` habla con Gemini
+   (`x-goog-api-key`) y con el Space de Hunyuan3D por Gradio HTTP. Las claves solo viven
+   en el servidor.
+2. **La 2D es pública, la 3D no.** `imagen-2d` no exige sesión (es la opción barata y el
+   invitado tiene que poder verla), pero lleva límite por IP y tope diario
+   (`IA_MAX_IMAGENES_DIA`). `modelo-3d` pasa por `requireAuth` y tiene su propio tope
+   (`IA_MAX_3D_DIA`).
+3. **Sin clave se avisa.** `GET /api/ia/estado` dice qué está configurado; si falta
+   `GEMINI_API_KEY`, la generación responde 503 `IA_NO_CONFIGURADA` con un mensaje claro.
+4. **El pulido del prompt tiene respaldo local.** Si Gemini no está o falla, el servidor
+   arma el prompt con la plantilla del taller y la demo sigue.
 
-Ese cambio está en el backlog (KW-054). Mientras no esté, la demo no debe prometer
-generación 3D "ilimitada" ni "gratis".
+Pendiente: cargar las claves reales y hacer una generación de prueba. Mientras no estén,
+la demo no debe prometer generación 3D "ilimitada" ni "gratis".
 
 ## 6. Estimado para la presentación
 

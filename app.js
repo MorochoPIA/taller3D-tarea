@@ -12,7 +12,8 @@ import {
     optimizarPromptConGemini,
     generarImagen2D,
     prepararImagenPara3D,
-    generarModelo3D
+    generarModelo3D,
+    estadoIa
 } from './ai-3d.js';
 
 // ==========================================
@@ -49,6 +50,19 @@ try {
     mostrarModoDatos(await detectarModo());
 } catch (error) {
     console.warn('No se pudo detectar el modo de datos:', error.message);
+}
+
+// Si la API está arriba pero al servidor le falta la clave de IA, se avisa
+// desde el principio. Así el invitado no pulsa el botón para nada.
+try {
+    const estado = await estadoIa();
+    const status = document.getElementById('status-ia');
+    if (estado && !estado.imagen && status && !status.textContent.trim()) {
+        status.textContent = 'La generación 2D no está configurada todavía: '
+            + (estado.motivos?.imagen || 'falta la clave de IA en el servidor.');
+    }
+} catch (error) {
+    // Sin API o sin internet: el aviso aparece al intentar generar.
 }
 
 // Un invitado puede pedir sin cuenta; al registrarse, sus pedidos se le asocian.
@@ -215,6 +229,21 @@ function detenerIntervalo() {
 // El panel del taller ya no carga este módulo: usa `panel.js`.
 const areaUsuario = document.getElementById('nav-sesion');
 
+// Cotizar es libre para invitados. El 3D sí exige cuenta: este aviso y la
+// etiqueta del botón cambian según haya sesión o no.
+function actualizarAccesoIa() {
+    const aviso = document.getElementById('aviso-invitado');
+    if (aviso) aviso.hidden = Boolean(usuarioActual);
+
+    const btn3D = document.getElementById('btn-generar-3d');
+    if (btn3D) {
+        btn3D.textContent = usuarioActual ? 'Convertir a 3D' : 'Convertir a 3D · requiere cuenta';
+        btn3D.setAttribute('title', usuarioActual
+            ? 'Generar el modelo 3D del diseño actual'
+            : 'Inicia sesión o regístrate para generar el modelo 3D');
+    }
+}
+
 function actualizarNavUsuario() {
     if (!areaUsuario) return;
 
@@ -253,6 +282,7 @@ function actualizarNavUsuario() {
 }
 
 actualizarNavUsuario();
+actualizarAccesoIa();
 if (usuarioActual) cargarMisPedidos();
 
 window.cerrarSesion = async function () {
@@ -376,6 +406,7 @@ function aplicarSesion(perfil) {
     usuarioActual = perfil;
     document.getElementById('modal-auth')?.classList.remove('active');
     actualizarNavUsuario();
+    actualizarAccesoIa();
     cargarMisPedidos();
 
     // El admin no usa el cotizador: al entrar pasa directo al panel del taller.
@@ -802,14 +833,12 @@ document.getElementById('btn-limpiar-img')?.addEventListener('click', () => {
     const img = document.getElementById('preview-2d');
     const placeholder = document.getElementById('placeholder-2d');
     const btnLimpiar = document.getElementById('btn-limpiar-img');
-    const btn3D = document.getElementById('btn-generar-3d');
     const status = document.getElementById('status-ia');
 
     if (input) input.value = '';
     if (img) { img.src = ''; img.style.display = 'none'; }
     if (placeholder) placeholder.style.display = 'block';
     if (btnLimpiar) btnLimpiar.style.display = 'none';
-    if (btn3D) btn3D.style.display = 'none';
     if (status) status.textContent = '';
 });
 
@@ -865,6 +894,13 @@ document.getElementById('btn-generar-2d')?.addEventListener('click', async () =>
 });
 
 document.getElementById('btn-generar-3d')?.addEventListener('click', async () => {
+    // La vista 2D está disponible para invitados; el 3D consume más recursos
+    // y queda solo para cuentas registradas.
+    if (!usuarioActual) {
+        accionPendiente = () => document.getElementById('btn-generar-3d')?.click();
+        window.abrirModalAuth('register', 'El diseño 2D es la opción más económica y no necesita cuenta. Para ver el modelo 3D, regístrate o inicia sesión.');
+        return;
+    }
     if (!blobImagenPreparada) return alert('Primero prepara un diseño 2D o sube un logo.');
     // ADR-005: el 3D es bajo demanda. Sin esta confirmación se gastan créditos de IA
     // cada vez que el cliente toque el botón.

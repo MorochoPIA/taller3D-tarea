@@ -158,6 +158,16 @@
         .pago-detalle strong { color: var(--fresh-bright); font-size: 1rem; }
         .pago-nota { margin: 12px 0 0; padding-top: 10px; font-size: .76rem; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--border); }
         .auth-ayuda { font-size: .78rem; color: var(--muted); line-height: 1.5; margin: 0 0 14px; }
+        /* Aviso para quien cotiza sin cuenta: el 2D es libre, el 3D no. */
+        .aviso-invitado {
+            margin: 0 0 16px; padding: 12px 14px; border-radius: 12px;
+            font-size: .82rem; line-height: 1.55; color: var(--text-soft);
+            background: color-mix(in srgb, var(--fresh) 10%, var(--surface));
+            border: 1px solid var(--border-strong);
+        }
+        .aviso-invitado[hidden] { display: none; }
+        .aviso-invitado strong { color: var(--fresh-bright); }
+        .aviso-invitado a { color: var(--fresh-bright); font-weight: 600; text-decoration: underline; }
         .acciones-pedido { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-top: 20px; }
         @media (max-width: 520px) { .acciones-pedido { grid-template-columns: 1fr; } }
 
@@ -328,6 +338,12 @@
 
         <!-- Pestaña IA -->
         <div id="tab-ai" class="tab-content active">
+            <p class="aviso-invitado" id="aviso-invitado">
+                <strong>Modo invitado.</strong> Cotiza y genera tu diseño 2D sin cuenta: es la opción
+                más económica. Para ver el modelo 3D necesitas
+                <a href="login.html?next=cotizar.html">iniciar sesión o registrarte</a>.
+            </p>
+
             <div class="visor-box" id="visor-contenedor">
                 <div class="visor-loader" id="visor-loader">
                     <div class="scan-line"></div>
@@ -335,7 +351,7 @@
                     <span id="loader-texto" style="font-size: 0.85rem; color: var(--accent-glow);">Procesando en el taller digital...</span>
                 </div>
                 <div id="placeholder-2d" style="color:var(--text-muted); text-align:center; padding:24px; font-size: 0.9rem;">
-                    Sube tu logo o describe tu idea para visualizar cómo quedaría fabricado en KawaProyects3D.
+                    Describe tu idea o sube tu logo para ver el diseño 2D gratis. El modelo 3D queda para cuentas registradas.
                 </div>
                 <img id="preview-2d" alt="Previsualización 2D">
                 <model-viewer id="visor-3d" src="" auto-rotate camera-controls style="display: none; width: 100%; height: 100%;"></model-viewer>
@@ -363,7 +379,7 @@
 
             <div class="grid-2" style="margin-top: 14px;">
                 <button id="btn-generar-2d" class="btn-primary" style="background: var(--surface-strong); color: var(--text); border: 1px solid var(--border-strong); box-shadow: none;">Preparar diseño 2D</button>
-                <button id="btn-generar-3d" class="btn-primary" style="display: none;">Convertir a 3D</button>
+                <button id="btn-generar-3d" class="btn-primary">Convertir a 3D · requiere cuenta</button>
             </div>
         </div>
 
@@ -385,7 +401,7 @@
 <div class="modal-overlay" id="modal-auth">
     <div class="modal-content">
         <h2 id="modal-title" style="margin-bottom: 8px;">Iniciar Sesión</h2>
-        <p class="auth-ayuda">Puedes cotizar sin cuenta. Solo al confirmar el pedido te pedimos identificarte.</p>
+        <p class="auth-ayuda">Puedes cotizar y ver el diseño 2D sin cuenta. Solo al confirmar el pedido o pedir el modelo 3D te pedimos identificarte.</p>
         <p class="auth-aviso" id="auth-aviso" hidden></p>
 
         <div id="form-register-fields" style="display: none;">

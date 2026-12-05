@@ -34,7 +34,7 @@ services:
         value: "1"
       - key: DIAS_SESION
         value: "7"
-      # Estas tres se completan a mano en el panel de Render (sync: false).
+      # Estas dos se completan a mano en el panel de Render (sync: false).
       - key: GEMINI_API_KEY
         sync: false
       - key: HF_TOKEN
@@ -45,6 +45,10 @@ services:
         value: gemini-3.1-flash-lite-image
       - key: HF_3D_SPACE
         value: tencent/Hunyuan3D-2.1
+      - key: IA_MAX_IMAGENES_DIA
+        value: "40"
+      - key: IA_MAX_3D_DIA
+        value: "5"
 
 databases:
   - name: kawa-postgres

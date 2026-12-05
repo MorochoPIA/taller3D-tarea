@@ -407,3 +407,50 @@ Formato:
 - Prioridad: **P0**
 - Estado: **revertido** el 2026-12-04. El commit `7104a` se deshizo y `cotizar.html`
   volvió. Ver ADR-015.
+
+
+## ADR-016 — Cotizador para invitados: 2D gratis con IA, 3D solo con cuenta
+- Fecha: 2026-12-05
+- Estado: aceptada
+- Contexto: quien entra por primera vez debe poder hacerse una idea real del precio y del
+  producto sin crear cuenta. La imagen 2D de Gemini es la opción más barata y sirve para
+  eso; el modelo 3D consume cuota de GPU y tarda más, así que no se regala a cualquiera.
+  Además, las claves de IA no pueden volver al navegador (KW-054).
+- Decisión:
+  - **El cotizador se usa sin cuenta.** `cotizar.html` muestra un aviso de
+    "Modo invitado" y deja calcular el precio y generar el diseño 2D.
+  - **La imagen 2D es pública pero acotada.** `POST /api/ia/imagen-2d` no pide sesión:
+    tiene 8 peticiones por IP cada 10 minutos (`limitar`) y un tope diario de
+    `IA_MAX_IMAGENES_DIA` (40 por defecto). Se descuenta el intento, no solo el éxito.
+  - **El modelo 3D exige sesión.** `POST /api/ia/modelo-3d` pasa por `requireAuth`,
+    permite 3 intentos por IP cada 30 minutos y tiene tope diario de `IA_MAX_3D_DIA`
+    (5 por defecto, alineado con los 5 minutos de GPU gratis de ZeroGPU).
+  - **El botón 3D no se esconde.** Queda visible con la etiqueta
+    "Convertir a 3D · requiere cuenta"; al pulsarlo, el invitado ve el modal de registro
+    con el motivo y, después de entrar, se retoma la acción (`accionPendiente`) sin
+    perder el 2D ya generado. Al cliente con sesión el botón le dice solo "Convertir a 3D".
+  - **Las claves viven solo en el servidor.** `server/ia.js` es el proxy a Gemini
+    (texto e imagen) y a Hunyuan3D por Gradio HTTP. El navegador (`ai-3d.js`) solo llama
+    a `/api/ia/...`; nunca ve `GEMINI_API_KEY` ni `HF_TOKEN`.
+  - **Sin clave no se promete nada.** `GET /api/ia/estado` informa qué está configurado.
+    Si falta la clave, el cotizador lo avisa desde que carga y la generación responde 503
+    con código `IA_NO_CONFIGURADA`. El pulido del prompt tiene respaldo local, así que la
+    demo no se rompe por eso.
+  - **En modo demo local no hay IA.** Si `config.js` no detecta la API, el botón explica
+    que la generación necesita el servidor encendido, en vez de quedarse cargando.
+- Consecuencias:
+  - El invitado obtiene precio y boceto 2D sin fricción; el 3D queda como incentivo para
+    registrarse o iniciar sesión.
+  - El gasto de imágenes y de GPU queda acotado por IP y por día. Los contadores viven en
+    memoria: se reinician al reiniciar el servidor y no se comparten entre instancias
+    (Render Free corre una sola).
+  - Los errores de IA llevan `codigo` y un mensaje pensado para el cliente; el manejador
+    central ya no los convierte en "Error interno".
+  - `server/test-api.sh` sube a **65 comprobaciones** (estado de IA, prompt, 2D sin
+    clave, 3D sin sesión y 3D con sesión sin `HF_TOKEN`). Las pruebas no gastan cuota
+    real: si las claves están puestas, solo validan el contrato.
+  - Probado por CDP en `http://127.0.0.1:3000`: invitado cotiza, pulsa 2D y recibe el
+    aviso de IA no configurada, pulsa 3D y cae en el registro, el cliente entra sin salir
+    del cotizador y el aviso desaparece. Móvil a 390 px sin desbordes.
+  - Falta cargar `GEMINI_API_KEY` y `HF_TOKEN` en `.env`/Render para probar una
+    generación real (sigue como pendiente de KW-054).
