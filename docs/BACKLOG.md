@@ -386,3 +386,11 @@ romper los IDs ya asignados.
   por IP y topes diarios (`IA_MAX_IMAGENES_DIA=40`, `IA_MAX_3D_DIA=5`).
 - Falta: probar con `GEMINI_API_KEY` y `HF_TOKEN` reales. Sin ellas las rutas responden
   503 `IA_NO_CONFIGURADA`, que es el comportamiento esperado en la demo local.
+
+### KW-068 — Botón "Cotizar" en la portada y aviso de precio aproximado
+- Prioridad: **P0**
+- Estado: **hecho el 2026-12-05** (ADR-017). El encabezado de `index.html` tiene
+  "Cotizar" como botón principal; `login.html` enlaza a cotizar sin cuenta. El cotizador
+  rotula "Precio aproximado" y explica el margen, el ajuste al revisar la pieza y el
+  anticipo del 50%; invita a iniciar sesión y agendar con el maker por WhatsApp.
+- Sin cambios de tarifas: el margen ya vive en los precios del taller.

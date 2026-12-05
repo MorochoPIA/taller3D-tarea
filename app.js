@@ -670,7 +670,7 @@ function calcularCotizacion() {
         totalUsd = unitario * cantidad;
         if (nota) {
             const extras = [...extrasElegidos];
-            nota.textContent = `Precio fijo ${dinero(productoElegido.precio)} · ${productoElegido.tamano || 'medida estándar'}.`
+            nota.textContent = `Precio publicado ${dinero(productoElegido.precio)} · ${productoElegido.tamano || 'medida estándar'}.`
                 + (extras.length ? ` Extras: ${extras.join(', ')}.` : '');
         }
     } else if (!tiposValidos.has(tipo)) {
@@ -702,7 +702,7 @@ function calcularCotizacion() {
             const tarifa = TARIFAS[tipo];
             const unitario = Math.max(15, area * tarifa); // Mínimo operativo $15 para letreros
             totalUsd = unitario * cantidad;
-            if (nota) nota.textContent = `Precio aproximado según área (${ancho}x${alto} cm). Se confirma exacto al aprobar diseño.`;
+            if (nota) nota.textContent = `Precio aproximado según área (${ancho}x${alto} cm), con margen incluido. Se ajusta al revisar tu pieza con el maker.`;
         }
     }
 

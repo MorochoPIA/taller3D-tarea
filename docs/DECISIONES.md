@@ -454,3 +454,32 @@ Formato:
     del cotizador y el aviso desaparece. Móvil a 390 px sin desbordes.
   - Falta cargar `GEMINI_API_KEY` y `HF_TOKEN` en `.env`/Render para probar una
     generación real (sigue como pendiente de KW-054).
+
+
+## ADR-017 — Botón "Cotizar" en la portada y precios aproximados con margen
+- Fecha: 2026-12-05
+- Estado: aceptada
+- Contexto: el invitado tiene que encontrar el cotizador sin buscarlo y entender que el
+  monto que ve es un estimado. Un precio presentado como definitivo genera reclamos
+  cuando el maker revisa la pieza; uno inflado espanta al cliente.
+- Decisión:
+  - **Acceso directo.** El encabezado de `index.html` muestra "Cotizar" como botón
+    principal antes de "Iniciar sesión" y "Registrarse". `login.html` agrega un enlace
+    "Prefiero cotizar sin cuenta", para no perder a quien llegó al acceso solo.
+  - **El precio se presenta como aproximado.** El cotizador cambia "Inversión Estimada"
+    por "Precio aproximado" y muestra una nota fija bajo el total: el monto incluye un
+    margen para no sobreestimar, se ajusta al revisar la pieza y el anticipo del 50% se
+    recalcula sobre el precio final.
+  - **Para un precio justo, cuenta y agenda.** La misma nota enlaza a
+    `login.html?next=cotizar.html` y al WhatsApp del taller con el texto de agendar una
+    cotización. En el catálogo, "Precio fijo" pasa a "Precio publicado" para no prometer
+    un monto cerrado antes de la revisión.
+  - **El cálculo no se toca.** Las tarifas de `pricing.js` y `app.js` siguen iguales;
+    el margen ya está dentro de las tarifas del taller. No se inventa un porcentaje
+    nuevo ni se sube el precio para "cubrirse".
+- Consecuencias:
+  - El invitado ve precio y 2D sin cuenta, con una salida clara a la revisión humana.
+  - El precio final y el anticipo quedan sujetos a la aprobación del maker, como ya
+    ocurre con el diseño.
+  - La nota usa el WhatsApp real del taller (`584245040671`), el mismo que ya estaba en
+    la portada y en el botón de pedido.

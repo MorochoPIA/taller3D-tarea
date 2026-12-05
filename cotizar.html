@@ -157,6 +157,15 @@
         .pago-detalle div { display: flex; justify-content: space-between; align-items: baseline; font-size: .86rem; color: var(--muted); }
         .pago-detalle strong { color: var(--fresh-bright); font-size: 1rem; }
         .pago-nota { margin: 12px 0 0; padding-top: 10px; font-size: .76rem; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--border); }
+        /* El precio es un estimado: se dice claro y se invita a agendar. */
+        .precio-aviso {
+            margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+            font-size: .78rem; line-height: 1.55; color: var(--text-soft);
+            background: color-mix(in srgb, var(--fresh) 9%, var(--surface));
+            border: 1px solid var(--border);
+        }
+        .precio-aviso strong { color: var(--fresh-bright); }
+        .precio-aviso a { color: var(--fresh-bright); font-weight: 600; text-decoration: underline; }
         .auth-ayuda { font-size: .78rem; color: var(--muted); line-height: 1.5; margin: 0 0 14px; }
         /* Aviso para quien cotiza sin cuenta: el 2D es libre, el 3D no. */
         .aviso-invitado {
@@ -303,7 +312,7 @@
 
         <div class="precio-box">
             <div class="total-row">
-                <span style="font-weight: 500; color: var(--text-muted);">Inversión Estimada:</span>
+                <span style="font-weight: 500; color: var(--text-muted);">Precio aproximado:</span>
                 <span class="total" id="precio-total">$0.00 USD</span>
             </div>
             <div class="pago-detalle">
@@ -316,9 +325,16 @@
                     <strong id="precio-saldo">$0.00 USD</strong>
                 </div>
             </div>
+            <p class="precio-aviso" id="precio-aviso">
+                Los precios son <strong>aproximados</strong>: ya incluyen un margen para no
+                sobreestimarte y se ajustan al revisar tu pieza. Para un precio más justo,
+                <a href="login.html?next=cotizar.html">inicia sesión</a> y
+                <a href="https://wa.me/584245040671?text=Hola%20KawaProyects3D%2C%20quiero%20agendar%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener">agenda con el maker</a>.
+            </p>
             <p class="pago-nota">
                 Para ordenar y arrancar producción se paga el <strong>50%</strong>.
-                El otro 50% se cancela al entregar. El pago se coordina por WhatsApp:
+                El otro 50% se cancela al entregar. El anticipo se calcula sobre el aproximado
+                y se ajusta al confirmar el precio final. El pago se coordina por WhatsApp:
                 este cotizador todavía no cobra en línea.
             </p>
         </div>
