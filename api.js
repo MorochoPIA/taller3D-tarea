@@ -11,10 +11,11 @@ const CLAVE_TOKEN = 'kawa_token_api';
 const CLAVE_INVITADO = 'kawa_invitado_token';
 
 export class ErrorApi extends Error {
-    constructor(mensaje, status = 0) {
+    constructor(mensaje, status = 0, codigo = '') {
         super(mensaje);
         this.name = 'ErrorApi';
         this.status = status;
+        this.codigo = codigo;
     }
 }
 
@@ -78,7 +79,11 @@ async function peticion(ruta, { metodo = 'GET', cuerpo, auth = true } = {}) {
 
     const datos = await respuesta.json().catch(() => ({}));
     if (!respuesta.ok) {
-        throw new ErrorApi(datos?.error || `Error HTTP ${respuesta.status}`, respuesta.status);
+        throw new ErrorApi(
+            datos?.error || `Error HTTP ${respuesta.status}`,
+            respuesta.status,
+            datos?.codigo || ''
+        );
     }
     return datos;
 }
@@ -93,7 +98,9 @@ export function perfilPublico(usuario) {
         email: usuario.email,
         telefono: usuario.telefono,
         cedula: usuario.cedula,
-        rol: usuario.rol
+        rol: usuario.rol,
+        emailVerificado: usuario.email_verificado !== false,
+        perfilCompleto: usuario.perfil_completo !== false
     };
 }
 
@@ -116,8 +123,74 @@ export async function registrar({ email, clave, nombre, telefono, cedula }) {
         cuerpo: { email, clave, nombre, telefono, cedula },
         auth: false
     });
+    // El servidor ya no abre sesión: la cuenta debe confirmar el correo.
+    if (datos.token) guardarToken(datos.token);
+    return {
+        requiereConfirmacion: datos.requiereConfirmacion !== false,
+        correoEnviado: datos.correoEnviado !== false,
+        correoModo: datos.correoModo || '',
+        email: datos.email || email,
+        perfil: datos.usuario ? perfilPublico(datos.usuario) : null
+    };
+}
+
+/** Confirma el correo y, si todo va bien, deja la sesión iniciada. */
+export async function verificarCorreo(token) {
+    const datos = await peticion('/api/auth/verificar', {
+        metodo: 'POST',
+        cuerpo: { token },
+        auth: false
+    });
     guardarToken(datos.token);
-    return { requiereConfirmacion: false, perfil: perfilPublico(datos.usuario) };
+    return perfilPublico(datos.usuario);
+}
+
+/** Pide otro enlace de confirmación. El servidor responde igual exista o no la cuenta. */
+export async function reenviarVerificacion(email) {
+    return peticion('/api/auth/reenviar-verificacion', {
+        metodo: 'POST',
+        cuerpo: { email },
+        auth: false
+    });
+}
+
+/** Pide el enlace de recuperación. Misma respuesta exista o no la cuenta. */
+export async function solicitarRecuperacion(email) {
+    return peticion('/api/auth/recuperar', {
+        metodo: 'POST',
+        cuerpo: { email },
+        auth: false
+    });
+}
+
+export async function restablecerClave({ token, clave }) {
+    return peticion('/api/auth/restablecer', {
+        metodo: 'POST',
+        cuerpo: { token, clave },
+        auth: false
+    });
+}
+
+export async function entrarConGoogle(credential) {
+    const datos = await peticion('/api/auth/google', {
+        metodo: 'POST',
+        cuerpo: { credential },
+        auth: false
+    });
+    guardarToken(datos.token);
+    return perfilPublico(datos.usuario);
+}
+
+export async function configAuth() {
+    return peticion('/api/auth/config', { auth: false });
+}
+
+export async function actualizarPerfil({ nombre, telefono, cedula }) {
+    const datos = await peticion('/api/yo/perfil', {
+        metodo: 'PATCH',
+        cuerpo: { nombre, telefono, cedula }
+    });
+    return perfilPublico(datos.usuario);
 }
 
 export async function salir() {

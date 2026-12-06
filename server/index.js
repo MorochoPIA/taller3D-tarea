@@ -16,6 +16,9 @@ import {
 } from './auth.js';
 import { calcularPrecio, dividirPago, TIPOS } from './pricing.js';
 import { estadoIa, mejorarPrompt, generarImagen2d, generarModelo3d, consumirCuota } from './ia.js';
+import { estadoCorreo, enviarVerificacion, enviarRecuperacion } from './correo.js';
+import { googleHabilitado, googleClientId, validarIdToken } from './google.js';
+import { crearTokenCorreo, conTokenCorreo } from './tokens-correo.js';
 import { PRODUCTOS_CATALOGO } from '../catalogo-semilla.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -77,10 +80,25 @@ const emailValido = email => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email |
 const texto = (valor, max = 500) => String(valor ?? '').trim().slice(0, max);
 const emailDe = valor => String(valor ?? '').trim().toLowerCase();
 
-function errorHttp(status, mensaje) {
+function errorHttp(status, mensaje, codigo = undefined) {
     const error = new Error(mensaje);
     error.status = status;
+    if (codigo) error.codigo = codigo;
     return error;
+}
+
+/** URL pública del sitio, para armar los enlaces de los correos. */
+function urlBase() {
+    const configurada = process.env.APP_URL
+        || process.env.RENDER_EXTERNAL_URL
+        || (process.env.RENDER_EXTERNAL_HOSTNAME ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}` : '');
+    const base = configurada || `http://127.0.0.1:${PUERTO}`;
+    return base.replace(/\/+$/, '');
+}
+
+/** Enlace de un solo uso que abre la página correspondiente del frontend. */
+function enlaceCorreo(pagina, tipo, token) {
+    return `${urlBase()}/${pagina}?token=${encodeURIComponent(token)}&tipo=${tipo}`;
 }
 
 /** Entero positivo a partir de un parámetro de ruta. */
@@ -412,6 +430,16 @@ app.patch('/api/catalogo/:id', requireAuth, requireAdmin, async (req, res, next)
 // ---------------------------------------------------------------------
 // Autenticación
 // ---------------------------------------------------------------------
+app.get('/api/auth/config', (req, res) => {
+    res.json({
+        correo: estadoCorreo(),
+        google: {
+            habilitado: googleHabilitado(),
+            clientId: googleClientId()
+        }
+    });
+});
+
 app.post('/api/auth/registro', limitar({ max: 10 }), async (req, res, next) => {
     try {
         const nombre = texto(req.body?.nombre, 120);
@@ -424,14 +452,22 @@ app.post('/api/auth/registro', limitar({ max: 10 }), async (req, res, next) => {
         if (email.length > 160 || !emailValido(email)) throw errorHttp(400, 'Correo inválido.');
         if (clave.length < 8) throw errorHttp(400, 'La clave debe tener al menos 8 caracteres.');
         if (clave.length > 200) throw errorHttp(400, 'La clave es demasiado larga.');
+        if (telefono && !/^0\d{3}-?\d{7}$/.test(telefono)) {
+            throw errorHttp(400, 'Teléfono inválido. Ejemplo: 0424-1234567.');
+        }
+        if (cedula && !/^\d{7,9}$/.test(cedula)) {
+            throw errorHttp(400, 'Cédula inválida: 7 a 9 dígitos, sin puntos ni espacios.');
+        }
 
         const claveHash = await hashearClave(clave);
         let fila;
         try {
             ({ rows: [fila] } = await consultar(
-                `insert into usuarios (nombre, email, telefono, cedula, rol, clave_hash)
-                 values ($1, $2, $3, $4, 'cliente', $5)
-                 returning id, nombre, email, telefono, cedula, rol, creado`,
+                `insert into usuarios
+                    (nombre, email, telefono, cedula, rol, clave_hash, email_verificado)
+                 values ($1, $2, $3, $4, 'cliente', $5, false)
+                 returning id, nombre, email, telefono, cedula, rol,
+                           email_verificado, creado`,
                 [nombre, email, telefono, cedula, claveHash]
             ));
         } catch (error) {
@@ -439,8 +475,29 @@ app.post('/api/auth/registro', limitar({ max: 10 }), async (req, res, next) => {
             throw error;
         }
 
-        const { token } = await crearSesion(fila.id);
-        res.status(201).json({ token, usuario: perfilPublico(fila) });
+        // No se abre sesión todavía: primero se confirma el correo.
+        // Si el envío falla, la cuenta queda creada y se puede reenviar.
+        let correoEnviado = false;
+        let correoModo = estadoCorreo().modo;
+        try {
+            const token = await crearTokenCorreo(fila.id, 'verificar');
+            await enviarVerificacion({
+                usuario: fila,
+                enlace: enlaceCorreo('verificar.html', 'verificar', token)
+            });
+            correoEnviado = true;
+        } catch (error) {
+            console.error('[correo] No se pudo enviar la confirmación:', error.message);
+        }
+
+        res.status(201).json({
+            ok: true,
+            requiereConfirmacion: true,
+            correoEnviado,
+            correoModo,
+            email: fila.email,
+            mensaje: 'Cuenta creada. Revisa tu correo y confirma la cuenta antes de entrar.'
+        });
     } catch (error) {
         next(error);
     }
@@ -456,7 +513,8 @@ app.post('/api/auth/login', limitar({ max: 15 }), async (req, res, next) => {
         }
 
         const { rows } = await consultar(
-            `select id, nombre, email, telefono, cedula, rol, clave_hash, creado
+            `select id, nombre, email, telefono, cedula, rol, clave_hash,
+                    email_verificado, creado
                from usuarios where lower(email) = $1`,
             [email]
         );
@@ -467,10 +525,212 @@ app.post('/api/auth/login', limitar({ max: 15 }), async (req, res, next) => {
         if (!usuario || !claveOk) {
             throw errorHttp(401, 'Correo o clave incorrectos.');
         }
+        // El bloqueo por correo sin confirmar va después de validar la clave:
+        // así solo lo ve quien ya conoce la cuenta.
+        if (usuario.email_verificado === false) {
+            throw errorHttp(403, 'Tu correo aún no está confirmado. Revisa el enlace que te enviamos.', 'CORREO_SIN_VERIFICAR');
+        }
 
         const { token } = await crearSesion(usuario.id);
         res.json({ token, usuario: perfilPublico(usuario) });
     } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/api/auth/verificar', limitar({ max: 20 }), async (req, res, next) => {
+    try {
+        const token = texto(req.body?.token, 200);
+        if (!token) throw errorHttp(400, 'Falta el token de confirmación.');
+
+        const usuarioId = await conTokenCorreo(token, 'verificar', async (cliente, id) => {
+            await cliente.query(
+                'update usuarios set email_verificado = true where id = $1',
+                [id]
+            );
+        });
+        if (!usuarioId) {
+            throw errorHttp(
+                400,
+                'El enlace no es válido, ya se usó o venció. Pide uno nuevo.',
+                'TOKEN_INVALIDO'
+            );
+        }
+
+        const { rows: [usuario] } = await consultar(
+            `select id, nombre, email, telefono, cedula, rol, email_verificado, creado
+               from usuarios where id = $1`,
+            [usuarioId]
+        );
+        const { token: tokenSesion } = await crearSesion(usuario.id);
+        res.json({ token: tokenSesion, usuario: perfilPublico(usuario) });
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/api/auth/reenviar-verificacion', limitar({ max: 5, ventanaMs: 600_000 }), async (req, res, next) => {
+    try {
+        const email = emailDe(req.body?.email);
+        if (!email || !emailValido(email)) {
+            // Misma respuesta que un correo válido: no se enumeran cuentas.
+            return res.json({ ok: true, mensaje: 'Si el correo está registrado, te enviamos un enlace.' });
+        }
+
+        const { rows } = await consultar(
+            `select id, nombre, email, email_verificado
+               from usuarios where lower(email) = $1`,
+            [email]
+        );
+        const usuario = rows[0];
+        if (usuario && usuario.email_verificado === false) {
+            try {
+                const token = await crearTokenCorreo(usuario.id, 'verificar');
+                await enviarVerificacion({
+                    usuario,
+                    enlace: enlaceCorreo('verificar.html', 'verificar', token)
+                });
+            } catch (error) {
+                console.error('[correo] No se pudo reenviar la confirmación:', error.message);
+            }
+        }
+        res.json({ ok: true, mensaje: 'Si el correo está registrado, te enviamos un enlace.' });
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/api/auth/recuperar', limitar({ max: 5, ventanaMs: 600_000 }), async (req, res, next) => {
+    try {
+        const email = emailDe(req.body?.email);
+        if (!email || !emailValido(email)) {
+            return res.json({ ok: true, mensaje: 'Si el correo está registrado, te enviamos un enlace.' });
+        }
+
+        const { rows } = await consultar(
+            'select id, nombre, email from usuarios where lower(email) = $1',
+            [email]
+        );
+        const usuario = rows[0];
+        if (usuario) {
+            try {
+                const token = await crearTokenCorreo(usuario.id, 'recuperar');
+                await enviarRecuperacion({
+                    usuario,
+                    enlace: enlaceCorreo('restablecer.html', 'recuperar', token)
+                });
+            } catch (error) {
+                console.error('[correo] No se pudo enviar la recuperación:', error.message);
+            }
+        }
+        res.json({ ok: true, mensaje: 'Si el correo está registrado, te enviamos un enlace.' });
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/api/auth/restablecer', limitar({ max: 10 }), async (req, res, next) => {
+    try {
+        const token = texto(req.body?.token, 200);
+        const clave = String(req.body?.clave || '');
+        if (!token) throw errorHttp(400, 'Falta el token de recuperación.');
+        if (clave.length < 8) throw errorHttp(400, 'La clave debe tener al menos 8 caracteres.');
+        if (clave.length > 200) throw errorHttp(400, 'La clave es demasiado larga.');
+
+        const claveHash = await hashearClave(clave);
+        const usuarioId = await conTokenCorreo(token, 'recuperar', async (cliente, id) => {
+            await cliente.query(
+                'update usuarios set clave_hash = $1 where id = $2',
+                [claveHash, id]
+            );
+            // Al cambiar la clave se cierran todas las sesiones abiertas.
+            await cliente.query('delete from sesiones where usuario_id = $1', [id]);
+        });
+        if (!usuarioId) {
+            throw errorHttp(
+                400,
+                'El enlace no es válido, ya se usó o venció. Pide uno nuevo.',
+                'TOKEN_INVALIDO'
+            );
+        }
+        res.json({ ok: true, mensaje: 'Clave actualizada. Ya puedes entrar.' });
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/api/auth/google', limitar({ max: 10 }), async (req, res, next) => {
+    try {
+        const credential = texto(req.body?.credential, 5000);
+        if (!credential) throw errorHttp(400, 'Falta el token de Google.');
+
+        const datos = await validarIdToken(credential);
+        const nombre = datos.nombre.length >= 3
+            ? datos.nombre.slice(0, 120)
+            : datos.email.split('@')[0].slice(0, 120);
+
+        const usuario = await transaccion(async cliente => {
+            const columnas = `id, nombre, email, telefono, cedula, rol,
+                              email_verificado, google_sub, creado`;
+
+            // 1) Cuenta ya vinculada con Google.
+            let { rows } = await cliente.query(
+                `select ${columnas} from usuarios where google_sub = $1`,
+                [datos.sub]
+            );
+            if (rows[0]) return rows[0];
+
+            // 2) Cuenta con el mismo correo: se vincula. Google ya confirmó
+            //    que el correo es de esa persona, así que pasa a verificado.
+            ({ rows } = await cliente.query(
+                `select ${columnas} from usuarios where lower(email) = $1 for update`,
+                [datos.email]
+            ));
+            if (rows[0]) {
+                const { rows: [vinculado] } = await cliente.query(
+                    `update usuarios
+                        set google_sub = coalesce(google_sub, $2),
+                            email_verificado = true,
+                            nombre = case
+                                when length(trim(nombre)) > 2 then nombre
+                                else $3
+                            end
+                      where id = $1
+                      returning ${columnas}`,
+                    [rows[0].id, datos.sub, nombre]
+                );
+                return vinculado;
+            }
+
+            // 3) Cuenta nueva. La clave es aleatoria: se entra con Google o
+            //    se define una con "olvidé mi contraseña".
+            const claveHash = await hashearClave(randomBytes(24).toString('hex'));
+            const { rows: [nuevo] } = await cliente.query(
+                `insert into usuarios
+                    (nombre, email, telefono, cedula, rol, clave_hash,
+                     email_verificado, google_sub)
+                 values ($1, $2, '', '', 'cliente', $3, true, $4)
+                 returning ${columnas}`,
+                [nombre, datos.email, claveHash, datos.sub]
+            );
+            return nuevo;
+        });
+
+        const { token } = await crearSesion(usuario.id);
+        res.json({
+            token,
+            usuario: perfilPublico(usuario),
+            perfilCompleto: Boolean(usuario.telefono && usuario.cedula)
+        });
+    } catch (error) {
+        // Dos peticiones simultáneas con la misma cuenta chocan con el
+        // índice único; se reintenta leyendo la cuenta ya creada.
+        if (error.code === '23505') {
+            return res.status(409).json({
+                error: 'No se pudo completar el acceso con Google. Intenta de nuevo.',
+                codigo: 'GOOGLE_CONFLICTO'
+            });
+        }
         next(error);
     }
 });
@@ -488,13 +748,43 @@ app.get('/api/yo', requireAuth, (req, res) => {
     res.json({ usuario: perfilPublico(req.usuario) });
 });
 
+app.patch('/api/yo/perfil', requireAuth, async (req, res, next) => {
+    try {
+        const nombre = texto(req.body?.nombre, 120) || req.usuario.nombre;
+        const telefono = texto(req.body?.telefono, 40) || req.usuario.telefono;
+        const cedula = texto(req.body?.cedula, 20) || req.usuario.cedula;
+
+        if (nombre.length < 3) throw errorHttp(400, 'El nombre debe tener al menos 3 caracteres.');
+        if (!telefono) throw errorHttp(400, 'Falta el teléfono de contacto.');
+        if (!/^0\d{3}-?\d{7}$/.test(telefono)) {
+            throw errorHttp(400, 'Teléfono inválido. Ejemplo: 0424-1234567.');
+        }
+        if (!cedula) throw errorHttp(400, 'Falta la cédula de identidad.');
+        if (!/^\d{7,9}$/.test(cedula)) {
+            throw errorHttp(400, 'Cédula inválida: 7 a 9 dígitos, sin puntos ni espacios.');
+        }
+
+        const { rows: [usuario] } = await consultar(
+            `update usuarios set nombre = $1, telefono = $2, cedula = $3
+              where id = $4
+              returning id, nombre, email, telefono, cedula, rol,
+                        email_verificado, creado`,
+            [nombre, telefono, cedula, req.usuario.id]
+        );
+        res.json({ usuario: perfilPublico(usuario) });
+    } catch (error) {
+        next(error);
+    }
+});
+
 // ---------------------------------------------------------------------
 // Usuarios (solo admin)
 // ---------------------------------------------------------------------
 app.get('/api/usuarios', requireAuth, requireAdmin, async (req, res, next) => {
     try {
         const { rows } = await consultar(
-            `select id, nombre, email, telefono, cedula, rol, creado
+            `select id, nombre, email, telefono, cedula, rol,
+                    email_verificado, creado
                from usuarios order by id`
         );
         res.json({ usuarios: rows.map(perfilPublico) });
@@ -521,9 +811,11 @@ app.post('/api/usuarios', requireAuth, requireAdmin, async (req, res, next) => {
         const claveHash = await hashearClave(clave);
         try {
             const { rows } = await consultar(
-                `insert into usuarios (nombre, email, telefono, cedula, rol, clave_hash)
-                 values ($1, $2, $3, $4, $5, $6)
-                 returning id, nombre, email, telefono, cedula, rol, creado`,
+                `insert into usuarios
+                    (nombre, email, telefono, cedula, rol, clave_hash, email_verificado)
+                 values ($1, $2, $3, $4, $5, $6, true)
+                 returning id, nombre, email, telefono, cedula, rol,
+                           email_verificado, creado`,
                 [nombre, email, telefono, cedula, rol, claveHash]
             );
             res.status(201).json({ usuario: perfilPublico(rows[0]) });
@@ -563,7 +855,8 @@ app.patch('/api/usuarios/:id/rol', requireAuth, requireAdmin, async (req, res, n
 
             const { rows: [actualizado] } = await cliente.query(
                 `update usuarios set rol = $1 where id = $2
-                 returning id, nombre, email, telefono, cedula, rol, creado`,
+                 returning id, nombre, email, telefono, cedula, rol,
+                           email_verificado, creado`,
                 [rol, id]
             );
             return actualizado;
@@ -1004,8 +1297,17 @@ const servidor = (async () => {
         console.error('[api] No se pudo sembrar el catálogo:', error.message);
     }
 
-    // Limpieza de sesiones vencidas al arrancar.
+    // Limpieza de sesiones y tokens vencidos al arrancar.
     await consultar('delete from sesiones where expira <= now()').catch(() => {});
+    await consultar('delete from tokens_correo where usado or expira <= now()').catch(() => {});
+
+    const correo = estadoCorreo();
+    if (correo.modo === 'consola') {
+        console.log('[api] correo en modo consola: los enlaces se imprimen en este log.');
+    } else {
+        console.log(`[api] correo configurado por ${correo.modo} (${correo.remitente}).`);
+    }
+    console.log(`[api] acceso con Google: ${googleHabilitado() ? 'habilitado' : 'sin configurar'}.`);
 
     return escuchar();
 })();

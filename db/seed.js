@@ -23,9 +23,10 @@ async function sembrarUsuarios() {
     const ids = {};
     for (const cuenta of CUENTAS) {
         const { rows } = await consultar(
-            `insert into usuarios (nombre, email, telefono, cedula, rol, clave_hash)
-             values ($1, $2, $3, $4, $5, $6)
-             on conflict (lower(email)) do update set nombre = excluded.nombre
+            `insert into usuarios (nombre, email, telefono, cedula, rol, clave_hash, email_verificado)
+             values ($1, $2, $3, $4, $5, $6, true)
+             on conflict (lower(email)) do update set nombre = excluded.nombre,
+                                                     email_verificado = true
              returning id`,
             [
                 cuenta.nombre, cuenta.email, cuenta.telefono, cuenta.cedula,
@@ -40,8 +41,8 @@ async function sembrarUsuarios() {
             if (existente) return { rows: [existente] };
             const claveHash = await hashearClave(cuenta.clave);
             return consultar(
-                `insert into usuarios (nombre, email, telefono, cedula, rol, clave_hash)
-                 values ($1, $2, $3, $4, $5, $6) returning id`,
+                `insert into usuarios (nombre, email, telefono, cedula, rol, clave_hash, email_verificado)
+                 values ($1, $2, $3, $4, $5, $6, true) returning id`,
                 [cuenta.nombre, cuenta.email, cuenta.telefono, cuenta.cedula, cuenta.rol, claveHash]
             );
         });

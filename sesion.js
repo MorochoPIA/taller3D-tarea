@@ -15,6 +15,7 @@ import {
     buscarUsuarioPorId,
     verificarClave,
     crearUsuario,
+    actualizarUsuario,
     sincronizar
 } from './datos.js';
 
@@ -47,7 +48,9 @@ export function perfilPublico(usuario) {
         email: usuario.email,
         telefono: usuario.telefono,
         cedula: usuario.cedula,
-        rol: usuario.rol
+        rol: usuario.rol,
+        emailVerificado: true,
+        perfilCompleto: Boolean(usuario.telefono && usuario.cedula)
     };
 }
 
@@ -79,6 +82,13 @@ export async function sesionActual() {
         return null;
     }
     return { user: perfilPublico(usuario) };
+}
+
+export async function actualizarPerfil({ nombre, telefono, cedula }) {
+    const id = leerSesion();
+    if (!id) throw new Error('Sesión vencida. Vuelve a entrar.');
+    const usuario = actualizarUsuario(id, { nombre, telefono, cedula });
+    return perfilPublico(usuario);
 }
 
 export function perfilDe(usuarioAuth) {

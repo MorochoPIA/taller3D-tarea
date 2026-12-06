@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KawaProyects3D | Nueva clave</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="acceso-cuenta.css">
+</head>
+<body>
+    <main class="caja">
+        <a class="marca" href="index.html">
+            <span class="k3" aria-hidden="true">K3</span>
+            <strong>KAWA<span>PROYECTS3D</span></strong>
+        </a>
+
+        <div class="icono-estado" id="icono" aria-hidden="true">🔑</div>
+        <h1 id="titulo">Crea una clave nueva</h1>
+        <p class="sub" id="subtitulo">Escribe la clave que quieres usar desde ahora. Mínimo 8 caracteres.</p>
+
+        <p class="aviso" id="aviso" role="alert" hidden></p>
+
+        <form id="form-clave" novalidate>
+            <label for="clave">Clave nueva</label>
+            <input id="clave" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="Mínimo 8 caracteres" required>
+
+            <label for="clave2">Repite la clave</label>
+            <input id="clave2" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="Otra vez, para confirmar" required>
+
+            <button class="boton" id="btn-guardar" type="submit">Guardar clave</button>
+        </form>
+
+        <div class="acciones" id="acciones" hidden>
+            <a class="boton" href="login.html">Entrar con mi clave nueva</a>
+            <a class="boton secundario" href="login.html?modo=recuperar">Pedir otro enlace</a>
+        </div>
+
+        <a class="volver" href="index.html">← Volver al inicio</a>
+    </main>
+
+    <script type="module">
+        import { restablecerClave } from './sesion-fachada.js';
+
+        const params = new URLSearchParams(location.search);
+        const token = params.get('token') || '';
+        const form = document.getElementById('form-clave');
+        const aviso = document.getElementById('aviso');
+        const icono = document.getElementById('icono');
+        const titulo = document.getElementById('titulo');
+        const subtitulo = document.getElementById('subtitulo');
+        const acciones = document.getElementById('acciones');
+        const btn = document.getElementById('btn-guardar');
+
+        function mostrar(mensaje, tipo = 'error') {
+            aviso.className = tipo === 'ok' ? 'aviso ok' : 'aviso';
+            aviso.textContent = mensaje;
+            aviso.hidden = false;
+        }
+
+        function enlaceInvalido(mensaje) {
+            icono.textContent = '!';
+            icono.classList.add('error');
+            titulo.textContent = 'El enlace no sirve';
+            subtitulo.textContent = 'Puede estar vencido o ya se usó. Pide uno nuevo desde el acceso.';
+            form.hidden = true;
+            acciones.hidden = false;
+            mostrar(mensaje);
+        }
+
+        if (!token) {
+            enlaceInvalido('Falta el token en el enlace. Abre de nuevo el correo que te enviamos.');
+        } else {
+            form.addEventListener('submit', async (evento) => {
+                evento.preventDefault();
+                const clave = document.getElementById('clave').value;
+                const clave2 = document.getElementById('clave2').value;
+
+                if (clave.length < 8) return mostrar('La clave debe tener al menos 8 caracteres.');
+                if (clave.length > 200) return mostrar('La clave es demasiado larga.');
+                if (clave !== clave2) return mostrar('Las dos claves no coinciden.');
+
+                btn.disabled = true;
+                const original = btn.textContent;
+                btn.textContent = 'Guardando…';
+                try {
+                    await restablecerClave({ token, clave });
+                    icono.textContent = '✓';
+                    icono.classList.remove('error');
+                    titulo.textContent = 'Clave actualizada';
+                    subtitulo.textContent = 'Ya puedes entrar con tu clave nueva. Por seguridad cerramos las sesiones anteriores.';
+                    form.hidden = true;
+                    acciones.hidden = false;
+                    mostrar('Listo. Tu clave quedó guardada.', 'ok');
+                } catch (error) {
+                    if (error.codigo === 'TOKEN_INVALIDO') {
+                        enlaceInvalido(error.message);
+                        return;
+                    }
+                    mostrar(error.message);
+                    btn.disabled = false;
+                    btn.textContent = original;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

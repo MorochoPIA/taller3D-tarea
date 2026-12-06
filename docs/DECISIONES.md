@@ -446,7 +446,7 @@ Formato:
     (Render Free corre una sola).
   - Los errores de IA llevan `codigo` y un mensaje pensado para el cliente; el manejador
     central ya no los convierte en "Error interno".
-  - `server/test-api.sh` sube a **65 comprobaciones** (estado de IA, prompt, 2D sin
+  - `server/test-api.sh` sube a **87 comprobaciones** (estado de IA, prompt, 2D sin
     clave, 3D sin sesión y 3D con sesión sin `HF_TOKEN`). Las pruebas no gastan cuota
     real: si las claves están puestas, solo validan el contrato.
   - Probado por CDP en `http://127.0.0.1:3000`: invitado cotiza, pulsa 2D y recibe el
@@ -483,3 +483,71 @@ Formato:
     ocurre con el diseño.
   - La nota usa el WhatsApp real del taller (`584245040671`), el mismo que ya estaba en
     la portada y en el botón de pedido.
+
+
+## ADR-018 — Confirmación de correo, recuperación de clave y acceso con Google
+- Fecha: 2026-12-06
+- Estado: aceptada
+- Contexto: el registro abría sesión de inmediato y no comprobaba que el correo fuera real.
+  Eso permite cuentas con correos inventados y deja sin salida a quien olvida la clave.
+  También se pidió entrar con Google sin exponer secretos ni confiar en datos del navegador.
+- Decisión:
+  - **El registro no abre sesión.** `POST /api/auth/registro` crea la cuenta con
+    `email_verificado = false`, genera un token de un solo uso y envía un enlace a
+    `verificar.html`. Solo al confirmar se crea la sesión. El login de una cuenta sin
+    confirmar responde 403 con código `CORREO_SIN_VERIFICAR` (después de validar la clave,
+    para no delatar cuentas).
+  - **Los tokens no se guardan en claro.** La tabla `tokens_correo` almacena el SHA-256
+    del token, su tipo (`verificar` o `recuperar`), la expiración y si ya se usó. La
+    verificación vence en 24 horas y la recuperación en 1 hora. Se consumen dentro de una
+    transacción: si el cambio falla, el token no se quema.
+  - **Recuperar no revela si el correo existe.** `POST /api/auth/recuperar` y
+    `POST /api/auth/reenviar-verificacion` responden siempre 200 con el mismo mensaje.
+    Están limitados a 5 intentos cada 10 minutos por IP.
+  - **Al restablecer se cierran las sesiones.** El cambio de clave actualiza el hash
+    `scrypt` y borra todas las sesiones abiertas de esa cuenta.
+  - **El correo sale del servidor.** `server/correo.js` soporta tres modos:
+    `consola` (desarrollo: imprime el enlace en el log), `smtp` (nodemailer) y `resend`
+    (API HTTP). Las credenciales viven en variables de entorno, nunca en el navegador.
+    `APP_URL` arma los enlaces; en Render se usa `RENDER_EXTERNAL_URL` si falta.
+  - **Google se valida en el servidor.** `POST /api/auth/google` recibe el `credential` de
+    Google Identity Services y valida la firma RS256 contra el JWKS de Google, además de
+    `aud`, `iss`, `exp` y `email_verified`. El correo y el nombre salen del token
+    verificado, no de un campo del formulario.
+  - **Las cuentas de Google quedan verificadas.** Se vinculan por `sub` o por correo
+    (Google ya demostró que el correo es de esa persona), se guarda un hash aleatorio
+    como clave y se pide teléfono y cédula en un paso de "completar perfil"
+    (`PATCH /api/yo/perfil`). Mientras falten esos datos, `perfil_completo` es `false`
+    y el frontend muestra el formulario antes de seguir.
+  - **Las cuentas existentes no se rompen.** La migración marca como verificadas las
+    cuentas que ya estaban (demo, seed y las creadas por el admin). El seed y el alta de
+    usuarios desde el panel también nacen verificados.
+- Consecuencias:
+  - Un correo inventado ya no sirve para entrar; el enlace de confirmación es obligatorio.
+  - El modo consola permite probar todo el flujo sin proveedor de correo: el enlace queda
+    en `/tmp/opencode/kawa-api.log` (o el log del servicio).
+  - Para producción faltan credenciales reales: SMTP de Gmail (contraseña de aplicación),
+    Resend o el proveedor que se elija, y el Client ID de Google Cloud con los orígenes
+    autorizados. Sin ellos, el correo sale por consola y el botón de Google no aparece.
+  - La suite de API cubre registro sin sesión, bloqueo por correo sin confirmar, reenvío,
+    recuperación, tokens inválidos, Google sin configurar y completar perfil.
+
+
+## ADR-019 — Sección "Contáctanos" en la portada con enlaces pendientes
+- Fecha: 2026-12-06
+- Estado: aceptada
+- Contexto: la portada no tenía un lugar claro para redes sociales ni datos de contacto.
+  Los enlaces reales todavía no existen y no se deben inventar.
+- Decisión:
+  - Se agrega `#contacto` antes del cierre, con seis tarjetas (Instagram, Facebook,
+    TikTok, YouTube, WhatsApp y correo), iconos SVG propios, un panel con dirección,
+    horario y correo directo, y un botón para cotizar.
+  - **Todo dato faltante queda como `####`** y cada enlace lleva `data-pendiente`.
+    Mientras no se configuren, el clic no navega: no se manda al usuario a una URL falsa.
+  - La sección usa las variables de tema (`--surface`, `--border`, `--fresh`) para verse
+    bien en claro y oscuro, y pasa a una columna en móvil.
+- Consecuencias:
+  - Cambiar un enlace real es editar el `href` y quitar `data-pendiente`; no hay que tocar
+    el diseño.
+  - Quedan pendientes los datos reales del negocio (redes, dirección, horario y correo),
+    igual que Maps y las fotos de KW-064.

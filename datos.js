@@ -229,6 +229,18 @@ export async function crearUsuario({ nombre, email, telefono, cedula, clave, rol
     return usuario;
 }
 
+export function actualizarUsuario(usuarioId, campos = {}) {
+    sincronizar();
+    const usuario = buscarUsuarioPorId(usuarioId);
+    if (!usuario) throw new Error('Usuario no encontrado.');
+
+    if (campos.nombre != null) usuario.nombre = String(campos.nombre).trim().slice(0, 120);
+    if (campos.telefono != null) usuario.telefono = String(campos.telefono).trim().slice(0, 40);
+    if (campos.cedula != null) usuario.cedula = String(campos.cedula).trim().slice(0, 20);
+    guardar();
+    return usuario;
+}
+
 export function cambiarRol(usuarioId, nuevoRol) {
     sincronizar();
     if (!ROLES.includes(nuevoRol)) throw new Error('Rol inválido.');

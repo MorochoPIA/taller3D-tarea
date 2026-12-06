@@ -310,8 +310,12 @@ romper los IDs ya asignados.
 
 ### KW-056 — Verificación de correo y recuperación de clave
 - Prioridad: **P1**
-- Pendiente. El registro crea la cuenta sin confirmar el correo y no hay "olvidé mi
-  clave". Con `scrypt` y Postgres propio hay que resolver el envío de correos (SMTP).
+- Estado: **hecho el 2026-12-06** (ADR-018). El registro crea la cuenta sin sesión y
+  envía un enlace de confirmación (token hasheado, 24 h, un solo uso). El login bloquea
+  con `CORREO_SIN_VERIFICAR` hasta confirmar. "Olvidé mi contraseña" envía un enlace de
+  1 hora y, al restablecer, cierra las sesiones anteriores.
+- Falta configurar el proveedor real de correo (SMTP de Gmail, Resend u otro) y `APP_URL`
+  en producción. En desarrollo funciona en modo consola, con el enlace en el log.
 
 ### KW-057 — Respaldo y expiración de Render Free
 - Prioridad: **P1**
@@ -394,3 +398,31 @@ romper los IDs ya asignados.
   rotula "Precio aproximado" y explica el margen, el ajuste al revisar la pieza y el
   anticipo del 50%; invita a iniciar sesión y agendar con el maker por WhatsApp.
 - Sin cambios de tarifas: el margen ya vive en los precios del taller.
+
+### KW-069 — Configurar el correo real de confirmación y recuperación
+- Prioridad: **P0**
+- Pendiente. El código ya soporta `smtp` y `resend`, pero no hay credenciales. Antes de
+  publicar: elegir proveedor, crear la contraseña de aplicación (Gmail) o la API key
+  (Resend), poner `CORREO_MODO`, `CORREO_REMITENTE`, `APP_URL` y las credenciales en
+  Render, y probar registro, confirmación y recuperación con un correo real.
+- Ojo con Gmail: usar contraseña de aplicación, no la clave normal de la cuenta.
+
+### KW-070 — Configurar el acceso con Google
+- Prioridad: **P1**
+- Pendiente. Crear el Client ID de tipo "Aplicación web" en Google Cloud, autorizar los
+  orígenes (`http://127.0.0.1:3000` y el dominio de Render) y cargar `GOOGLE_CLIENT_ID`.
+  Probar que el botón aparece, que crea la cuenta y que pide teléfono/cédula.
+- Sin Client ID el botón no se muestra y `/api/auth/google` responde 503
+  `GOOGLE_NO_CONFIGURADO`; no rompe el resto del acceso.
+
+### KW-071 — Datos reales de la sección Contáctanos
+- Prioridad: **P1**
+- Pendiente. Las seis redes y el panel de dirección, horario y correo usan `####`.
+  Reemplazar cada `href="####"` por el enlace real, quitar `data-pendiente` y actualizar
+  los textos. Ver ADR-019.
+
+### KW-072 — Límite de intentos compartido entre instancias
+- Prioridad: **P2**
+- Pendiente. El límite de registro, login, recuperación y reenvío vive en memoria
+  (`limitar` en `server/index.js`). Con varias instancias cada una lleva su cuenta.
+  Moverlo a Postgres o a Redis si se escala; hoy Render Free corre una sola.

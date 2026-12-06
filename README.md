@@ -59,6 +59,59 @@ API; si no, se cae a `localStorage`. Se puede forzar por URL:
 Los datos de un modo **no** se migran al otro. Detalle en
 `docs/02-tecnico/POSTGRES-RENDER.md` y ADR-011 en `docs/DECISIONES.md`.
 
+## Correo y acceso con Google
+
+El registro pide confirmar el correo antes de abrir sesión, y "olvidé mi contraseña"
+funciona con un enlace de un solo uso. Sin proveedor configurado se usa el **modo
+consola**: el enlace se imprime en el log del servidor y sirve igual para probar.
+
+### Opción rápida: modo consola (desarrollo)
+
+```bash
+# En .env
+APP_URL=http://127.0.0.1:3000
+CORREO_MODO=consola
+```
+
+Al registrarte, el enlace de confirmación aparece en la salida de `npm start` (o en
+`/tmp/opencode/kawa-api.log` si lo redirigiste). Ábrelo para confirmar la cuenta.
+
+### Gmail por SMTP
+
+1. Activa la verificación en dos pasos en la cuenta de Gmail.
+2. Crea una **contraseña de aplicación** (no uses la clave normal).
+3. Completa `.env`:
+
+```env
+CORREO_MODO=smtp
+CORREO_REMITENTE=KawaProyects3D <tu-correo@gmail.com>
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SEGURO=0
+SMTP_USER=tu-correo@gmail.com
+SMTP_PASS=la-contraseña-de-aplicación
+APP_URL=https://tu-dominio
+```
+
+### Resend (alternativa)
+
+```env
+CORREO_MODO=resend
+CORREO_REMITENTE=KawaProyects3D <no-reply@tu-dominio>
+RESEND_API_KEY=re_...
+APP_URL=https://tu-dominio
+```
+
+### Google
+
+1. En Google Cloud, crea un Client ID de tipo **Aplicación web**.
+2. Autoriza los orígenes: `http://127.0.0.1:3000` y el dominio real.
+3. Carga `GOOGLE_CLIENT_ID` en `.env` y reinicia. El botón aparece solo en `login.html`.
+   La cuenta de Google entra ya verificada y pide teléfono y cédula antes de seguir.
+
+Si falta `GOOGLE_CLIENT_ID`, el botón no se muestra y `POST /api/auth/google` responde
+503 `GOOGLE_NO_CONFIGURADO`; el resto del acceso sigue funcionando.
+
 ## Pruebas
 
 ```bash
@@ -68,20 +121,23 @@ BASE=http://127.0.0.1:3100 bash server/test-api.sh # contra otro puerto
 
 La prueba de humo cubre salud, cotización, login, roles, aislamiento entre clientes,
 pedido de invitado, vinculación al registrarse, transiciones de estado, borradores, chat,
-cierre de sesión y los contratos de IA (estado, prompt, 2D sin clave, 3D sin sesión):
-**65 comprobaciones**. El frontend también se probó en navegador real en los dos modos
+cierre de sesión, confirmación de correo, recuperación de clave, acceso con Google sin
+configurar y los contratos de IA (estado, prompt, 2D sin clave, 3D sin sesión):
+**87 comprobaciones**. El frontend también se probó en navegador real en los dos modos
 (cliente y admin en pestañas separadas, chat y avance de estado).
 
 ## Estructura
 
 ```
 index.html / cotizar.html / taller.html   portada, cotizador y panel por roles
+login.html / verificar.html / restablecer.html  acceso, confirmación y nueva clave
 app.js / panel.js                         pantallas
 config.js / api.js                        detección de modo y cliente HTTP
 datos-fachada.js / sesion-fachada.js      fachadas API o localStorage
 datos.js / sesion.js                      demo en localStorage
 ai-3d.js                                  puente del navegador a la IA del servidor
 server/                                   API Express + sesiones + precios + proxy de IA
+server/correo.js, server/google.js        correo (SMTP/Resend/consola) y validación de Google
 db/                                       esquema PostgreSQL y semilla
 docs/                                     contexto oficial: producto, técnico, calidad, ADR
 ```
@@ -95,7 +151,10 @@ docs/                                     contexto oficial: producto, técnico, 
   503 `IA_NO_CONFIGURADA` hasta que se pongan (KW-054). El flujo y los topes ya están.
 - Los `.GLB` no tienen almacenamiento estable: el disco de Render es efímero (KW-055).
 - Render Free Postgres expira a los 30 días y no tiene backups (KW-057).
-- Faltan datos reales del negocio: dirección de Maps, fotos/videos, tarifas definitivas,
-  pagos, cédulas y fecha de entrega. Están marcados con `#####`.
+- El correo real y Google están sin credenciales: en local se usa el modo consola y el
+  botón de Google no aparece (KW-069 y KW-070).
+- Faltan datos reales del negocio: redes, dirección, horario, correo de contacto, fotos,
+  videos, tarifas definitivas, pagos, cédulas y fecha de entrega. Están marcados con
+  `####` o `#####` (KW-064 y KW-071).
 
 Trabajo local en la rama `ver-2`, sin `push` (ADR-003).

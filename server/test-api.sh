@@ -93,6 +93,65 @@ TOKEN_DES=$(json "$TMP/loginDes" 'd["token"]')
 peticion POST /api/auth/registro '{"nombre":"Prueba Corta","email":"corta@kawa.local","clave":"1234567"}' "$TMP/registroCorto"
 comprobar 400 "$TMP/registroCorto" "rechaza clave de menos de 8 caracteres"
 
+# --- Confirmación de correo y recuperación ---------------------------
+peticion GET /api/auth/config "" "$TMP/authConfig"
+comprobar 200 "$TMP/authConfig" "GET /api/auth/config"
+if [ "$(json "$TMP/authConfig" 'isinstance(d.get("correo",{}).get("modo"),str) and isinstance(d.get("google",{}).get("habilitado"),bool)')" = "True" ]; then
+    ok "la configuración de acceso informa correo y Google"
+else
+    mal "la configuración de acceso está incompleta"
+fi
+
+CORREO_PRUEBA="prueba-$(date +%s)-$RANDOM@kawa.local"
+peticion POST /api/auth/registro "{\"nombre\":\"Cuenta Sin Confirmar\",\"email\":\"$CORREO_PRUEBA\",\"clave\":\"prueba12345\",\"telefono\":\"0424-1112233\",\"cedula\":\"12345678\"}" "$TMP/registroNuevo"
+comprobar 201 "$TMP/registroNuevo" "registro crea la cuenta sin abrir sesión"
+if [ "$(json "$TMP/registroNuevo" 'd.get("requiereConfirmacion") is True and d.get("token") is None')" = "True" ]; then
+    ok "el registro pide confirmar el correo antes de entrar"
+else
+    mal "el registro abrió sesión o no pidió confirmación"
+fi
+
+peticion POST /api/auth/login "{\"email\":\"$CORREO_PRUEBA\",\"clave\":\"prueba12345\"}" "$TMP/loginSinVerificar"
+comprobar 403 "$TMP/loginSinVerificar" "login bloqueado si el correo no está confirmado"
+if [ "$(json "$TMP/loginSinVerificar" 'd.get("codigo")')" = "CORREO_SIN_VERIFICAR" ]; then
+    ok "el login sin confirmar trae código CORREO_SIN_VERIFICAR"
+else
+    mal "el login sin confirmar no trae el código esperado"
+fi
+
+peticion POST /api/auth/reenviar-verificacion "{\"email\":\"$CORREO_PRUEBA\"}" "$TMP/reenviar"
+comprobar 200 "$TMP/reenviar" "reenviar confirmación responde 200"
+
+peticion POST /api/auth/reenviar-verificacion '{"email":"no-existe-jamas@kawa.local"}' "$TMP/reenviarNo"
+comprobar 200 "$TMP/reenviarNo" "reenviar no delata si el correo existe"
+
+peticion POST /api/auth/recuperar "{\"email\":\"$CORREO_PRUEBA\"}" "$TMP/recuperar"
+comprobar 200 "$TMP/recuperar" "pedir recuperación responde 200"
+peticion POST /api/auth/recuperar '{"email":"no-existe-jamas@kawa.local"}' "$TMP/recuperarNo"
+comprobar 200 "$TMP/recuperarNo" "recuperación no delata si el correo existe"
+
+peticion POST /api/auth/verificar '{"token":"inventado"}' "$TMP/verificarMalo"
+comprobar 400 "$TMP/verificarMalo" "rechaza token de confirmación inventado"
+if [ "$(json "$TMP/verificarMalo" 'd.get("codigo")')" = "TOKEN_INVALIDO" ]; then ok "token de confirmación inválido trae código"; else mal "falta el código TOKEN_INVALIDO"; fi
+
+peticion POST /api/auth/restablecer '{"token":"inventado","clave":"nueva12345"}' "$TMP/restablecerMalo"
+comprobar 400 "$TMP/restablecerMalo" "rechaza token de recuperación inventado"
+
+peticion POST /api/auth/restablecer '{"token":"inventado","clave":"corta"}' "$TMP/restablecerCorta"
+comprobar 400 "$TMP/restablecerCorta" "rechaza clave corta al restablecer"
+
+if [ "$(json "$TMP/authConfig" 'd["google"]["habilitado"]')" = "False" ]; then
+    peticion POST /api/auth/google '{"credential":"inventado.inventado.inventado"}' "$TMP/googleSinConfig"
+    comprobar 503 "$TMP/googleSinConfig" "Google sin configurar avisa 503"
+    if [ "$(json "$TMP/googleSinConfig" 'd.get("codigo")')" = "GOOGLE_NO_CONFIGURADO" ]; then
+        ok "Google sin configurar trae código GOOGLE_NO_CONFIGURADO"
+    else
+        mal "Google sin configurar no trae el código esperado"
+    fi
+else
+    ok "Google está configurado: se omite la prueba de 503"
+fi
+
 # --- Pedido de invitado ----------------------------------------------
 peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Prueba cantidad","cantidad":0}' "$TMP/ordenCant"
 comprobar 400 "$TMP/ordenCant" "rechaza cantidad cero"
@@ -170,6 +229,17 @@ fi
 peticion POST /api/auth/login '{"email":"otro@kawa.local","clave":"otro12345"}' "$TMP/loginOtro"
 comprobar 200 "$TMP/loginOtro" "login del cliente nuevo"
 TOKEN_OTRO=$(json "$TMP/loginOtro" 'd["token"]')
+
+peticion PATCH /api/yo/perfil '{"nombre":"Otro Cliente","telefono":"0424-9999999","cedula":"12345678"}' "$TMP/perfilOtro" "$TOKEN_OTRO"
+comprobar 200 "$TMP/perfilOtro" "el cliente completa su perfil"
+if [ "$(json "$TMP/perfilOtro" 'd["usuario"]["perfil_completo"] is True')" = "True" ]; then
+    ok "el perfil queda marcado como completo"
+else
+    mal "el perfil no quedó completo"
+fi
+
+peticion PATCH /api/yo/perfil '{"telefono":"123","cedula":"12345678"}' "$TMP/perfilMalo" "$TOKEN_OTRO"
+comprobar 400 "$TMP/perfilMalo" "rechaza teléfono inválido al completar perfil"
 
 peticion GET /api/ordenes "" "$TMP/ordenesOtro" "$TOKEN_OTRO"
 comprobar 200 "$TMP/ordenesOtro" "el cliente nuevo lista sus pedidos"

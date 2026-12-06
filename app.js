@@ -46,6 +46,12 @@ if (usuarioActual?.rol === 'admin') {
     window.location.replace('taller.html');
 }
 
+// Una cuenta creada con Google puede llegar sin teléfono ni cédula:
+// se termina de completar en la pantalla de acceso.
+if (usuarioActual && usuarioActual.perfilCompleto === false) {
+    window.location.replace('login.html?modo=completar');
+}
+
 try {
     mostrarModoDatos(await detectarModo());
 } catch (error) {
@@ -412,6 +418,12 @@ function aplicarSesion(perfil) {
     // El admin no usa el cotizador: al entrar pasa directo al panel del taller.
     if (perfil?.rol === 'admin') {
         window.location.href = 'taller.html';
+        return;
+    }
+
+    // Cuenta de Google sin teléfono/cédula: primero completa el perfil.
+    if (perfil?.perfilCompleto === false) {
+        window.location.href = 'login.html?modo=completar';
         return;
     }
 

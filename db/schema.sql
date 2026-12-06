@@ -22,11 +22,24 @@ create table if not exists usuarios (
     rol         text        not null default 'cliente'
                             check (rol in ('cliente', 'operador', 'despachador', 'admin')),
     clave_hash  text        not null,
+    email_verificado boolean not null default false,
+    google_sub  text,
     creado      timestamptz not null default now()
 );
 
 -- Un correo = un usuario, sin importar mayúsculas.
 create unique index if not exists usuarios_email_key on usuarios (lower(email));
+
+-- Migración desde la versión sin verificación de correo.
+-- Las cuentas que ya existían (demo, seed, admin) quedan verificadas para no
+-- dejar fuera a nadie; las nuevas nacen sin verificar y confirman por correo.
+-- `add column ... default true` solo rellena las filas viejas la primera vez.
+alter table usuarios add column if not exists email_verificado boolean not null default true;
+alter table usuarios alter column email_verificado set default false;
+
+alter table usuarios add column if not exists google_sub text;
+create unique index if not exists usuarios_google_sub_key
+    on usuarios (google_sub) where google_sub is not null;
 
 -- ---------------------------------------------------------------------
 -- 2. ÓRDENES DE TRABAJO
@@ -110,6 +123,26 @@ end $$;
 
 create index if not exists sesiones_usuario_idx on sesiones (usuario_id);
 create index if not exists sesiones_expira_idx on sesiones (expira);
+
+-- ---------------------------------------------------------------------
+-- 5b. TOKENS DE CORREO (confirmar cuenta y recuperar clave)
+-- ---------------------------------------------------------------------
+-- Igual que las sesiones, solo se guarda el SHA-256 del token. El enlace
+-- que recibe el usuario lleva el token original; si alguien lee la tabla,
+-- no puede usarlo. Cada token sirve una sola vez.
+create table if not exists tokens_correo (
+    id         serial primary key,
+    usuario_id integer     not null references usuarios (id) on delete cascade,
+    tipo       text        not null check (tipo in ('verificar', 'recuperar')),
+    token_hash text        not null unique,
+    expira     timestamptz not null,
+    usado      boolean     not null default false,
+    creado     timestamptz not null default now()
+);
+
+create index if not exists tokens_correo_usuario_idx
+    on tokens_correo (usuario_id, tipo, expira);
+create index if not exists tokens_correo_expira_idx on tokens_correo (expira);
 
 -- ---------------------------------------------------------------------
 -- 6. CATÁLOGO DE PRODUCTOS (pedidos rápidos con precio fijo)

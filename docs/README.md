@@ -43,7 +43,7 @@ no basta.
   `despachador` / `despacho123`, `cliente` / `cliente123`. Cada pestaña mantiene su
   sesión, así que se puede abrir cliente y admin a la vez en el mismo navegador.
 - **Base definitiva (ADR-009):** PostgreSQL propio + API Node/Express en `server/`.
-  Probada en local (`npm run test:api`, 65 comprobaciones) y lista para Render
+  Probada en local (`npm run test:api`, 87 comprobaciones) y lista para Render
   (`render.yaml`). Guía: `02-tecnico/POSTGRES-RENDER.md`.
 - **Frontend conectado con retroceso (ADR-011):** `app.js` y `panel.js` usan fachadas
   asíncronas que eligen API o `localStorage`. Si `GET /api/salud` responde, se trabaja

@@ -68,7 +68,44 @@
             margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: .82rem; line-height: 1.45;
             background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.35); color: #fecaca;
         }
+        .aviso.ok {
+            background: rgba(74,222,128,0.12); border-color: rgba(74,222,128,0.38); color: #bbf7d0;
+        }
+        .aviso.info {
+            background: rgba(149,186,170,0.12); border-color: rgba(149,186,170,0.38); color: var(--text-soft);
+        }
         .aviso[hidden] { display: none; }
+        .aviso .aviso-accion {
+            display: block; margin-top: 8px; padding: 0; border: 0; background: none;
+            font: 600 .82rem inherit; color: var(--accent-bright); cursor: pointer; text-align: left;
+        }
+        .aviso .aviso-accion:hover { text-decoration: underline; }
+        .fila-clave { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+        .olvide { font-size: .76rem; font-weight: 600; color: var(--accent-bright); text-decoration: none; }
+        .olvide:hover { text-decoration: underline; }
+        .separador {
+            display: flex; align-items: center; gap: 12px; margin: 20px 0 14px;
+            font-size: .74rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted);
+        }
+        .separador::before, .separador::after { content: ''; height: 1px; flex: 1; background: var(--border); }
+        .google-bloque[hidden] { display: none; }
+        #google-boton { display: flex; justify-content: center; min-height: 42px; }
+        .nota-dev {
+            margin-top: 10px; font-size: .74rem; line-height: 1.45; color: var(--muted);
+            border-left: 2px solid var(--border-strong); padding-left: 10px;
+        }
+        .nota-dev[hidden] { display: none; }
+        .panel-extra[hidden] { display: none; }
+        .enlace-volver {
+            display: inline-block; margin-bottom: 14px; padding: 0; border: 0; background: none;
+            font: 600 .8rem inherit; color: var(--muted); cursor: pointer;
+        }
+        .enlace-volver:hover { color: var(--text); text-decoration: underline; }
+        .boton.secundario {
+            margin-top: 12px; background: var(--surface-strong); color: var(--text-soft);
+            border: 1px solid var(--border);
+        }
+        .campo-ayuda { margin-top: 6px; font-size: .74rem; color: var(--muted); line-height: 1.4; }
         .cambio { text-align: center; margin-top: 18px; font-size: .85rem; color: var(--muted); }
         .cambio a { color: var(--accent-bright); font-weight: 600; text-decoration: none; }
         .cambio a:hover { text-decoration: underline; }
@@ -98,7 +135,10 @@
         <h1 id="titulo">Entrar</h1>
         <p class="sub" id="subtitulo">Accede para ver tus pedidos, guardar cotizaciones y hablar con el taller.</p>
 
-        <p class="aviso" id="aviso" role="alert" hidden></p>
+        <div class="aviso" id="aviso" role="alert" hidden>
+            <span id="aviso-texto"></span>
+            <button type="button" class="aviso-accion" id="aviso-accion" hidden></button>
+        </div>
 
         <form id="form-acceso" novalidate>
             <div id="campos-registro" hidden>
@@ -115,11 +155,52 @@
             <label for="email">Correo electrónico</label>
             <input id="email" type="email" autocomplete="email" maxlength="120" placeholder="Ej: cliente@correo.com" required>
 
-            <label for="clave">Clave</label>
+            <div class="fila-clave">
+                <label for="clave">Clave</label>
+                <a class="olvide" href="login.html?modo=recuperar" id="enlace-olvide">¿Olvidaste tu clave?</a>
+            </div>
             <input id="clave" type="password" autocomplete="current-password" minlength="8" maxlength="64" placeholder="Mínimo 8 caracteres" required>
 
             <button class="boton" id="btn-acceder" type="submit">Entrar</button>
         </form>
+
+        <div class="google-bloque" id="google-bloque" hidden>
+            <div class="separador">o</div>
+            <div id="google-boton"></div>
+            <p class="campo-ayuda" id="google-ayuda">Entra con tu correo de Google. Si es tu primera vez, creamos la cuenta y luego completas teléfono y cédula.</p>
+        </div>
+
+        <!-- Recuperar clave -->
+        <section class="panel-extra" id="panel-recuperar" hidden>
+            <button type="button" class="enlace-volver" id="volver-login">← Volver a entrar</button>
+            <h1>Recuperar clave</h1>
+            <p class="sub">Escribe el correo de tu cuenta. Te enviamos un enlace para crear una clave nueva.</p>
+            <form id="form-recuperar" novalidate>
+                <label for="email-recuperar">Correo electrónico</label>
+                <input id="email-recuperar" type="email" autocomplete="email" maxlength="120" placeholder="Ej: cliente@correo.com" required>
+                <button class="boton" id="btn-recuperar" type="submit">Enviar enlace</button>
+            </form>
+            <p class="aviso ok" id="aviso-recuperar" role="status" hidden></p>
+        </section>
+
+        <!-- Completar perfil (cuentas creadas con Google) -->
+        <section class="panel-extra" id="panel-completar" hidden>
+            <h1>Completa tu perfil</h1>
+            <p class="sub">Ya entraste con Google. Solo faltan estos datos para que el taller pueda contactarte.</p>
+            <form id="form-completar" novalidate>
+                <label for="nombre-completar">Nombre completo</label>
+                <input id="nombre-completar" type="text" autocomplete="name" minlength="3" maxlength="80" placeholder="Ej: María Pérez">
+
+                <label for="telefono-completar">Teléfono (WhatsApp)</label>
+                <input id="telefono-completar" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej: 0424-1234567">
+
+                <label for="cedula-completar">Cédula de identidad</label>
+                <input id="cedula-completar" type="text" inputmode="numeric" maxlength="9" placeholder="Ej: 30099859">
+
+                <button class="boton" id="btn-completar" type="submit">Guardar y continuar</button>
+            </form>
+            <p class="aviso" id="aviso-completar" role="alert" hidden></p>
+        </section>
 
         <p class="cambio">
             <span id="texto-cambio">¿No tienes cuenta?</span>
@@ -140,19 +221,42 @@
     </main>
 
     <script type="module">
-        import { entrar, registrar, perfilDe, sesionActual } from './sesion-fachada.js';
+        import {
+            entrar,
+            registrar,
+            perfilDe,
+            sesionActual,
+            reenviarVerificacion,
+            solicitarRecuperacion,
+            entrarConGoogle,
+            configAuth,
+            actualizarPerfil
+        } from './sesion-fachada.js';
         import { vincularInvitado } from './datos-fachada.js';
         import { detectarModo, mostrarModoDatos } from './config.js';
 
         const ROLES_STAFF = ['admin', 'operador', 'despachador'];
         const params = new URLSearchParams(location.search);
         const aviso = document.getElementById('aviso');
+        const avisoTexto = document.getElementById('aviso-texto');
+        const avisoAccion = document.getElementById('aviso-accion');
         const form = document.getElementById('form-acceso');
         const btn = document.getElementById('btn-acceder');
         const camposRegistro = document.getElementById('campos-registro');
         const enlaceCambio = document.getElementById('enlace-cambio');
+        const enlaceOlvide = document.getElementById('enlace-olvide');
+        const panelRecuperar = document.getElementById('panel-recuperar');
+        const panelCompletar = document.getElementById('panel-completar');
+        const googleBloque = document.getElementById('google-bloque');
 
         let modo = params.get('modo') === 'registro' ? 'registro' : 'login';
+        const modoPedido = params.get('modo');
+        let vista = modoPedido === 'recuperar' ? 'recuperar'
+            : modoPedido === 'completar' ? 'completar'
+            : 'acceso';
+        let emailParaReenviar = '';
+        let perfilPendiente = null;
+        let googleListo = false;
 
         function nextSeguro() {
             const pedido = params.get('next');
@@ -182,9 +286,60 @@
             location.replace(destinoCliente());
         }
 
-        function mostrarAviso(mensaje) {
-            aviso.textContent = mensaje;
+        function mostrarAviso(mensaje, tipo = 'error', accion = null) {
+            aviso.className = tipo === 'ok' ? 'aviso ok'
+                : tipo === 'info' ? 'aviso info'
+                : 'aviso';
+            avisoTexto.textContent = mensaje;
             aviso.hidden = !mensaje;
+            if (accion) {
+                avisoAccion.textContent = accion.texto;
+                avisoAccion.hidden = false;
+                avisoAccion.onclick = accion.alHacerClic;
+            } else {
+                avisoAccion.hidden = true;
+                avisoAccion.onclick = null;
+            }
+        }
+
+        function pintarVista() {
+            const enAcceso = vista === 'acceso';
+            const enRecuperar = vista === 'recuperar';
+            const enCompletar = vista === 'completar';
+
+            document.getElementById('titulo').hidden = !enAcceso;
+            document.getElementById('subtitulo').hidden = !enAcceso;
+            form.hidden = !enAcceso;
+            document.querySelector('.cambio').hidden = !enAcceso;
+            document.getElementById('demo-cuentas').hidden = !enAcceso;
+            googleBloque.hidden = !enAcceso || !googleListo;
+            panelRecuperar.hidden = !enRecuperar;
+            panelCompletar.hidden = !enCompletar;
+            if (!enAcceso) mostrarAviso('');
+
+            if (enRecuperar) {
+                document.getElementById('email-recuperar').value =
+                    document.getElementById('email').value.trim();
+                document.getElementById('email-recuperar').focus();
+            }
+            if (enCompletar) {
+                document.getElementById('nombre-completar').value =
+                    perfilPendiente?.nombre || '';
+                document.getElementById('telefono-completar').focus();
+            }
+        }
+
+        function cambiarVista(nueva) {
+            vista = nueva;
+            const url = new URL(location.href);
+            if (nueva === 'acceso') {
+                if (modo === 'registro') url.searchParams.set('modo', 'registro');
+                else url.searchParams.delete('modo');
+            } else {
+                url.searchParams.set('modo', nueva);
+            }
+            history.replaceState(null, '', url.pathname + url.search);
+            pintarVista();
         }
 
         function pintarModo() {
@@ -201,8 +356,12 @@
             btn.textContent = esRegistro ? 'Crear cuenta' : 'Entrar';
             camposRegistro.hidden = !esRegistro;
             document.getElementById('clave').autocomplete = esRegistro ? 'new-password' : 'current-password';
+            enlaceOlvide.hidden = esRegistro;
             mostrarAviso('');
-            history.replaceState(null, '', esRegistro ? 'login.html?modo=registro' : 'login.html');
+            if (vista === 'acceso') {
+                history.replaceState(null, '', esRegistro ? 'login.html?modo=registro' : 'login.html');
+            }
+            pintarVista();
         }
 
         enlaceCambio.addEventListener('click', (evento) => {
@@ -224,6 +383,28 @@
             document.getElementById('clave').focus();
         });
 
+        async function reenviar(email) {
+            if (!email) return mostrarAviso('Falta el correo para reenviar.', 'error');
+            try {
+                await reenviarVerificacion(email);
+                mostrarAviso(
+                    'Si el correo está registrado y sin confirmar, te enviamos otro enlace. Revisa también el spam.',
+                    'ok'
+                );
+            } catch (error) {
+                mostrarAviso(error.message);
+            }
+        }
+
+        function continuarConPerfil(perfil) {
+            if (perfil && perfil.perfilCompleto === false) {
+                perfilPendiente = perfil;
+                cambiarVista('completar');
+                return;
+            }
+            irSegunRol(perfil);
+        }
+
         form.addEventListener('submit', async (evento) => {
             evento.preventDefault();
             mostrarAviso('');
@@ -243,8 +424,22 @@
 
             try {
                 if (modo === 'login') {
-                    const perfil = perfilDe(await entrar({ email, clave }));
-                    irSegunRol(perfil);
+                    try {
+                        const perfil = perfilDe(await entrar({ email, clave }));
+                        irSegunRol(perfil);
+                    } catch (error) {
+                        if (error.codigo === 'CORREO_SIN_VERIFICAR') {
+                            emailParaReenviar = email;
+                            mostrarAviso(error.message, 'info', {
+                                texto: 'Reenviar correo de confirmación',
+                                alHacerClic: () => reenviar(email)
+                            });
+                            btn.disabled = false;
+                            btn.textContent = textoOriginal;
+                            return;
+                        }
+                        throw error;
+                    }
                     return;
                 }
 
@@ -264,7 +459,21 @@
 
                 const resultado = await registrar({ email, clave, nombre, telefono, cedula });
                 if (resultado.requiereConfirmacion) {
-                    return mostrarAviso('Cuenta creada. Revisa tu correo y confirma la cuenta antes de entrar.');
+                    emailParaReenviar = email;
+                    const nota = resultado.correoModo === 'consola'
+                        ? ' En modo desarrollo, el enlace aparece en la consola del servidor.'
+                        : '';
+                    mostrarAviso(
+                        `Cuenta creada. Revisa ${email} y confirma el correo antes de entrar.${nota}`,
+                        'ok',
+                        {
+                            texto: 'Reenviar correo de confirmación',
+                            alHacerClic: () => reenviar(email)
+                        }
+                    );
+                    btn.disabled = false;
+                    btn.textContent = textoOriginal;
+                    return;
                 }
 
                 // Formaliza los pedidos que el visitante hizo como invitado en este navegador.
@@ -281,12 +490,161 @@
             }
         });
 
-        // Con sesión activa no tiene sentido volver a entrar.
+        // --- Recuperar clave -------------------------------------------------
+        enlaceOlvide.addEventListener('click', (evento) => {
+            evento.preventDefault();
+            cambiarVista('recuperar');
+        });
+
+        document.getElementById('volver-login').addEventListener('click', () => {
+            cambiarVista('acceso');
+            document.getElementById('email').focus();
+        });
+
+        document.getElementById('form-recuperar').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const caja = document.getElementById('aviso-recuperar');
+            const boton = document.getElementById('btn-recuperar');
+            const email = document.getElementById('email-recuperar').value.trim();
+
+            const mostrar = (mensaje, tipo) => {
+                caja.className = tipo === 'ok' ? 'aviso ok' : 'aviso';
+                caja.textContent = mensaje;
+                caja.hidden = false;
+            };
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                return mostrar('Correo inválido. Ejemplo: cliente@correo.com', 'error');
+            }
+
+            boton.disabled = true;
+            const original = boton.textContent;
+            boton.textContent = 'Enviando…';
+            try {
+                await solicitarRecuperacion(email);
+                mostrar(
+                    'Si el correo está registrado, te enviamos un enlace para crear una clave nueva. Revisa también el spam.',
+                    'ok'
+                );
+            } catch (error) {
+                mostrar(error.message, 'error');
+            } finally {
+                boton.disabled = false;
+                boton.textContent = original;
+            }
+        });
+
+        // --- Completar perfil (Google) ---------------------------------------
+        document.getElementById('form-completar').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const caja = document.getElementById('aviso-completar');
+            const boton = document.getElementById('btn-completar');
+            const nombre = document.getElementById('nombre-completar').value.trim();
+            const telefono = document.getElementById('telefono-completar').value.trim();
+            const cedula = document.getElementById('cedula-completar').value.trim();
+
+            const mostrar = (mensaje) => {
+                caja.textContent = mensaje;
+                caja.hidden = false;
+            };
+            caja.hidden = true;
+
+            if (nombre.length < 3 || nombre.length > 80) {
+                return mostrar('El nombre debe tener entre 3 y 80 caracteres.');
+            }
+            if (!/^0\d{3}-?\d{7}$/.test(telefono)) {
+                return mostrar('Teléfono inválido. Ejemplo: 0424-1234567.');
+            }
+            if (!/^\d{7,9}$/.test(cedula)) {
+                return mostrar('Cédula inválida: 7 a 9 dígitos, sin puntos ni espacios.');
+            }
+
+            boton.disabled = true;
+            const original = boton.textContent;
+            boton.textContent = 'Guardando…';
+            try {
+                const perfil = perfilDe(await actualizarPerfil({ nombre, telefono, cedula }));
+                irSegunRol(perfil || perfilPendiente);
+            } catch (error) {
+                mostrar(error.message);
+                boton.disabled = false;
+                boton.textContent = original;
+            }
+        });
+
+        // --- Acceso con Google ------------------------------------------------
+        function cargarScriptGoogle() {
+            return new Promise((resolve, reject) => {
+                if (window.google?.accounts?.id) return resolve();
+                const script = document.createElement('script');
+                script.src = 'https://accounts.google.com/gsi/client';
+                script.async = true;
+                script.defer = true;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error('No se pudo cargar Google.'));
+                document.head.appendChild(script);
+            });
+        }
+
+        async function alCredencialGoogle(respuesta) {
+            mostrarAviso('');
+            try {
+                const perfil = perfilDe(await entrarConGoogle(respuesta.credential));
+                continuarConPerfil(perfil);
+            } catch (error) {
+                mostrarAviso(error.message);
+            }
+        }
+
+        async function montarGoogle() {
+            try {
+                const config = await configAuth();
+                const google = config.google || {};
+                if (!google.habilitado || !google.clientId) return;
+
+                await cargarScriptGoogle();
+                window.google.accounts.id.initialize({
+                    client_id: google.clientId,
+                    callback: alCredencialGoogle,
+                    auto_select: false,
+                    ux_mode: 'popup'
+                });
+                window.google.accounts.id.renderButton(
+                    document.getElementById('google-boton'),
+                    {
+                        type: 'standard',
+                        theme: 'outline',
+                        size: 'large',
+                        text: 'continue_with',
+                        shape: 'pill',
+                        locale: 'es',
+                        width: 340
+                    }
+                );
+                googleListo = true;
+                pintarVista();
+            } catch (error) {
+                console.warn('El acceso con Google no está disponible:', error.message);
+            }
+        }
+
+        // Con sesión activa no tiene sentido volver a entrar, salvo que se haya
+        // abierto a propósito la recuperación de clave o falte completar el perfil.
+        let sinSesionParaCompletar = false;
         try {
             const sesion = await sesionActual();
-            if (sesion) irSegunRol(perfilDe(sesion.user));
+            if (sesion) {
+                const perfil = perfilDe(sesion.user);
+                if (perfil?.perfilCompleto === false) continuarConPerfil(perfil);
+                else if (vista === 'acceso') irSegunRol(perfil);
+            }
         } catch (error) {
             console.warn('No se pudo revisar la sesión:', error.message);
+        }
+
+        if (vista === 'completar' && !perfilPendiente) {
+            vista = 'acceso';
+            sinSesionParaCompletar = true;
         }
 
         try {
@@ -296,7 +654,11 @@
         }
 
         pintarModo();
-        document.getElementById('email').focus();
+        if (sinSesionParaCompletar) {
+            mostrarAviso('Inicia sesión para completar tu perfil.', 'info');
+        }
+        await montarGoogle();
+        if (vista === 'acceso') document.getElementById('email').focus();
     </script>
 </body>
 </html>

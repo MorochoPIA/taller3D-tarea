@@ -59,13 +59,17 @@ export async function crearSesion(usuarioId, cliente = null) {
 }
 
 export function perfilPublico(usuario) {
+    const telefono = usuario.telefono || '';
+    const cedula = usuario.cedula || '';
     return {
         id: usuario.id,
         nombre: usuario.nombre,
         email: usuario.email,
-        telefono: usuario.telefono,
-        cedula: usuario.cedula,
+        telefono,
+        cedula,
         rol: usuario.rol,
+        email_verificado: usuario.email_verificado !== false,
+        perfil_completo: Boolean(telefono && cedula),
         creado: usuario.creado
     };
 }
@@ -80,7 +84,8 @@ export async function requireAuth(req, res, next) {
         }
 
         const { rows } = await consultar(
-            `select u.id, u.nombre, u.email, u.telefono, u.cedula, u.rol, u.creado,
+            `select u.id, u.nombre, u.email, u.telefono, u.cedula, u.rol,
+                    u.email_verificado, u.creado,
                     s.token_hash, s.expira
                from sesiones s
                join usuarios u on u.id = s.usuario_id

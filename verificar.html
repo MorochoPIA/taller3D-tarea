@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KawaProyects3D | Confirmar correo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="acceso-cuenta.css">
+</head>
+<body>
+    <main class="caja">
+        <a class="marca" href="index.html">
+            <span class="k3" aria-hidden="true">K3</span>
+            <strong>KAWA<span>PROYECTS3D</span></strong>
+        </a>
+
+        <div class="icono-estado" id="icono" aria-hidden="true">…</div>
+        <h1 id="titulo">Confirmando tu correo</h1>
+        <p class="sub" id="subtitulo">Un momento, estamos revisando el enlace.</p>
+
+        <p class="aviso" id="aviso" role="alert" hidden></p>
+
+        <div class="acciones" id="acciones" hidden>
+            <a class="boton" id="btn-continuar" href="cotizar.html">Continuar</a>
+            <a class="boton secundario" id="btn-login" href="login.html">Ir a iniciar sesión</a>
+        </div>
+
+        <a class="volver" href="index.html">← Volver al inicio</a>
+    </main>
+
+    <script type="module">
+        import { verificarCorreo, perfilDe } from './sesion-fachada.js';
+
+        const ROLES_STAFF = ['admin', 'operador', 'despachador'];
+        const params = new URLSearchParams(location.search);
+        const token = params.get('token') || '';
+
+        const icono = document.getElementById('icono');
+        const titulo = document.getElementById('titulo');
+        const subtitulo = document.getElementById('subtitulo');
+        const aviso = document.getElementById('aviso');
+        const acciones = document.getElementById('acciones');
+        const btnContinuar = document.getElementById('btn-continuar');
+
+        function mostrarError(mensaje) {
+            icono.textContent = '!';
+            icono.classList.add('error');
+            titulo.textContent = 'No pudimos confirmar tu correo';
+            subtitulo.textContent = 'El enlace puede estar vencido, ya se usó o la cuenta ya estaba activa.';
+            aviso.textContent = mensaje;
+            aviso.hidden = false;
+            acciones.hidden = false;
+            btnContinuar.hidden = true;
+            document.getElementById('btn-login').textContent = 'Entrar o pedir otro enlace';
+        }
+
+        function mostrarExito(perfil) {
+            icono.textContent = '✓';
+            titulo.textContent = '¡Correo confirmado!';
+            subtitulo.textContent = perfil?.email
+                ? `La cuenta ${perfil.email} quedó activa y la sesión ya está iniciada.`
+                : 'Tu cuenta quedó activa y la sesión ya está iniciada.';
+            acciones.hidden = false;
+            if (ROLES_STAFF.includes(perfil?.rol)) {
+                btnContinuar.href = 'taller.html';
+                btnContinuar.textContent = 'Ir al taller';
+            } else {
+                btnContinuar.href = 'cotizar.html';
+                btnContinuar.textContent = 'Cotizar mi pieza';
+            }
+            document.getElementById('btn-login').hidden = true;
+        }
+
+        if (!token) {
+            mostrarError('Falta el token en el enlace. Abre de nuevo el correo que te enviamos.');
+        } else {
+            try {
+                const perfil = perfilDe(await verificarCorreo(token));
+                mostrarExito(perfil);
+            } catch (error) {
+                mostrarError(error.message);
+            }
+        }
+    </script>
+</body>
+</html>

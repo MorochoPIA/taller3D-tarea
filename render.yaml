@@ -34,6 +34,29 @@ services:
         value: "1"
       - key: DIAS_SESION
         value: "7"
+      # Correo: en Render no hay SMTP local. Se configura en el panel.
+      # CORREO_MODO puede ser "smtp" (Gmail y otros) o "resend".
+      - key: APP_URL
+        sync: false
+      - key: CORREO_MODO
+        sync: false
+      - key: CORREO_REMITENTE
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SEGURO
+        value: "0"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      # Client ID de Google Cloud (público, no es secreto).
+      - key: GOOGLE_CLIENT_ID
+        sync: false
       # Estas dos se completan a mano en el panel de Render (sync: false).
       - key: GEMINI_API_KEY
         sync: false
