@@ -59,6 +59,21 @@ API; si no, se cae a `localStorage`. Se puede forzar por URL:
 Los datos de un modo **no** se migran al otro. Detalle en
 `docs/02-tecnico/POSTGRES-RENDER.md` y ADR-011 en `docs/DECISIONES.md`.
 
+## Panel del cliente
+
+Al entrar, un cliente aterriza en `cliente.html` (los roles de taller siguen yendo a
+`taller.html`). El panel muestra:
+
+- Resumen con pedidos, en proceso, listos o enviados y entregados.
+- Cada pedido con su estado, línea de tiempo, historial de movimientos y datos de pago.
+- Filtros por etapa y refresco automático cada 20 s (se pausa si hay foco en un chat).
+- Chat por pedido con el operador, más un atajo a WhatsApp del taller.
+- Accesos directos para agendar un pedido nuevo o abrir el cotizador.
+
+No necesita endpoints nuevos: usa `GET /api/ordenes`, `GET /api/ordenes/:id` y
+`POST /api/ordenes/:id/mensajes`. En modo demo funciona igual contra `localStorage`.
+Detalle en ADR-020.
+
 ## Correo y acceso con Google
 
 El registro pide confirmar el correo antes de abrir sesión, y "olvidé mi contraseña"
@@ -130,8 +145,9 @@ configurar y los contratos de IA (estado, prompt, 2D sin clave, 3D sin sesión):
 
 ```
 index.html / cotizar.html / taller.html   portada, cotizador y panel por roles
+cliente.html                              panel del cliente: pedidos, historial y chat
 login.html / verificar.html / restablecer.html  acceso, confirmación y nueva clave
-app.js / panel.js                         pantallas
+app.js / panel.js / cliente.js            pantallas
 config.js / api.js                        detección de modo y cliente HTTP
 datos-fachada.js / sesion-fachada.js      fachadas API o localStorage
 datos.js / sesion.js                      demo en localStorage

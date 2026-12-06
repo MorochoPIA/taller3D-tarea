@@ -426,3 +426,10 @@ romper los IDs ya asignados.
 - Pendiente. El límite de registro, login, recuperación y reenvío vive en memoria
   (`limitar` en `server/index.js`). Con varias instancias cada una lleva su cuenta.
   Moverlo a Postgres o a Redis si se escala; hoy Render Free corre una sola.
+
+### KW-073 — Panel principal del cliente
+- Prioridad: **P1**
+- Estado: **hecho el 2026-12-06** (ADR-020). `cliente.html` muestra resumen, pedidos con
+  estado y línea de tiempo, historial, filtros, chat por pedido y atajos a cotizador y
+  WhatsApp. Reutiliza los endpoints de pedidos y mensajes; el login y la confirmación de
+  correo llevan al cliente a este panel y se retiró el enlace "Volver al inicio".

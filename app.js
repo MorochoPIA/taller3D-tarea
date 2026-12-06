@@ -275,6 +275,12 @@ function actualizarNavUsuario() {
         enlacePanel.href = 'taller.html';
         enlacePanel.textContent = 'Panel del taller';
         nodos.push(enlacePanel);
+    } else {
+        const enlacePanel = document.createElement('a');
+        enlacePanel.className = 'btn-outline';
+        enlacePanel.href = 'cliente.html';
+        enlacePanel.textContent = 'Mi panel';
+        nodos.push(enlacePanel);
     }
 
     const botonSalir = document.createElement('button');

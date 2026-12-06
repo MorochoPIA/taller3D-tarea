@@ -206,7 +206,6 @@
             <span id="texto-cambio">¿No tienes cuenta?</span>
             <a href="login.html?modo=registro" id="enlace-cambio">Regístrate</a>
         </p>
-        <a class="volver" href="index.html">← Volver al inicio</a>
         <a class="volver" href="cotizar.html">Prefiero cotizar sin cuenta →</a>
 
         <div class="demo" id="demo-cuentas">
@@ -272,9 +271,9 @@
 
         function destinoCliente() {
             const pedido = nextSeguro();
-            if (!pedido) return 'cotizar.html';
+            if (!pedido) return 'cliente.html';
             const ruta = pedido.split('?')[0];
-            if (ruta.endsWith('/taller.html') || ruta.endsWith('/login.html')) return 'cotizar.html';
+            if (ruta.endsWith('/taller.html') || ruta.endsWith('/login.html')) return 'cliente.html';
             return pedido;
         }
 

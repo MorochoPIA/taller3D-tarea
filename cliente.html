@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Panel del cliente de KawaProyects3D: pedidos, estados, historial y contacto con el taller.">
+    <title>KawaProyects3D | Mi panel</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="cliente.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="cliente.html" aria-label="Mi panel de KawaProyects3D">
+            <span class="k3" aria-hidden="true">K3</span>
+            <span class="brand-text">
+                <strong>KAWA<span>PROYECTS3D</span></strong>
+                <small>Mi cuenta</small>
+            </span>
+        </a>
+
+        <div class="top-actions">
+            <a class="btn ghost" href="cotizar.html">Abrir cotizador</a>
+            <a class="btn primary" href="cotizar.html">+ Nuevo pedido</a>
+            <span class="usuario-chip" id="usuario-chip" hidden></span>
+            <button class="btn ghost" id="btn-salir" type="button">Salir</button>
+        </div>
+    </div>
+</header>
+
+<main class="wrap">
+    <section class="bienvenida" aria-labelledby="saludo">
+        <div>
+            <span class="eyebrow">Mi panel</span>
+            <h1 id="saludo">Hola</h1>
+            <p class="sub" id="saludo-sub">
+                Aquí ves el avance de tus pedidos, hablas con el taller y arrancas uno nuevo.
+            </p>
+        </div>
+        <div class="estado-cuenta" id="estado-cuenta" hidden></div>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Resumen de pedidos" hidden></section>
+
+    <div class="panel-grid">
+        <section class="panel-card" aria-labelledby="titulo-pedidos">
+            <div class="panel-head">
+                <div>
+                    <h2 id="titulo-pedidos">Mis pedidos</h2>
+                    <p>Estado, historial y conversación de cada pedido.</p>
+                </div>
+                <div class="acciones-head">
+                    <div class="filtros" id="filtros" role="group" aria-label="Filtrar pedidos">
+                        <button class="filtro activo" type="button" data-filtro="todos">Todos</button>
+                        <button class="filtro" type="button" data-filtro="proceso">En proceso</button>
+                        <button class="filtro" type="button" data-filtro="listos">Listos</button>
+                        <button class="filtro" type="button" data-filtro="entregados">Entregados</button>
+                    </div>
+                    <button class="btn ghost" id="btn-refrescar" type="button">Actualizar</button>
+                </div>
+            </div>
+            <div class="lista-pedidos" id="lista-pedidos" aria-live="polite">
+                <p class="chat-vacio">Cargando tus pedidos…</p>
+            </div>
+        </section>
+
+        <aside class="lateral">
+            <section class="panel-card tarjeta-lateral" aria-labelledby="titulo-contacto">
+                <h3 id="titulo-contacto">Habla con el taller</h3>
+                <p>
+                    Cada pedido tiene su chat con el operador: lo que escribas queda guardado
+                    y el taller lo ve desde su panel.
+                </p>
+                <div class="contacto-datos">
+                    <div>
+                        <span>WhatsApp</span>
+                        <strong>0424-5040671</strong>
+                    </div>
+                    <div>
+                        <span>Horario</span>
+                        <strong>####</strong>
+                    </div>
+                    <div>
+                        <span>Correo</span>
+                        <strong>####</strong>
+                    </div>
+                </div>
+                <a class="btn whatsapp" id="btn-whatsapp" href="https://wa.me/584245040671" target="_blank" rel="noopener">
+                    Escribir por WhatsApp
+                </a>
+                <p class="nota-pie">
+                    Para dudas de un pedido puntual, usa el botón “Mensajes” de la tarjeta:
+                    así queda todo en el historial.
+                </p>
+            </section>
+
+            <section class="panel-card tarjeta-lateral" aria-labelledby="titulo-atajos">
+                <h3 id="titulo-atajos">Atajos</h3>
+                <a class="atajo" href="cotizar.html">
+                    <span class="atajo-icono" aria-hidden="true">＋</span>
+                    <span>
+                        <strong>Agendar nuevo pedido</strong>
+                        <small>Cuéntanos qué necesitas y arranca el proceso.</small>
+                    </span>
+                </a>
+                <a class="atajo" href="cotizar.html">
+                    <span class="atajo-icono" aria-hidden="true">⌁</span>
+                    <span>
+                        <strong>Abrir cotizador</strong>
+                        <small>Calcula el precio y genera tu diseño 2D.</small>
+                    </span>
+                </a>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="module" src="cliente.js"></script>
+</body>
+</html>

@@ -551,3 +551,33 @@ Formato:
     el diseño.
   - Quedan pendientes los datos reales del negocio (redes, dirección, horario y correo),
     igual que Maps y las fotos de KW-064.
+
+
+## ADR-020 — Panel principal del cliente y retiro de "Volver al inicio"
+- Fecha: 2026-12-06
+- Estado: aceptada
+- Contexto: el cliente entraba al cotizador y solo veía sus pedidos en una columna
+  lateral. No tenía un lugar propio para seguir el estado, revisar el historial de cada
+  pedido ni conversar con el operador. Además, varias pantallas del área del cliente
+  mostraban "Volver al inicio", que competía con la marca y estorbaba en móvil.
+- Decisión:
+  - Se crea `cliente.html` como panel principal del cliente, con saludo, resumen de
+    pedidos, filtros por etapa, tarjetas con línea de tiempo, historial desplegable,
+    chat por pedido, atajo a WhatsApp y accesos a "agendar nuevo pedido" y cotizador.
+  - Reutiliza los endpoints existentes (`GET /api/ordenes`, `GET /api/ordenes/:id`,
+    `POST /api/ordenes/:id/mensajes`); no se agrega backend nuevo.
+  - Tras iniciar sesión, el cliente va a `cliente.html` salvo que traiga un `next`
+    explícito (por ejemplo `cotizar.html`). El staff sigue yendo a `taller.html`.
+  - La confirmación de correo ofrece "Ir a mi panel" al cliente y "Ir al taller" al staff.
+  - El nav del cotizador muestra "Mi panel" para clientes y "Panel del taller" para staff.
+  - Se quita el enlace "Volver al inicio" de `login.html`, `cotizar.html` y
+    `verificar.html`; la marca de cada pantalla sigue llevando a la portada.
+  - Todo el texto que viene del servidor se pinta con `textContent`. El refresco
+    automático (20 s) se pausa si la pestaña está oculta o hay foco en un chat, y los
+    borradores se guardan en memoria para no perder lo escrito.
+- Consecuencias:
+  - El cliente tiene un solo lugar para seguimiento y contacto; el cotizador queda como
+    herramienta de creación, no como panel.
+  - No hay ruta nueva en la API ni migración de datos.
+  - El chat por pedido sigue siendo el canal formal con el taller; WhatsApp queda como
+    atajo para urgencias.
