@@ -317,7 +317,12 @@ export async function agregarMensaje(ordenId, usuario, texto) {
 // ---------------------------------------------------------------------
 export async function listarUsuarios() {
     const datos = await peticion('/api/usuarios');
-    return Array.isArray(datos.usuarios) ? datos.usuarios : [];
+    return Array.isArray(datos.usuarios)
+        ? datos.usuarios.map(u => ({
+            ...u,
+            emailVerificado: u.email_verificado !== false
+        }))
+        : [];
 }
 
 export async function crearUsuario({ nombre, email, telefono, cedula, clave, rol = 'cliente' }) {

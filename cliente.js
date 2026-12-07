@@ -486,7 +486,7 @@ function montarUsuario(perfil) {
     } else {
         estado.append(
             crear('span', { clase: 'punto-ok', attrs: { 'aria-hidden': 'true' } }),
-            `Cuenta verificada${perfil.email ? ` · ${perfil.email}` : ''}`
+            `Correo confirmado${perfil.email ? ` · ${perfil.email}` : ''}`
         );
     }
     estado.hidden = false;

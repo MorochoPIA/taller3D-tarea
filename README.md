@@ -84,7 +84,9 @@ del cliente, más "Pasó a despacho" (fecha en que el pedido entró a `Listo par
 
 El despachador **solo consulta**: no tiene botón para editar receptor ni dirección. Si
 hay un error se corrige por el chat del pedido o por WhatsApp. El admin tampoco cambia
-roles desde el panel; la columna `Rol` es texto. Detalle en ADR-021.
+roles desde el panel; la columna `Rol` es texto. En **Usuarios** el admin ve además si el
+correo está confirmado (solo lectura): eso lo confirma el propio cliente desde el enlace
+del correo, o llega confirmado si entra con Google. Detalle en ADR-021.
 
 ## Correo y acceso con Google
 

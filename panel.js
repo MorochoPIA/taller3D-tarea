@@ -353,7 +353,7 @@ async function renderUsuarios() {
         }
         const fila = document.createElement('tr');
         const celda = document.createElement('td');
-        celda.colSpan = 5;
+        celda.colSpan = 6;
         celda.className = 'sin-datos';
         celda.style.textAlign = 'center';
         celda.textContent = `No se pudieron cargar los usuarios: ${error.message}`;
@@ -394,7 +394,12 @@ async function renderUsuarios() {
         const rol = document.createElement('td');
         rol.textContent = u.rol;
 
-        fila.append(nombre, correo, contacto, pedidos, rol);
+        // Solo lectura: el correo lo confirma el propio cliente desde el
+        // enlace que le llega, o llega ya confirmado si entra con Google.
+        const confirmado = document.createElement('td');
+        confirmado.textContent = u.emailVerificado === false ? 'No' : 'Sí';
+
+        fila.append(nombre, correo, contacto, pedidos, rol, confirmado);
         fragmento.appendChild(fila);
     });
 
