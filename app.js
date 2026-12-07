@@ -251,6 +251,10 @@ function actualizarAccesoIa() {
 }
 
 function actualizarNavUsuario() {
+    const receptor = document.getElementById('nombre-receptor');
+    if (receptor && !receptor.value.trim() && usuarioActual?.nombre) {
+        receptor.value = usuarioActual.nombre;
+    }
     if (!areaUsuario) return;
 
     if (!usuarioActual) {
@@ -964,6 +968,19 @@ async function registrarOrden(estadoInicial) {
         return;
     }
 
+    const nombreReceptor = document.getElementById('nombre-receptor')?.value.trim() || '';
+    const direccionEntrega = document.getElementById('direccion-entrega')?.value.trim() || '';
+    if (estadoInicial !== ESTADOS_ORDEN.BORRADOR && !nombreReceptor) {
+        alert('Indica el nombre de quien recibe el pedido.');
+        document.getElementById('nombre-receptor')?.focus();
+        return;
+    }
+    if (estadoInicial !== ESTADOS_ORDEN.BORRADOR && !direccionEntrega) {
+        alert('Indica la dirección de entrega para coordinar el despacho.');
+        document.getElementById('direccion-entrega')?.focus();
+        return;
+    }
+
     const btnConfirmar = document.getElementById('btn-enviar-orden');
     const btnBorrador = document.getElementById('btn-guardar-borrador');
     if (btnConfirmar) btnConfirmar.disabled = true;
@@ -1010,7 +1027,9 @@ async function registrarOrden(estadoInicial) {
             ancho: Number.isFinite(anchoNum) ? anchoNum : undefined,
             alto: Number.isFinite(altoNum) ? altoNum : undefined,
             productoId: productoElegido ? productoElegido.id : null,
-            extras: [...extrasElegidos]
+            extras: [...extrasElegidos],
+            nombreReceptor,
+            direccionEntrega
         });
 
         const pago = dividirPago(total);

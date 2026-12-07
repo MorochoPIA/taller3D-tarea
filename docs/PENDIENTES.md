@@ -3,7 +3,7 @@
 Lista de lo que queda por hacer o por decidir. Se actualiza a mano. Cuando pidas
 "los pendientes", esta es la lista que se responde.
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-07
 
 ## Configuración externa (necesita credenciales o cuentas del dueño)
 
@@ -37,6 +37,11 @@ Lista de lo que queda por hacer o por decidir. Se actualiza a mano. Cuando pidas
   hoy esos roles usan el panel del taller, pero falta su vista propia.
 - [ ] **Aviso visible de "Google pendiente" en `login.html`.** Opcional: mostrar un aviso
   en vez de que el botón simplemente no aparezca. No se ha decidido.
+- [ ] **Pedidos viejos sin datos de entrega.** Los que se crearon antes del ADR-021 no
+  tienen receptor ni dirección. Si alguno llega a `Listo para Entrega`, hay que pedírselos
+  al cliente por chat o WhatsApp: el despachador ya no edita esos campos.
+- [ ] **Cambio de rol fuera de la interfaz.** El admin ya no cambia roles desde el panel.
+  Si hace falta, se usa `PATCH /api/usuarios/:id/rol` o SQL. Decidir si se deja así.
 
 ## Despliegue y entrega
 
@@ -51,6 +56,6 @@ Lista de lo que queda por hacer o por decidir. Se actualiza a mano. Cuando pidas
 
 ## Referencias
 
-- Decisiones: `docs/DECISIONES.md` (ADR-018 y ADR-019).
-- Backlog técnico: `docs/BACKLOG.md` (KW-056 hecho, KW-069 a KW-072).
+- Decisiones: `docs/DECISIONES.md` (ADR-018 a ADR-021).
+- Backlog técnico: `docs/BACKLOG.md` (KW-056, KW-073 y KW-074 hechos; KW-069 a KW-072 abiertos).
 - Variables: `.env.example`.

@@ -581,3 +581,36 @@ Formato:
   - No hay ruta nueva en la API ni migración de datos.
   - El chat por pedido sigue siendo el canal formal con el taller; WhatsApp queda como
     atajo para urgencias.
+
+## ADR-021 — Los datos de entrega los pone el cliente y el despachador solo consulta
+- Fecha: 2026-12-07
+- Estado: aceptada
+- Contexto: el despachador no tenía a quién ni dónde entregar porque el pedido no
+  guardaba receptor ni dirección. Se probó un botón "Entrega" para que el taller los
+  escribiera, pero eso duplicaba responsabilidades: el despachador podía inventar una
+  dirección distinta a la que dio el cliente. Al mismo tiempo, el panel de admin todavía
+  ofrecía cambiar el rol de un usuario, algo que se quería quitar.
+- Decisión:
+  - El cotizador pide **Nombre de quien recibe** y **Dirección de entrega**. Son
+    obligatorios al confirmar el pedido y opcionales al guardar borrador.
+  - Se guardan en la orden (`nombre_receptor`, `direccion_entrega`) al crearla. La API
+    devuelve además el teléfono y la cédula del cliente (`left join usuarios`) para que
+    el despachador lo contacte.
+  - `POST /api/ordenes` rechaza con 400 cualquier pedido confirmado sin receptor o sin
+    dirección; el estado `Borrador` sigue sin exigirlos.
+  - El despachador solo ve pedidos en `Listo para Entrega`, `Enviado` o `Entregado`, y en
+    cada fila consulta: receptor, pedido de quién es, teléfono, cédula, dirección,
+    "Creado" y "Pasó a despacho" (la fecha del historial cuando entró a `Listo para
+    Entrega`).
+  - **No hay botón ni endpoint para que el taller edite la entrega.** Se elimina
+    `PATCH /api/ordenes/:id/entrega` y los helpers `actualizarEntrega` de `api.js`,
+    `datos.js` y `datos-fachada.js`. Si hay un error, se corrige por el chat del pedido o
+    por WhatsApp.
+  - El admin ya no cambia roles desde el panel: la columna `Rol` es texto plano.
+    `PATCH /api/usuarios/:id/rol` sigue existiendo y protegido con `requireAdmin` para
+    operaciones puntuales por API, pero sin interfaz.
+- Consecuencias:
+  - Un solo dueño del dato: el cliente. El despachador no puede inventar direcciones.
+  - Los pedidos creados antes de este cambio muestran `#### (pendiente)` en la dirección
+    hasta que el cliente la dé.
+  - Cambiar un rol ya no se hace desde la interfaz; requiere llamar la API o tocar la base.

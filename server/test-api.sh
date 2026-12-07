@@ -159,7 +159,13 @@ comprobar 400 "$TMP/ordenCant" "rechaza cantidad cero"
 peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Prueba url","urlModelo":"javascript:alert(1)"}' "$TMP/ordenUrl"
 comprobar 400 "$TMP/ordenUrl" "rechaza URL de modelo que no es http(s)"
 
-peticion POST /api/ordenes '{"tipo":"reconocimiento_2d","detalle":"Prueba API","cantidad":1,"total":1}' "$TMP/ordenInvitado"
+peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Confirmar sin dirección","nombreReceptor":"Ana Pérez"}' "$TMP/ordenSinDir"
+comprobar 400 "$TMP/ordenSinDir" "confirmar sin dirección de entrega se rechaza"
+
+peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Confirmar sin receptor","direccionEntrega":"Calle 1, Barinas"}' "$TMP/ordenSinReceptor"
+comprobar 400 "$TMP/ordenSinReceptor" "confirmar sin nombre del receptor se rechaza"
+
+peticion POST /api/ordenes '{"tipo":"reconocimiento_2d","detalle":"Prueba API","cantidad":1,"total":1,"nombreReceptor":"Pedro Invitado","direccionEntrega":"Calle 8, casa 3, Barinas"}' "$TMP/ordenInvitado"
 comprobar 201 "$TMP/ordenInvitado" "invitado crea pedido"
 ID_INVITADO=$(json "$TMP/ordenInvitado" 'd["orden"]["id"]')
 TOKEN_GUEST=$(json "$TMP/ordenInvitado" 'd["orden"]["invitadoToken"]')
@@ -168,6 +174,12 @@ if [ "$(json "$TMP/ordenInvitado" 'd["orden"]["total"]')" = "12" ]; then
     ok "el servidor ignora el total enviado por el navegador"
 else
     mal "el servidor aceptó el total del navegador"
+fi
+
+if [ "$(json "$TMP/ordenInvitado" 'd["orden"]["nombreReceptor"] + " | " + d["orden"]["direccionEntrega"]')" = "Pedro Invitado | Calle 8, casa 3, Barinas" ]; then
+    ok "el pedido guarda el receptor y la dirección de entrega"
+else
+    mal "el pedido no guardó los datos de entrega"
 fi
 
 peticion GET "/api/ordenes/$ID_INVITADO" "" "$TMP/verInvitado" "" "x-invitado-token: $TOKEN_GUEST"
@@ -191,6 +203,14 @@ if [ "$(json "$TMP/vincular" 'd["vinculadas"]')" -ge 1 ]; then ok "vinculó al m
 
 peticion GET "/api/ordenes/$ID_INVITADO" "" "$TMP/verViejo" "" "x-invitado-token: $TOKEN_GUEST"
 comprobar 403 "$TMP/verViejo" "el token de invitado deja de servir tras vincular"
+
+peticion GET "/api/ordenes/$ID_INVITADO" "" "$TMP/verContacto" "$TOKEN_CLIENTE"
+comprobar 200 "$TMP/verContacto" "el cliente ve el pedido vinculado"
+if [ "$(json "$TMP/verContacto" 'd["orden"]["clienteTelefono"] + " | " + d["orden"]["clienteCedula"]')" = "0424-0000004 | 12345678" ]; then
+    ok "el pedido trae teléfono y cédula del cliente para el despacho"
+else
+    mal "el pedido no trae los datos de contacto del cliente"
+fi
 
 peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Borrador sin cuenta","estado":"Borrador"}' "$TMP/borradorInvitado"
 comprobar 401 "$TMP/borradorInvitado" "un invitado no guarda borradores"

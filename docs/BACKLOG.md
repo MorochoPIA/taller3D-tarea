@@ -433,3 +433,11 @@ romper los IDs ya asignados.
   estado y línea de tiempo, historial, filtros, chat por pedido y atajos a cotizador y
   WhatsApp. Reutiliza los endpoints de pedidos y mensajes; el login y la confirmación de
   correo llevan al cliente a este panel y se retiró el enlace "Volver al inicio".
+
+### KW-074 — Datos de entrega y panel del despachador
+- Prioridad: **P1**
+- Estado: **hecho el 2026-12-07** (ADR-021). El cotizador pide receptor y dirección
+  (obligatorios al confirmar), la orden los guarda en `nombre_receptor` y
+  `direccion_entrega`, y `GET /api/ordenes` devuelve además el teléfono y la cédula del
+  cliente. El panel del despachador muestra esos datos y la hora en que el pedido pasó a
+  `Listo para Entrega`, sin botón para editar la entrega.

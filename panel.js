@@ -15,7 +15,6 @@ import {
     listarOrdenes,
     obtenerOrden,
     listarUsuarios,
-    cambiarRol,
     crearUsuario,
     actualizarEstado,
     siguienteEstado,
@@ -170,6 +169,12 @@ function renderResumen() {
     contenedor.replaceChildren(fragmento);
 }
 
+function horaPasoDespacho(orden) {
+    const historial = Array.isArray(orden.historial) ? orden.historial : [];
+    const paso = historial.find(h => h.estado === 'Listo para Entrega');
+    return paso?.fecha || null;
+}
+
 function renderPedidos() {
     const cuerpo = document.getElementById('tabla-pedidos');
     const ordenes = pedidosVisibles();
@@ -208,8 +213,26 @@ function renderPedidos() {
 
         const cliente = document.createElement('td');
         const nombre = document.createElement('strong');
-        nombre.textContent = o.clienteNombre || 'Invitado';
+        nombre.textContent = o.nombreReceptor || o.clienteNombre || 'Invitado';
         cliente.appendChild(nombre);
+        const etiquetaNombre = document.createElement('div');
+        etiquetaNombre.className = 'detalle-sub';
+        etiquetaNombre.textContent = o.nombreReceptor
+            ? `Pedido de: ${o.clienteNombre || 'Invitado'}`
+            : 'Pedido para este cliente';
+        cliente.appendChild(etiquetaNombre);
+        if (o.clienteTelefono) {
+            const tel = document.createElement('div');
+            tel.className = 'detalle-sub';
+            tel.textContent = `Tel: ${o.clienteTelefono}`;
+            cliente.appendChild(tel);
+        }
+        if (o.clienteCedula) {
+            const ci = document.createElement('div');
+            ci.className = 'detalle-sub';
+            ci.textContent = `C.I.: ${o.clienteCedula}`;
+            cliente.appendChild(ci);
+        }
         if (o.clienteId == null) {
             const aviso = document.createElement('div');
             aviso.className = 'etiqueta-invitado';
@@ -225,18 +248,29 @@ function renderPedidos() {
             sub.textContent = o.detalle;
             detalle.appendChild(sub);
         }
+        const direccion = document.createElement('div');
+        direccion.className = 'detalle-sub';
+        direccion.textContent = `Dirección: ${o.direccionEntrega || '#### (pendiente)'}`;
+        detalle.appendChild(direccion);
 
         const estado = document.createElement('td');
         const badge = document.createElement('span');
         badge.className = 'badge ' + claseEstado(o.estado);
         badge.textContent = o.estado;
         estado.appendChild(badge);
+        const horaDespacho = horaPasoDespacho(o);
+        const despacho = document.createElement('div');
+        despacho.className = 'detalle-sub';
+        despacho.textContent = horaDespacho
+            ? `Pasó a despacho: ${formatoFecha(horaDespacho)}`
+            : 'Pasó a despacho: —';
+        estado.appendChild(despacho);
 
         const finanzas = document.createElement('td');
         finanzas.textContent = dinero(o.total);
         const fecha = document.createElement('div');
         fecha.className = 'detalle-sub';
-        fecha.textContent = formatoFecha(o.creado);
+        fecha.textContent = `Creado: ${formatoFecha(o.creado)}`;
         finanzas.appendChild(fecha);
 
         const acciones = document.createElement('td');
@@ -358,29 +392,7 @@ async function renderUsuarios() {
         }
 
         const rol = document.createElement('td');
-        const selector = document.createElement('select');
-        selector.className = 'select-estado';
-        ROLES.forEach(r => {
-            const opt = document.createElement('option');
-            opt.value = r;
-            opt.textContent = r;
-            if (r === u.rol) opt.selected = true;
-            selector.appendChild(opt);
-        });
-        selector.addEventListener('change', async () => {
-            try {
-                await cambiarRol(u.id, selector.value);
-                await render();
-            } catch (error) {
-                if (error.status === 401) {
-                    irAlLogin();
-                    return;
-                }
-                alert('Error: ' + error.message);
-                selector.value = u.rol;
-            }
-        });
-        rol.appendChild(selector);
+        rol.textContent = u.rol;
 
         fila.append(nombre, correo, contacto, pedidos, rol);
         fragmento.appendChild(fila);
@@ -812,6 +824,10 @@ async function refrescar() {
     try {
         // Cada ~20 s se confirma la sesión y el rol por si el admin los cambió.
         if (cicloRefresco % 5 === 0 && !(await revalidarSesion())) return;
+
+        // No repintar mientras el admin usa formularios del catálogo.
+        const foco = document.activeElement;
+        if (foco && foco.closest('#panel-catalogo')) return;
 
         const modal = document.getElementById('modal-chat');
         if (!modal) return;

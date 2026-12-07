@@ -125,6 +125,8 @@ async function semilla() {
         },
         {
             id: 1042, clienteId: 4, clienteNombre: 'María Cliente', invitadoToken: null,
+            clienteTelefono: '0424-0000004', clienteCedula: '12345678',
+            nombreReceptor: 'María Cliente', direccionEntrega: 'Av. 23 de Enero, casa 10, Barinas',
             tipo: 'reconocimiento_3d', detalle: 'Cant: 1 | Medidas: -x-cm | Trofeo 20 cm',
             total: 25.00, estado: 'Listo para Entrega', creado: ahora(), demo: true,
             historial: [{ estado: 'Listo para Entrega', por: 'Luis Operador', fecha: ahora() }],
@@ -367,7 +369,7 @@ function idClienteDe(cliente) {
     return Number.isFinite(id) ? id : null;
 }
 
-export function crearOrden({ cliente, invitadoToken = null, tipo, detalle, total, estado = 'Pendiente de Pago', urlModelo = null }) {
+export function crearOrden({ cliente, invitadoToken = null, tipo, detalle, total, estado = 'Pendiente de Pago', urlModelo = null, nombreReceptor = '', direccionEntrega = '' }) {
     sincronizar();
     if (!(Number(total) > 0)) throw new Error('El total debe ser mayor que cero.');
     if (!ESTADOS.includes(estado)) throw new Error('Estado inválido.');
@@ -377,6 +379,10 @@ export function crearOrden({ cliente, invitadoToken = null, tipo, detalle, total
         id: db.siguienteOrden++,
         clienteId: idCliente,
         clienteNombre: cliente ? cliente.nombre : 'Invitado',
+        clienteTelefono: cliente?.telefono || '',
+        clienteCedula: cliente?.cedula || '',
+        nombreReceptor: String(nombreReceptor || '').trim(),
+        direccionEntrega: String(direccionEntrega || '').trim(),
         invitadoToken: idCliente != null ? null : invitadoToken,
         tipo,
         detalle,

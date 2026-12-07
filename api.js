@@ -257,9 +257,13 @@ export async function crearOrden({
     ancho,
     alto,
     productoId = null,
-    extras = []
+    extras = [],
+    nombreReceptor = '',
+    direccionEntrega = ''
 }) {
     const cuerpo = { tipo, detalle, cantidad, estado, urlModelo };
+    if (nombreReceptor) cuerpo.nombreReceptor = String(nombreReceptor).slice(0, 120);
+    if (direccionEntrega) cuerpo.direccionEntrega = String(direccionEntrega).slice(0, 280);
     if (Number.isFinite(ancho) && ancho > 0) cuerpo.ancho = ancho;
     if (Number.isFinite(alto) && alto > 0) cuerpo.alto = alto;
     if (productoId) {

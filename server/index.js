@@ -146,9 +146,11 @@ const invitadoTokenDe = req => texto(req.get('x-invitado-token'), 80) || null;
 const HASH_RELLENO = hashearClave(randomBytes(16).toString('hex'));
 
 const SELECT_ORDEN = `
-    select o.id, o.cliente_id, o.invitado_token, o.cliente_nombre, o.tipo,
+    select o.id, o.cliente_id, o.invitado_token, o.cliente_nombre,
+           o.nombre_receptor, o.direccion_entrega, o.tipo,
            o.detalle, o.ancho_cm, o.alto_cm, o.cantidad, o.url_modelo,
            o.total_usd, o.estado, o.creado, o.actualizado,
+           u.telefono as cliente_telefono, u.cedula as cliente_cedula,
            (select coalesce(json_agg(json_build_object(
                         'estado', h.estado, 'por', h.por, 'fecha', h.fecha) order by h.fecha), '[]'::json)
               from historial_estados h where h.orden_id = o.id) as historial,
@@ -156,13 +158,18 @@ const SELECT_ORDEN = `
                         'id', m.id, 'autor', m.autor, 'rol', m.rol,
                         'texto', m.texto, 'fecha', m.fecha) order by m.fecha), '[]'::json)
               from mensajes m where m.orden_id = o.id) as mensajes
-      from ordenes o`;
+      from ordenes o
+      left join usuarios u on u.id = o.cliente_id`;
 
 function formatearOrden(fila, { incluirToken = false } = {}) {
     return {
         id: fila.id,
         clienteId: fila.cliente_id,
         clienteNombre: fila.cliente_nombre,
+        clienteTelefono: fila.cliente_telefono || '',
+        clienteCedula: fila.cliente_cedula || '',
+        nombreReceptor: fila.nombre_receptor || '',
+        direccionEntrega: fila.direccion_entrega || '',
         tipo: fila.tipo,
         detalle: fila.detalle,
         ancho: fila.ancho_cm == null ? null : Number(fila.ancho_cm),
@@ -927,6 +934,8 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
         const alto = req.body?.alto == null ? undefined : Number(req.body.alto);
         const detalle = texto(req.body?.detalle, 600);
         const urlModelo = texto(req.body?.urlModelo, 1000) || null;
+        const nombreReceptor = texto(req.body?.nombreReceptor, 120) || '';
+        const direccionEntrega = texto(req.body?.direccionEntrega, 280) || '';
         const estado = texto(req.body?.estado, 40) || 'Pendiente de Pago';
 
         if (usuario && !['cliente', 'admin'].includes(usuario.rol)) {
@@ -939,6 +948,14 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
         }
         if (estado === 'Borrador' && !usuario) {
             throw errorHttp(401, 'Para guardar un borrador necesitas iniciar sesión.');
+        }
+        // Al confirmar el pedido el cliente deja a quién y dónde se entrega.
+        // El borrador no los exige porque todavía no se despacha.
+        if (estado !== 'Borrador' && !nombreReceptor) {
+            throw errorHttp(400, 'Falta el nombre de quien recibe el pedido.');
+        }
+        if (estado !== 'Borrador' && !direccionEntrega) {
+            throw errorHttp(400, 'Falta la dirección de entrega.');
         }
         if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 1000) {
             throw errorHttp(400, 'La cantidad debe ser un entero entre 1 y 1000.');
@@ -990,14 +1007,16 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
         const orden = await transaccion(async cliente => {
             const { rows: [fila] } = await cliente.query(
                 `insert into ordenes
-                    (cliente_id, invitado_token, cliente_nombre, tipo, detalle,
-                     ancho_cm, alto_cm, cantidad, url_modelo, total_usd, estado)
-                 values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                    (cliente_id, invitado_token, cliente_nombre, nombre_receptor, direccion_entrega,
+                     tipo, detalle, ancho_cm, alto_cm, cantidad, url_modelo, total_usd, estado)
+                 values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
                  returning id`,
                 [
                     usuario ? usuario.id : null,
                     invitadoToken,
                     usuario ? usuario.nombre : 'Invitado',
+                    nombreReceptor,
+                    direccionEntrega,
                     tipo,
                     detalle,
                     Number.isFinite(ancho) ? ancho : null,

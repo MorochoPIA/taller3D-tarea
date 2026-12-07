@@ -49,6 +49,8 @@ create table if not exists ordenes (
     cliente_id     integer references usuarios (id) on delete set null,
     invitado_token text,                    -- pedido sin registrar; se vincula al registrarse
     cliente_nombre text        not null default 'Invitado',
+    nombre_receptor text       not null default '',
+    direccion_entrega text     not null default '',
     tipo           text        not null,
     detalle        text        not null default '',
     ancho_cm       numeric(8,2),
@@ -70,6 +72,10 @@ create index if not exists ordenes_cliente_idx on ordenes (cliente_id);
 create index if not exists ordenes_estado_idx on ordenes (estado);
 create index if not exists ordenes_invitado_idx on ordenes (invitado_token)
     where invitado_token is not null;
+
+-- Migración: datos de entrega para despacho.
+alter table ordenes add column if not exists nombre_receptor text not null default '';
+alter table ordenes add column if not exists direccion_entrega text not null default '';
 
 -- ---------------------------------------------------------------------
 -- 3. HISTORIAL DE ESTADOS (quién movió el pedido y cuándo)

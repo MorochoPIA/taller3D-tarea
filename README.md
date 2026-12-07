@@ -74,6 +74,18 @@ No necesita endpoints nuevos: usa `GET /api/ordenes`, `GET /api/ordenes/:id` y
 `POST /api/ordenes/:id/mensajes`. En modo demo funciona igual contra `localStorage`.
 Detalle en ADR-020.
 
+## Entrega y panel del despachador
+
+Al **confirmar** un pedido, el cotizador exige **nombre de quien recibe** y
+**dirección de entrega**; el borrador no los pide. La API también rechaza con 400 el
+confirmar sin ellos, para que no entren pedidos sin datos de despacho. Se guardan en la
+orden y el panel del despachador los muestra en cada pedido junto al teléfono y la cédula
+del cliente, más "Pasó a despacho" (fecha en que el pedido entró a `Listo para Entrega`).
+
+El despachador **solo consulta**: no tiene botón para editar receptor ni dirección. Si
+hay un error se corrige por el chat del pedido o por WhatsApp. El admin tampoco cambia
+roles desde el panel; la columna `Rol` es texto. Detalle en ADR-021.
+
 ## Correo y acceso con Google
 
 El registro pide confirmar el correo antes de abrir sesión, y "olvidé mi contraseña"
@@ -138,7 +150,7 @@ La prueba de humo cubre salud, cotización, login, roles, aislamiento entre clie
 pedido de invitado, vinculación al registrarse, transiciones de estado, borradores, chat,
 cierre de sesión, confirmación de correo, recuperación de clave, acceso con Google sin
 configurar y los contratos de IA (estado, prompt, 2D sin clave, 3D sin sesión):
-**87 comprobaciones**. El frontend también se probó en navegador real en los dos modos
+**92 comprobaciones**. El frontend también se probó en navegador real en los dos modos
 (cliente y admin en pestañas separadas, chat y avance de estado).
 
 ## Estructura
