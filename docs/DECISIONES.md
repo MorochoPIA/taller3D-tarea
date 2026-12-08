@@ -584,7 +584,7 @@ Formato:
 
 ## ADR-021 — Los datos de entrega los pone el cliente y el despachador solo consulta
 - Fecha: 2026-12-07
-- Estado: aceptada
+- Estado: aceptada. La parte del borrador quedó sustituida por ADR-022.
 - Contexto: el despachador no tenía a quién ni dónde entregar porque el pedido no
   guardaba receptor ni dirección. Se probó un botón "Entrega" para que el taller los
   escribiera, pero eso duplicaba responsabilidades: el despachador podía inventar una
@@ -614,3 +614,31 @@ Formato:
   - Los pedidos creados antes de este cambio muestran `#### (pendiente)` en la dirección
     hasta que el cliente la dé.
   - Cambiar un rol ya no se hace desde la interfaz; requiere llamar la API o tocar la base.
+
+## ADR-022 — Retiro del borrador del cotizador y de los paneles
+- Fecha: 2026-12-07
+- Estado: aceptada
+- Contexto: el borrador ("Guardar para después") confundía al cliente: dejaba pedidos
+  a medias en su panel, con una nota pidiéndole confirmarlos desde el cotizador, y el
+  botón quedaba al lado de "Confirmar Pedido". En la práctica nadie los retomaba y
+  ensuciaban los paneles del taller y del admin. El flujo real es cotizar y confirmar;
+  si el cliente no está listo, coordina por WhatsApp.
+- Decisión:
+  - Se elimina el botón **"Guardar para después"** de `cotizar.html` y la función
+    `registrarOrden(estadoInicial)` queda como `registrarOrden()` sin estado.
+  - Se retira `Borrador` de los estados válidos en `datos.js` (demo) y en
+    `server/index.js` (API). `POST /api/ordenes` solo acepta
+    `estado: 'Pendiente de Pago'` (o sin estado, que es el valor por defecto); cualquier
+    otro devuelve 400.
+  - Los paneles (`cliente.js`, `panel.js`) filtran cualquier pedido viejo en `Borrador`
+    para no mostrarlo. Las filas existentes se conservan en la base: no se borran datos.
+  - El `CHECK` de `db/schema.sql` mantiene `Borrador` porque hay filas históricas; no se
+    fuerza una migración destructiva.
+  - La entrega (ADR-021) sigue siendo obligatoria al confirmar; ya no hay un camino que
+    la omita.
+- Consecuencias:
+  - Un solo camino para crear pedidos: confirmar con receptor y dirección.
+  - Los pedidos guardados como borrador antes de este cambio dejan de aparecer en los
+    paneles, pero siguen en PostgreSQL por si se necesitan.
+  - `server/test-api.sh` cambia los casos de borrador por rechazos 400 y queda en
+    **91 comprobaciones**.

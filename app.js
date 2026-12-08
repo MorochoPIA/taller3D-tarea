@@ -97,9 +97,8 @@ function urlModeloSegura(url) {
     }
 }
 
-// ADR-005: Borrador + seis estados del SRS RF4. No usar texto libre en el cliente.
+// ADR-022: sin borrador. Solo el pedido confirmado y los estados del taller.
 const ESTADOS_ORDEN = Object.freeze({
-    BORRADOR: 'Borrador',
     PENDIENTE_PAGO: 'Pendiente de Pago',
     EN_COLA: 'En Cola',
     IMPRIMIENDO: 'Imprimiendo',
@@ -958,33 +957,24 @@ document.getElementById('btn-generar-3d')?.addEventListener('click', async () =>
 });
 
 // ==========================================
-// 6. GUARDAR BORRADOR / CONFIRMAR PEDIDO
+// 6. CONFIRMAR PEDIDO
 // ==========================================
-async function registrarOrden(estadoInicial) {
-    // El borrador necesita cuenta: un invitado no podría recuperarlo.
-    if (!usuarioActual && estadoInicial === ESTADOS_ORDEN.BORRADOR) {
-        accionPendiente = () => registrarOrden(estadoInicial);
-        window.abrirModalAuth('login', 'Entra o regístrate para guardar una cotización.');
-        return;
-    }
-
+async function registrarOrden() {
     const nombreReceptor = document.getElementById('nombre-receptor')?.value.trim() || '';
     const direccionEntrega = document.getElementById('direccion-entrega')?.value.trim() || '';
-    if (estadoInicial !== ESTADOS_ORDEN.BORRADOR && !nombreReceptor) {
+    if (!nombreReceptor) {
         alert('Indica el nombre de quien recibe el pedido.');
         document.getElementById('nombre-receptor')?.focus();
         return;
     }
-    if (estadoInicial !== ESTADOS_ORDEN.BORRADOR && !direccionEntrega) {
+    if (!direccionEntrega) {
         alert('Indica la dirección de entrega para coordinar el despacho.');
         document.getElementById('direccion-entrega')?.focus();
         return;
     }
 
     const btnConfirmar = document.getElementById('btn-enviar-orden');
-    const btnBorrador = document.getElementById('btn-guardar-borrador');
     if (btnConfirmar) btnConfirmar.disabled = true;
-    if (btnBorrador) btnBorrador.disabled = true;
 
     try {
         const total = calcularCotizacion();
@@ -1022,7 +1012,7 @@ async function registrarOrden(estadoInicial) {
             detalle: resumenTecnico,
             urlModelo: urlModeloGenerado,
             total,
-            estado: estadoInicial,
+            estado: ESTADOS_ORDEN.PENDIENTE_PAGO,
             cantidad,
             ancho: Number.isFinite(anchoNum) ? anchoNum : undefined,
             alto: Number.isFinite(altoNum) ? altoNum : undefined,
@@ -1033,14 +1023,13 @@ async function registrarOrden(estadoInicial) {
         });
 
         const pago = dividirPago(total);
-        const msg = estadoInicial === ESTADOS_ORDEN.BORRADOR
-            ? `Cotización #${orden.id} guardada en "Mis pedidos" para cuando decidas concretarla.`
-            : `Pedido #${orden.id} registrado como "Pendiente de Pago".\n\n` +
-              `Total: $${total.toFixed(2)} USD\n` +
-              `Anticipo para arrancar (50%): $${pago.anticipo} USD\n` +
-              `Saldo al entregar (50%): $${pago.saldo} USD\n\n` +
-              `El pedido entra a producción cuando se confirme el anticipo por WhatsApp.`;
-        alert(msg);
+        alert(
+            `Pedido #${orden.id} registrado como "Pendiente de Pago".\n\n` +
+            `Total: $${total.toFixed(2)} USD\n` +
+            `Anticipo para arrancar (50%): $${pago.anticipo} USD\n` +
+            `Saldo al entregar (50%): $${pago.saldo} USD\n\n` +
+            `El pedido entra a producción cuando se confirme el anticipo por WhatsApp.`
+        );
 
         if (!usuarioActual) {
             // Ve su pedido y recién ahí se le ofrece formalizarlo con una cuenta.
@@ -1057,12 +1046,10 @@ async function registrarOrden(estadoInicial) {
         alert('Error al guardar: ' + error.message);
     } finally {
         if (btnConfirmar) btnConfirmar.disabled = false;
-        if (btnBorrador) btnBorrador.disabled = false;
     }
 }
 
-document.getElementById('btn-enviar-orden')?.addEventListener('click', () => registrarOrden(ESTADOS_ORDEN.PENDIENTE_PAGO));
-document.getElementById('btn-guardar-borrador')?.addEventListener('click', () => registrarOrden(ESTADOS_ORDEN.BORRADOR));
+document.getElementById('btn-enviar-orden')?.addEventListener('click', () => registrarOrden());
 
 function claseEstado(estado) {
     if (estado === 'Entregado') return 'badge-entregado';

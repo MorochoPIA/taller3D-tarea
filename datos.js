@@ -24,8 +24,8 @@ const TIPOS_CATALOGO = [
     'reconocimiento_3d', 'reconocimiento_2d', 'figura'
 ];
 
+// ADR-022: el borrador se retiró; queda solo el pedido confirmado y el flujo del taller.
 export const ESTADOS = [
-    'Borrador',
     'Pendiente de Pago',
     'En Cola',
     'Imprimiendo',

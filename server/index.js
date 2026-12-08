@@ -26,7 +26,7 @@ const RAIZ = path.resolve(__dirname, '..');
 const PUERTO = Number(process.env.PORT || 3000);
 
 const ESTADOS = [
-    'Borrador', 'Pendiente de Pago', 'En Cola', 'Imprimiendo',
+    'Pendiente de Pago', 'En Cola', 'Imprimiendo',
     'Control de Calidad', 'Listo para Entrega', 'Enviado', 'Entregado'
 ];
 
@@ -941,20 +941,16 @@ app.post('/api/ordenes', limitar({ max: 10, mensaje: 'Demasiados pedidos seguido
         if (usuario && !['cliente', 'admin'].includes(usuario.rol)) {
             throw errorHttp(403, 'Solo el cliente o el administrador crean pedidos.');
         }
-        // El cliente solo puede crear la orden en estos dos estados. Los demás
-        // los pone el taller con PATCH /estado.
-        if (!['Borrador', 'Pendiente de Pago'].includes(estado)) {
+        // ADR-022: solo se crea el pedido confirmado. Los demás estados los
+        // pone el taller con PATCH /estado; el borrador ya no existe.
+        if (estado !== 'Pendiente de Pago') {
             throw errorHttp(400, 'Estado inicial inválido.');
         }
-        if (estado === 'Borrador' && !usuario) {
-            throw errorHttp(401, 'Para guardar un borrador necesitas iniciar sesión.');
-        }
         // Al confirmar el pedido el cliente deja a quién y dónde se entrega.
-        // El borrador no los exige porque todavía no se despacha.
-        if (estado !== 'Borrador' && !nombreReceptor) {
+        if (!nombreReceptor) {
             throw errorHttp(400, 'Falta el nombre de quien recibe el pedido.');
         }
-        if (estado !== 'Borrador' && !direccionEntrega) {
+        if (!direccionEntrega) {
             throw errorHttp(400, 'Falta la dirección de entrega.');
         }
         if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 1000) {

@@ -65,10 +65,14 @@ Al entrar, un cliente aterriza en `cliente.html` (los roles de taller siguen yen
 `taller.html`). El panel muestra:
 
 - Resumen con pedidos, en proceso, listos o enviados y entregados.
-- Cada pedido con su estado, línea de tiempo, historial de movimientos y datos de pago.
+- Cada pedido entra como una tarjeta plegada con lo esencial (número, estado, tipo y
+  total). Al tocarla se abre la línea de tiempo, el historial, los datos de pago, el chat
+  y el atajo a WhatsApp; se vuelve a tocar para cerrarla y ahorrar espacio.
 - Filtros por etapa y refresco automático cada 20 s (se pausa si hay foco en un chat).
 - Chat por pedido con el operador, más un atajo a WhatsApp del taller.
 - Accesos directos para agendar un pedido nuevo o abrir el cotizador.
+- En teléfonos, el resumen y los filtros se desplazan en horizontal y las tarjetas de
+  contacto quedan en dos columnas para no alargar tanto la página.
 
 No necesita endpoints nuevos: usa `GET /api/ordenes`, `GET /api/ordenes/:id` y
 `POST /api/ordenes/:id/mensajes`. En modo demo funciona igual contra `localStorage`.
@@ -77,8 +81,8 @@ Detalle en ADR-020.
 ## Entrega y panel del despachador
 
 Al **confirmar** un pedido, el cotizador exige **nombre de quien recibe** y
-**dirección de entrega**; el borrador no los pide. La API también rechaza con 400 el
-confirmar sin ellos, para que no entren pedidos sin datos de despacho. Se guardan en la
+**dirección de entrega**. Es el único estado inicial que acepta la API; también rechaza
+con 400 el confirmar sin ellos, para que no entren pedidos sin datos de despacho. Se guardan en la
 orden y el panel del despachador los muestra en cada pedido junto al teléfono y la cédula
 del cliente, más "Pasó a despacho" (fecha en que el pedido entró a `Listo para Entrega`).
 
@@ -149,10 +153,10 @@ BASE=http://127.0.0.1:3100 bash server/test-api.sh # contra otro puerto
 ```
 
 La prueba de humo cubre salud, cotización, login, roles, aislamiento entre clientes,
-pedido de invitado, vinculación al registrarse, transiciones de estado, borradores, chat,
-cierre de sesión, confirmación de correo, recuperación de clave, acceso con Google sin
-configurar y los contratos de IA (estado, prompt, 2D sin clave, 3D sin sesión):
-**92 comprobaciones**. El frontend también se probó en navegador real en los dos modos
+pedido de invitado, vinculación al registrarse, transiciones de estado, rechazo del
+borrador retirado, chat, cierre de sesión, confirmación de correo, recuperación de clave,
+acceso con Google sin configurar y los contratos de IA (estado, prompt, 2D sin clave, 3D
+sin sesión): **91 comprobaciones**. El frontend también se probó en navegador real en los dos modos
 (cliente y admin en pestañas separadas, chat y avance de estado).
 
 ## Estructura

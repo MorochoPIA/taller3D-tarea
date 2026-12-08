@@ -62,9 +62,11 @@ function dinero(valor) {
 function pedidosVisibles() {
     const todas = ordenesCache || [];
     if (!usuario) return [];
-    if (usuario.rol === 'admin') return todas;
-    if (usuario.rol === 'operador') return todas.filter(o => ESTADOS_OPERADOR.includes(o.estado));
-    if (usuario.rol === 'despachador') return todas.filter(o => ESTADOS_DESPACHO.includes(o.estado));
+    // El borrador se retiró (ADR-022); si quedan filas viejas, no se muestran.
+    const vigentes = todas.filter(o => o.estado !== 'Borrador');
+    if (usuario.rol === 'admin') return vigentes;
+    if (usuario.rol === 'operador') return vigentes.filter(o => ESTADOS_OPERADOR.includes(o.estado));
+    if (usuario.rol === 'despachador') return vigentes.filter(o => ESTADOS_DESPACHO.includes(o.estado));
     return [];
 }
 
@@ -362,7 +364,8 @@ async function renderUsuarios() {
         return;
     }
 
-    const ordenes = ordenesCache || [];
+    // Mismo filtro que el panel: el borrador retirado no cuenta ni aparece.
+    const ordenes = pedidosVisibles();
     const fragmento = document.createDocumentFragment();
 
     usuarios.forEach(u => {

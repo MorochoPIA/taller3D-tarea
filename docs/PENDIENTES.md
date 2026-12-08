@@ -3,7 +3,7 @@
 Lista de lo que queda por hacer o por decidir. Se actualiza a mano. Cuando pidas
 "los pendientes", esta es la lista que se responde.
 
-Última actualización: 2026-12-07
+Última actualización: 2026-12-08
 
 ## Configuración externa (necesita credenciales o cuentas del dueño)
 
@@ -56,6 +56,7 @@ Lista de lo que queda por hacer o por decidir. Se actualiza a mano. Cuando pidas
 
 ## Referencias
 
-- Decisiones: `docs/DECISIONES.md` (ADR-018 a ADR-021).
-- Backlog técnico: `docs/BACKLOG.md` (KW-056, KW-073 y KW-074 hechos; KW-069 a KW-072 abiertos).
+- Decisiones: `docs/DECISIONES.md` (ADR-018 a ADR-022).
+- Backlog técnico: `docs/BACKLOG.md` (KW-056, KW-073, KW-074 y KW-075 hechos;
+  KW-069 a KW-072 abiertos).
 - Variables: `.env.example`.

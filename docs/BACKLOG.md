@@ -72,8 +72,9 @@ Las incidencias `KW-001` a `KW-0xx` salen de la auditoría del commit `a8d2b`.
 
 ### KW-012 — Estados de orden con `CHECK`/enum y transiciones válidas
 - Prioridad: **P1**
-- Estado: **decisión tomada (ADR-005)**. `Borrador` + seis estados del SRS RF4; ya están
-  centralizados en `app.js`. Falta el `CHECK`/enum y las transiciones en la BD real.
+- Estado: **decisión tomada (ADR-005)**. Seis estados del SRS RF4; el `Borrador` se
+  retiró después (ADR-022). Están centralizados en `app.js` y `server/index.js`. Falta el
+  `CHECK`/enum completo y las transiciones en la BD real.
 - Evidencia original: `'Borrador'` y `'Presupuestada'` eran texto libre.
 
 ### KW-013 — Auditoría de cambios de estado
@@ -193,9 +194,9 @@ romper los IDs ya asignados.
 
 ### KW-040 — Resolver conflictos de estados y autenticación (ADR-005)
 - Prioridad: **P0**
-- Estado: **decisión tomada (ADR-005, 2026-12-01)**. Estados SRS + `Borrador` y
-  Supabase Auth con invitado. Falta ejecutar en Supabase: Auth, RLS y migración de
-  la tabla `clientes`.
+- Estado: **decisión tomada (ADR-005, 2026-12-01)**. Estados SRS (sin `Borrador` desde
+  ADR-022) y Supabase Auth con invitado. Falta ejecutar en Supabase: Auth, RLS y
+  migración de la tabla `clientes`.
 - Sigue abierto: estados de máquina (#####, KW-033).
 
 ### KW-041 — Cartel infográfico integrado al contexto
@@ -441,3 +442,10 @@ romper los IDs ya asignados.
   `direccion_entrega`, y `GET /api/ordenes` devuelve además el teléfono y la cédula del
   cliente. El panel del despachador muestra esos datos y la hora en que el pedido pasó a
   `Listo para Entrega`, sin botón para editar la entrega.
+
+### KW-075 — Retirar el borrador del cotizador y de los paneles
+- Prioridad: **P1**
+- Estado: **hecho el 2026-12-07** (ADR-022). Se quitó "Guardar para después", el estado
+  `Borrador` de `datos.js` y `server/index.js`, y los paneles filtran pedidos viejos en
+  ese estado. `POST /api/ordenes` solo acepta `Pendiente de Pago`. Las filas históricas
+  se conservan en PostgreSQL.

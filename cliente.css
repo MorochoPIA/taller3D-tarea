@@ -66,13 +66,6 @@ button { font-family: inherit; }
 .brand-text small { font-size: .72rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
 
 .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.usuario-chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 12px; border-radius: 999px; font-size: .78rem;
-    color: var(--text-soft); background: var(--surface); border: 1px solid var(--border);
-}
-.usuario-chip b { color: var(--accent-bright); font-weight: 600; }
-
 .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     padding: 9px 15px; border-radius: 10px; border: 1px solid var(--border);
@@ -155,6 +148,7 @@ button { font-family: inherit; }
 }
 
 .panel-card {
+    min-width: 0;
     border: 1px solid var(--border); border-radius: var(--radius);
     background: linear-gradient(165deg, var(--surface), rgba(0, 0, 0, 0.14));
     box-shadow: var(--shadow);
@@ -165,9 +159,9 @@ button { font-family: inherit; }
 }
 .panel-head h2 { font: 600 1.12rem 'Space Grotesk', sans-serif; }
 .panel-head p { color: var(--muted); font-size: .8rem; margin-top: 4px; }
-.panel-head .acciones-head { display: flex; gap: 8px; align-items: center; }
+.panel-head .acciones-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
 
-.filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .filtro {
     padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
     background: transparent; color: var(--muted); font-size: .76rem; font-weight: 600;
@@ -179,18 +173,43 @@ button { font-family: inherit; }
     border-color: var(--accent); color: var(--accent-bright);
 }
 
-.lista-pedidos { display: grid; gap: 14px; padding: 0 22px 22px; }
+.lista-pedidos { display: grid; gap: 14px; padding: 0 22px 22px; min-width: 0; }
 
 /* ---------- Pedido ---------- */
 .pedido {
+    min-width: 0;
     border: 1px solid var(--border); border-radius: 16px;
-    background: var(--surface); padding: 18px;
+    background: var(--surface); padding: 0; overflow: hidden;
     transition: border-color .2s, background .2s;
 }
 .pedido:hover { border-color: var(--border-strong); background: var(--surface-strong); }
+
+/* Resumen siempre visible; el resto se despliega al tocar la tarjeta. */
+.pedido-resumen {
+    display: block; width: 100%; padding: 16px 18px;
+    border: 0; background: none; color: inherit; font: inherit;
+    text-align: left; cursor: pointer;
+}
+.pedido-resumen:hover { background: var(--surface-strong); }
+.pedido-resumen:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: -2px; }
 .pedido-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pedido-id { display: block; }
 .pedido-id strong { font: 600 .98rem 'Space Grotesk', sans-serif; color: #fff; }
 .pedido-id small { display: block; color: var(--muted); font-size: .73rem; margin-top: 3px; }
+
+.pedido-linea {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-top: 10px; font-size: .78rem; color: var(--muted);
+}
+.pedido-linea .pedido-monto b { font: 600 .92rem 'Space Grotesk', sans-serif; color: var(--accent-bright); }
+.pedido-pista {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-weight: 600; color: var(--accent-bright); white-space: nowrap;
+}
+.pedido-pista .chevron { display: inline-block; transition: transform .2s; }
+.pedido.abierto .pedido-pista .chevron { transform: rotate(180deg); }
+.pedido-cuerpo { padding: 0 18px 18px; }
+.pedido-cuerpo[hidden] { display: none; }
 
 .badge {
     padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700;
@@ -201,10 +220,10 @@ button { font-family: inherit; }
 .badge.pendiente { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.4); }
 .badge.listo { background: rgba(16, 185, 129, 0.14); color: var(--ok); border-color: rgba(16, 185, 129, 0.45); }
 .badge.entregado { background: rgba(4, 120, 87, 0.24); color: #a7f3d0; border-color: #047857; }
-.badge.borrador { background: rgba(148, 163, 184, 0.12); color: var(--muted); }
 
 .pedido-tipo {
-    font: 600 1.06rem 'Space Grotesk', sans-serif; color: #fff; margin-top: 12px;
+    display: block;
+    font: 600 1.06rem 'Space Grotesk', sans-serif; color: #fff; margin-top: 9px;
 }
 .pedido-detalle {
     color: var(--text-soft); font-size: .84rem; line-height: 1.55; margin-top: 6px;
@@ -377,27 +396,60 @@ button { font-family: inherit; }
     .stats { grid-template-columns: repeat(2, 1fr); }
     .topbar-inner { padding: 10px 0; }
     .brand-text small { display: none; }
-    .usuario-chip { order: 3; }
-    .pasos { flex-direction: column; gap: 0; }
-    .pasos li {
-        display: grid; grid-template-columns: 18px 1fr auto; gap: 9px;
-        align-items: baseline; text-align: left; padding: 0 0 12px;
-    }
-    .pasos li::before {
-        top: 11px; bottom: 0; left: 6px; width: 2px; height: auto;
-    }
-    .pasos li:last-child::before { display: none; }
-    .pasos .punto { position: relative; top: auto; left: auto; grid-row: span 2; align-self: start; margin-top: 2px; }
-    .pasos .paso-label { font-size: .76rem; }
-    .pasos .paso-fecha { margin-top: 0; }
+    /* La línea de tiempo se queda horizontal para no alargar la tarjeta. */
+    .pasos { overflow-x: auto; padding-bottom: 2px; }
+    .pasos li { min-width: 48px; padding-top: 17px; }
+    .pasos .punto { width: 11px; height: 11px; left: calc(50% - 5px); }
+    .pasos .paso-label { font-size: .56rem; }
+    .pasos .paso-fecha { display: none; }
 }
 @media (max-width: 600px) {
-    .wrap { padding-top: 22px; }
-    .lateral { grid-template-columns: 1fr; }
-    .panel-head { padding: 16px 16px 12px; }
-    .lista-pedidos { padding: 0 16px 18px; }
-    .pedido { padding: 15px; }
+    .wrap { padding-top: 16px; padding-bottom: 40px; }
+    .bienvenida { margin-bottom: 14px; gap: 10px; }
+    .bienvenida .sub { display: none; }
+    .estado-cuenta { font-size: .72rem; padding: 7px 10px; }
+
+    /* Resumen en una sola fila horizontal, con desplazamiento. */
+    .stats {
+        display: flex; gap: 9px; overflow-x: auto; margin-bottom: 14px;
+        padding-bottom: 4px; scroll-snap-type: x mandatory;
+    }
+    .stat { flex: 0 0 47%; scroll-snap-align: start; padding: 13px; }
+    .stat .stat-valor { font-size: 1.3rem; }
+
+    .panel-head { padding: 14px 14px 10px; gap: 10px; }
+    .panel-head > div > p { display: none; }
+    .acciones-head { width: 100%; }
+    .filtros { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+    .filtro { flex: 0 0 auto; padding: 6px 10px; white-space: nowrap; }
+
+    .lista-pedidos { padding: 0 14px 14px; gap: 10px; }
+    .pedido-resumen { padding: 13px 14px; }
+    .pedido-cuerpo { padding: 0 14px 14px; }
+    .pedido-pago {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px; padding: 10px;
+    }
+    .pedido-pago small { font-size: .58rem; }
+    .pedido-pago strong { font-size: .82rem; }
+
+    .lateral { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .tarjeta-lateral { padding: 14px; }
+    .tarjeta-lateral > p, .nota-pie { display: none; }
+    .contacto-datos div { flex-direction: column; align-items: flex-start; gap: 1px; }
+    .contacto-datos strong { text-align: left; }
+    .atajo { padding: 10px; gap: 8px; }
+    .atajo .atajo-icono { flex-basis: 30px; width: 30px; height: 30px; font-size: .9rem; }
+    .atajo small { display: none; }
+
     .top-actions .btn.ghost { display: none; }
     .chat-envio { flex-direction: column; }
     .chat-envio .btn { width: 100%; }
+}
+@media (max-width: 460px) {
+    .lateral { gap: 8px; }
+    .tarjeta-lateral { padding: 12px; }
+    .tarjeta-lateral h3 { font-size: .9rem; }
+    .contacto-datos div { font-size: .72rem; }
+    .atajo strong { font-size: .78rem; }
 }

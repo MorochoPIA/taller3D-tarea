@@ -21,7 +21,7 @@ const PASOS = [
 ];
 
 const GRUPOS = {
-    proceso: ['Borrador', 'Pendiente de Pago', 'En Cola', 'Imprimiendo', 'Control de Calidad'],
+    proceso: ['Pendiente de Pago', 'En Cola', 'Imprimiendo', 'Control de Calidad'],
     listos: ['Listo para Entrega', 'Enviado'],
     entregados: ['Entregado']
 };
@@ -36,7 +36,6 @@ const TIPOS = {
     figura: 'Figura técnica 3D'
 };
 
-const usuarioChip = document.getElementById('usuario-chip');
 const btnSalir = document.getElementById('btn-salir');
 const btnRefrescar = document.getElementById('btn-refrescar');
 const btnWhatsapp = document.getElementById('btn-whatsapp');
@@ -49,8 +48,9 @@ let usuario = null;
 let ordenes = [];
 let filtro = 'todos';
 let chatAbierto = null;
+let pedidosAbiertos = new Set();
 let historialAbierto = new Set();
-let borradores = new Map();
+let mensajesPendientes = new Map();
 let cargando = false;
 let ultimaCarga = 0;
 let enfocarChat = false;
@@ -101,7 +101,6 @@ function tipoBonito(tipo) {
 function grupoDe(estado) {
     if (GRUPOS.entregados.includes(estado)) return 'entregado';
     if (GRUPOS.listos.includes(estado)) return 'listo';
-    if (estado === 'Borrador') return 'borrador';
     if (estado === 'Pendiente de Pago') return 'pendiente';
     return 'proceso';
 }
@@ -131,7 +130,10 @@ async function cargar({ silencioso = false } = {}) {
 
     try {
         sincronizar();
-        ordenes = await listarOrdenes({ clienteId: usuario.id_cliente });
+        // Los pedidos en Borrador son de una función retirada (ADR-022):
+        // si quedaron en la base, no se le muestran al cliente.
+        ordenes = (await listarOrdenes({ clienteId: usuario.id_cliente }))
+            .filter(orden => orden.estado !== 'Borrador');
         ultimaCarga = Date.now();
         render();
     } catch (error) {
@@ -268,9 +270,9 @@ function bloqueChat(orden) {
             'aria-label': 'Mensaje para el taller'
         }
     });
-    entrada.value = borradores.get(orden.id) || '';
+    entrada.value = mensajesPendientes.get(orden.id) || '';
     entrada.addEventListener('input', () => {
-        borradores.set(orden.id, entrada.value);
+        mensajesPendientes.set(orden.id, entrada.value);
     });
 
     const enviar = crear('button', { clase: 'btn primary', texto: 'Enviar', attrs: { type: 'submit' } });
@@ -283,7 +285,7 @@ function bloqueChat(orden) {
         enviar.textContent = 'Enviando…';
         try {
             await agregarMensaje(orden.id, usuario, texto);
-            borradores.delete(orden.id);
+            mensajesPendientes.delete(orden.id);
             await cargar({ silencioso: true });
             mostrarToast('Mensaje enviado al taller.');
             enfocarChat = orden.id;
@@ -304,23 +306,64 @@ function tarjetaPedido(orden) {
     const total = Number(orden.total) || 0;
     const anticipo = total * 0.5;
     const saldo = total - anticipo;
+    const expandido = pedidosAbiertos.has(orden.id);
 
-    const tarjeta = crear('article', { clase: 'pedido', attrs: { 'data-id': orden.id } });
+    const tarjeta = crear('article', {
+        clase: expandido ? 'pedido abierto' : 'pedido',
+        attrs: { 'data-id': orden.id }
+    });
 
-    const cabecera = crear('div', { clase: 'pedido-top' });
-    const identificacion = crear('div', { clase: 'pedido-id' });
+    // Resumen compacto: se toca la tarjeta para ver el resto.
+    const resumen = crear('button', {
+        clase: 'pedido-resumen',
+        attrs: {
+            type: 'button',
+            'aria-expanded': expandido ? 'true' : 'false',
+            'aria-controls': `detalle-${orden.id}`
+        }
+    });
+
+    const cabecera = crear('span', { clase: 'pedido-top' });
+    const identificacion = crear('span', { clase: 'pedido-id' });
     identificacion.append(
         crear('strong', { texto: `Pedido #${orden.id}` }),
         crear('small', { texto: `Creado el ${fechaLarga(orden.creado)}` })
     );
     const badge = crear('span', { clase: `badge ${grupo}`, texto: orden.estado || 'Sin estado' });
     cabecera.append(identificacion, badge);
-    tarjeta.append(cabecera);
+    resumen.append(cabecera);
 
-    tarjeta.append(crear('h3', { clase: 'pedido-tipo', texto: tipoBonito(orden.tipo) }));
+    resumen.append(crear('span', { clase: 'pedido-tipo', texto: tipoBonito(orden.tipo) }));
+
+    const linea = crear('span', { clase: 'pedido-linea' });
+    const monto = crear('span', { clase: 'pedido-monto' });
+    monto.append('Total ', crear('b', { texto: `${dinero(total)} USD` }));
+    const pista = crear('span', { clase: 'pedido-pista' });
+    const pistaTexto = crear('span', { texto: expandido ? 'Ocultar detalle' : 'Ver detalle' });
+    pista.append(pistaTexto, crear('span', { clase: 'chevron', texto: '▾', attrs: { 'aria-hidden': 'true' } }));
+    linea.append(monto, pista);
+    resumen.append(linea);
+
+    tarjeta.append(resumen);
+
+    const cuerpo = crear('div', {
+        clase: 'pedido-cuerpo',
+        attrs: { id: `detalle-${orden.id}` }
+    });
+    cuerpo.hidden = !expandido;
+
+    resumen.addEventListener('click', () => {
+        const estabaAbierto = pedidosAbiertos.has(orden.id);
+        if (estabaAbierto) pedidosAbiertos.delete(orden.id);
+        else pedidosAbiertos.add(orden.id);
+        cuerpo.hidden = estabaAbierto;
+        tarjeta.classList.toggle('abierto', !estabaAbierto);
+        resumen.setAttribute('aria-expanded', estabaAbierto ? 'false' : 'true');
+        pistaTexto.textContent = estabaAbierto ? 'Ver detalle' : 'Ocultar detalle';
+    });
 
     if (orden.detalle) {
-        tarjeta.append(crear('p', { clase: 'pedido-detalle', texto: orden.detalle }));
+        cuerpo.append(crear('p', { clase: 'pedido-detalle', texto: orden.detalle }));
     }
 
     const meta = crear('div', { clase: 'pedido-meta' });
@@ -337,7 +380,7 @@ function tarjetaPedido(orden) {
     const actualizado = crear('span');
     actualizado.append('Última actualización: ', crear('b', { texto: fechaLarga(orden.actualizado || orden.creado) }));
     meta.append(actualizado);
-    tarjeta.append(meta);
+    cuerpo.append(meta);
 
     const pago = crear('div', { clase: 'pedido-pago' });
     const cajaTotal = crear('div');
@@ -347,16 +390,9 @@ function tarjetaPedido(orden) {
     const cajaSaldo = crear('div');
     cajaSaldo.append(crear('small', { texto: 'Saldo al entregar' }), crear('strong', { texto: `${dinero(saldo)} USD` }));
     pago.append(cajaTotal, cajaAnticipo, cajaSaldo);
-    tarjeta.append(pago);
+    cuerpo.append(pago);
 
-    if (orden.estado === 'Borrador') {
-        tarjeta.append(crear('p', {
-            clase: 'nota-pie',
-            texto: 'Este pedido está guardado como borrador. Confírmalo desde el cotizador para ponerlo en cola.'
-        }));
-    } else {
-        tarjeta.append(lineadetiempo(orden));
-    }
+    cuerpo.append(lineadetiempo(orden));
 
     const acciones = crear('div', { clase: 'pedido-acciones' });
 
@@ -377,14 +413,14 @@ function tarjetaPedido(orden) {
     acciones.append(botonHistorial);
 
     const cantidadMensajes = Array.isArray(orden.mensajes) ? orden.mensajes.length : 0;
-    const abierto = chatAbierto === orden.id;
+    const chatEstaAbierto = chatAbierto === orden.id;
     const botonChat = crear('button', {
-        clase: abierto ? 'btn ghost activo' : 'btn ghost',
+        clase: chatEstaAbierto ? 'btn ghost activo' : 'btn ghost',
         texto: `Mensajes (${cantidadMensajes})`,
-        attrs: { type: 'button', 'aria-expanded': abierto ? 'true' : 'false', 'aria-controls': `chat-${orden.id}` }
+        attrs: { type: 'button', 'aria-expanded': chatEstaAbierto ? 'true' : 'false', 'aria-controls': `chat-${orden.id}` }
     });
     botonChat.addEventListener('click', () => {
-        chatAbierto = abierto ? null : orden.id;
+        chatAbierto = chatEstaAbierto ? null : orden.id;
         enfocarChat = chatAbierto;
         render();
     });
@@ -405,11 +441,12 @@ function tarjetaPedido(orden) {
     enlaceWhatsApp.style.width = 'auto';
     acciones.append(enlaceWhatsApp);
 
-    tarjeta.append(acciones);
+    cuerpo.append(acciones);
 
-    if (historialAbierto.has(orden.id)) tarjeta.append(bloqueHistorial(orden));
-    if (abierto) tarjeta.append(bloqueChat(orden));
+    if (historialAbierto.has(orden.id)) cuerpo.append(bloqueHistorial(orden));
+    if (chatEstaAbierto) cuerpo.append(bloqueChat(orden));
 
+    tarjeta.append(cuerpo);
     return tarjeta;
 }
 
@@ -468,13 +505,6 @@ function montarUsuario(perfil) {
     document.getElementById('saludo').textContent = `Hola, ${primerNombre}`;
     document.getElementById('saludo-sub').textContent =
         'Aquí ves el avance de tus pedidos, hablas con el taller y arrancas uno nuevo.';
-
-    usuarioChip.replaceChildren(
-        'Hola, ',
-        crear('b', { texto: primerNombre }),
-        ` · ${perfil.rol === 'cliente' ? 'cliente' : perfil.rol}`
-    );
-    usuarioChip.hidden = false;
 
     const estado = document.getElementById('estado-cuenta');
     estado.replaceChildren();

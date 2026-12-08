@@ -212,19 +212,14 @@ else
     mal "el pedido no trae los datos de contacto del cliente"
 fi
 
-peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Borrador sin cuenta","estado":"Borrador"}' "$TMP/borradorInvitado"
-comprobar 401 "$TMP/borradorInvitado" "un invitado no guarda borradores"
+peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Borrador sin cuenta","estado":"Borrador","nombreReceptor":"Ana","direccionEntrega":"Calle 1"}' "$TMP/borradorInvitado"
+comprobar 400 "$TMP/borradorInvitado" "rechaza el borrador de un invitado"
 
-peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Borrador del cliente","estado":"Borrador"}' "$TMP/borradorCliente" "$TOKEN_CLIENTE"
-comprobar 201 "$TMP/borradorCliente" "el cliente guarda un borrador"
-if [ "$(json "$TMP/borradorCliente" 'd["orden"]["estado"]')" = "Borrador" ]; then
-    ok "el borrador queda en estado Borrador"
-else
-    mal "el borrador no quedó en Borrador"
-fi
+peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Borrador del cliente","estado":"Borrador","nombreReceptor":"Ana","direccionEntrega":"Calle 1"}' "$TMP/borradorCliente" "$TOKEN_CLIENTE"
+comprobar 400 "$TMP/borradorCliente" "rechaza el borrador del cliente (ADR-022)"
 
-peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Estado inventado","estado":"Entregado"}' "$TMP/estadoInicialMalo" "$TOKEN_CLIENTE"
-comprobar 400 "$TMP/estadoInicialMalo" "rechaza un estado inicial que no es Borrador ni Pendiente de Pago"
+peticion POST /api/ordenes '{"tipo":"llavero","detalle":"Estado inventado","estado":"Entregado","nombreReceptor":"Ana","direccionEntrega":"Calle 1"}' "$TMP/estadoInicialMalo" "$TOKEN_CLIENTE"
+comprobar 400 "$TMP/estadoInicialMalo" "rechaza un estado inicial distinto de Pendiente de Pago"
 
 # --- Panel del taller -------------------------------------------------
 peticion GET /api/ordenes "" "$TMP/ordenesOp" "$TOKEN_OP"
